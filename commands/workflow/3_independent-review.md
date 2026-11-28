@@ -25,7 +25,8 @@ o `<LETTERA>:`), è `<review-path>`: toglilo dalla lista. Se ora l'ultimo token 
 (maiuscole o minuscole), è `<mode>`: toglilo dalla lista. Senza questo token `<mode>` è `hard`. Dei
 token restanti:
 
-- l'ultimo è il modello di implementazione;
+- l'ultimo è `<model>`: l'etichetta del modello nel nome del worktree e del branch (es. `fable`),
+  non il modello che esegue la review;
 - i precedenti sono gli issue ID (almeno uno).
 
 Se restano meno di 2 token, fermati e mostra:
@@ -61,8 +62,11 @@ sezione «Pulizia». Ricavi `<wt-path>` e `<branch>` solo se servono per «Fix d
 
 ## Localizzazione del codice da recensire
 
+Prima di tutto aggiorna i ref remoti con `git fetch origin`.
+
 Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
-(`git worktree list --porcelain`, branch che termina esattamente con `/<base-name>`): ne ottieni
+(`git worktree list --porcelain`, branch che termina esattamente con `/<base-name>`, con
+`<base-name>` ricavato dagli issue ID e da `<model>`): ne ottieni
 `<wt-path>` e `<branch>`. Se non esiste, fermati.
 
 La directory da recensire `<rev-path>` è `<review-path>` se è stato passato (worktree detached
@@ -70,7 +74,6 @@ creato da `/4_review-fix-loop`). Altrimenti creala tu: un worktree detached (sen
 committi) dal commit della PR, con path assoluto in formato Windows (`D:/...`) su Windows/MSYS2:
 
 ```bash
-git fetch origin
 repo_root="$(git rev-parse --path-format=absolute --git-common-dir)"; repo_root="${repo_root%/.git}"
 command -v cygpath >/dev/null && repo_root="$(cygpath -m "$repo_root")"   # solo Windows/MSYS2
 sha="$(git rev-parse --verify "origin/<branch>^{commit}")"
@@ -82,29 +85,22 @@ dentro il worktree. Non recensire mai il worktree di implementazione direttament
 
 ### Directory di lavoro durante la review
 
-La review è **read-only** e usa un worktree detached temporaneo: **non** entrarci con
-`EnterWorktree` né con `cd`. Leggi ed esegui tutto con `git -C "<rev-path>"`,
+La review è **read-only** e usa un worktree detached temporaneo: durante la review **non**
+usare `EnterWorktree`, `ExitWorktree` né `cd`. Leggi ed esegui tutto con `git -C "<rev-path>"`,
 `mise -C "<rev-path>"` e path assoluti sotto `<rev-path>`. In questo modo il worktree
 di review può essere rimosso senza che sia la directory attiva della sessione.
 
-Se questo comando è lanciato da `/4_review-fix-loop` o da `issue-cycle` mentre la
-sessione principale è già nel worktree di implementazione, **non** chiamare
-`ExitWorktree`: quella sessione e la sua uscita appartengono al coordinatore.
-Il worktree di review resta comunque isolato tramite `<rev-path>`.
-
-Prima di iniziare verifica di recensire esattamente la PR (`git fetch` aggiorna solo i ref remoti;
-insieme alla creazione e rimozione del tuo worktree di review è l'unica scrittura Git ammessa):
+Prima di iniziare verifica di recensire esattamente la PR:
 
 ```bash
-git fetch origin
 git -C "<rev-path>" status --short    # deve essere vuoto
 git -C "<rev-path>" rev-parse HEAD    # deve coincidere con:
 git rev-parse "origin/<branch>"
 ```
 
 Se `.review-tmp` esiste già (anche ignorata o symlink), non toccarla: fermati.
-Se lo stato non è pulito o gli SHA differiscono (commit non pushati, push di altri), fermati e
-mostralo: non recensire codice diverso da quello della PR.
+Se lo stato non è pulito o gli SHA differiscono (push arrivati dopo la creazione del worktree),
+fermati e mostralo: non recensire codice diverso da quello della PR.
 
 ## Vincolo assoluto: modalità read-only
 
@@ -113,7 +109,8 @@ sezione «Fix dei finding», solo se l'utente accetta.
 
 In particolare:
 
-- non modificare, creare, eliminare o rinominare file fuori da `<rev-path>/.review-tmp/`;
+- non modificare, creare, eliminare o rinominare file fuori da `<rev-path>/.review-tmp/`, l'unico
+  posto per i file di appoggio (script, output di test, benchmark);
 - non applicare fix, patch o refactoring;
 - non eseguire formatter, linter con auto-fix, code generator, migration o aggiornamenti di
   snapshot;
@@ -124,10 +121,8 @@ In particolare:
 - non creare un file per il report: restituiscilo direttamente nella risposta.
 
 Puoi eseguire comandi di ispezione e test solo se non modificano file tracciati o lo stato del
-repository. Prima di iniziare registra lo stato Git corrente; al termine verifica che non sia
-cambiato, ignorando la cartella `<rev-path>/.review-tmp/`: è l'unico posto dove puoi creare file
-di appoggio (script, output di test, benchmark). Non eliminare eventuali modifiche preesistenti
-dell'utente.
+repository. Al termine controlla che `git -C "<rev-path>" status --short` mostri al massimo
+`.review-tmp/`: all'inizio era vuoto.
 
 ## 1. Ricostruisci il contratto delle issue
 
@@ -592,17 +587,21 @@ Se accetta:
 - verifica prima `git -C "<wt-path>" rev-parse --abbrev-ref HEAD` e
   `git -C "<wt-path>" status --short`. Se il branch non è `<branch>` o esistono
   modifiche non previste, fermati e segnala senza sovrascriverle;
+- poi esegui `git -C "<wt-path>" fetch origin` e
+  `git -C "<wt-path>" rev-parse HEAD "origin/<branch>"`: i due SHA devono coincidere con lo
+  SHA recensito. È la riga `HEAD` del worktree di review in `git worktree list --porcelain`,
+  letta prima della pulizia; se manca, il commit di «Perimetro analizzato». Se differiscono
+  (commit locali non pushati, push arrivati dopo la review), fermati e mostra i tre SHA:
+  non modificare né pushare. Come riallineare lo decide l'utente;
 - se la sessione **non** si trova già nel worktree di implementazione, usa
   `EnterWorktree` con `path: "<wt-path>"` (worktree esistente: non crearne uno nuovo).
-  Se vi si trova già perché un coordinatore l'ha fatto entrare, non entrare di nuovo.
   Verifica la directory effettiva prima di modificare file; se lo strumento non è
   disponibile o rifiuta il passaggio, fermati e segnala il problema, senza sostituirlo
   silenziosamente con `cd`;
 - applica sul worktree di implementazione `<wt-path>` solo i finding scelti, leggendo e seguendo la
   sezione «Fix minimi e chirurgici» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`,
-  **esclusivamente per le regole sui fix, test, commit e push**: non riprenderne la gestione
-  autonoma dell'uscita dal worktree. Parti dal `file:riga` e dalla direzione di fix
-  del finding, senza rifare la review;
+  **esclusivamente per le regole sui fix, test, commit e push**. Parti dal `file:riga` e dalla
+  direzione di fix del finding, senza rifare la review;
 - prima del push rilancia i test e i linter della riga «Prove»; se falliscono, non pushare e
   mostra l'errore;
 - se un finding non si risolve con un fix minimo, non improvvisare una soluzione più ampia:
@@ -611,8 +610,8 @@ Se accetta:
 Prima di chiudere i fix, ferma gli eventuali processi avviati. Se **questo comando**
 ha usato `EnterWorktree`, esci con `ExitWorktree` e `action: "keep"` soltanto a
 lavoro completato o se un errore blocca definitivamente l'esecuzione; conserva
-worktree, branch e modifiche. Se sei già entrato tramite un coordinatore (`auto`,
-`issue-cycle` o `/4_review-fix-loop`), **non uscire**: decide il coordinatore.
+worktree, branch e modifiche. Se la sessione era già nel worktree prima dei fix, **non
+uscire**, né con `ExitWorktree` né con `cd`.
 Durante le richieste di approvazione o le pause recuperabili resta nel worktree.
 Non cancellare mai il worktree di implementazione.
 
