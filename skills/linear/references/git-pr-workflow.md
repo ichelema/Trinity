@@ -8,7 +8,7 @@ Copia questa lista nella risposta e spunta ogni passo. I dettagli sono nelle sez
 
 1. [ ] Working tree pulito (`git status --short`); se non lo è, fermati e chiedi.
 2. [ ] Branch di default rilevato con `gh repo view`.
-3. [ ] Relazioni `blockedBy` lette; se la issue è bloccata, mostra i blocchi e attendi.
+3. [ ] Blocchi letti da `inverseRelations`; se la issue è bloccata, mostra i blocchi e attendi.
 4. [ ] Branch creato con il `gitBranchName` di Linear.
 5. [ ] Issue portata a In Progress (una volta sola, solo da `backlog`/`unstarted`).
 6. [ ] PR aperta con riepilogo, dettagli, test eseguiti e riferimento alla issue.
@@ -42,8 +42,9 @@ Prima di consegnare, rileggi i passi 7 e 10: finisci solo quando passano entramb
 
 ## Dipendenze (blocked by)
 
-- Prima di iniziare leggi le relazioni `blockedBy` della issue (nel GraphQL:
-  seleziona il campo `relations` o `blockedBy`).
+- Prima di iniziare leggi i blocchi della issue: nel GraphQL seleziona il campo
+  `inverseRelations`. Una relazione con `type` `blocks` indica nel campo `issue`
+  la issue bloccante.
 - Se è bloccata da issue non completate, NON iniziare: mostra quali bloccano e
   il loro stato, e attendi una decisione esplicita.
 - Un blocco non è un divieto: l'utente può procedere comunque. La decisione è

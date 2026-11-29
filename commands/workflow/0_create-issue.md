@@ -45,14 +45,14 @@ Determina, a partire dalla descrizione:
 Recupera i valori validi dal workspace via
 `${CLAUDE_PLUGIN_ROOT}/skills/linear/scripts/linear.py query`, mai a memoria:
 
-| Campo          | Query GraphQL                   |
-| -------------- | ------------------------------- |
-| Progetti       | `projects`                      |
-| Stati          | `workflowStates`                |
-| Label          | `issueLabels`                   |
-| Team           | `teams`                         |
-| Assegnatari    | `users`                         |
-| Scala estimate | `teams` (campo `estimateScale`) |
+| Campo          | Query GraphQL                         |
+| -------------- | ------------------------------------- |
+| Progetti       | `projects`                            |
+| Stati          | `workflowStates`                      |
+| Label          | `issueLabels`                         |
+| Team           | `teams`                               |
+| Assegnatari    | `users`                               |
+| Scala estimate | `teams` (campo `issueEstimationType`) |
 
 Stati e label sono configurabili per workspace e per team: gli elenchi di un progetto non valgono
 per un altro, e proporre un valore inesistente fa fallire la creazione o la fa passare con un campo
@@ -109,21 +109,29 @@ controllabile da nessuno.
 
 ## Estimate
 
-La scala è configurata per team in Linear (lineare, fibonacci, t-shirt, ecc.) — non è fissa come la
-priorità. Recuperala con una query su `teams` (campo `estimateScale`) per conoscere la scala attiva
-e i valori ammessi. Se il team non ha l'estimation attiva, salta il campo.
+La scala è configurata per team in Linear — non è fissa come la priorità. Leggila con una query su
+`teams`, campi `issueEstimationType`, `issueEstimationExtended` e `issueEstimationAllowZero`.
+L'API dà il tipo della scala, non l'elenco dei valori:
+
+- `notUsed`: il team non usa le stime. Salta il campo.
+- `tShirt`: le taglie valgono XS 1, S 2, M 3, L 5, XL 8; con `issueEstimationExtended` anche
+  XXL 13 e XXXL 21. Mostra la taglia all'utente e passa il numero.
+- `exponential`, `fibonacci`, `linear`: chiedi all'utente i valori della scala.
+
+Con `issueEstimationAllowZero` vale anche 0.
 
 Passa il valore numerico a `issueCreate` nel campo `estimate`.
 
 ## Dipendenze
 
-Se la issue dipende da altre issue Linear, usa il campo `blockedBy` di `issueCreate` passando gli
-identificativi delle issue bloccanti (es. `["ICH-42", "ICH-55"]`).
+Una dipendenza è una relazione tra due issue, e si crea dopo la issue. Per ogni issue bloccante usa
+la mutation `issueRelationCreate`: `type` è `blocks`, `issueId` è la issue bloccante,
+`relatedIssueId` è la issue nuova. I due campi accettano l'identificativo (es. `ICH-42`).
 
-Non inventare identificativi: verifica che le issue referenziate esistano con
+Non inventare identificativi: verifica che le issue bloccanti esistano con
 `${CLAUDE_PLUGIN_ROOT}/skills/linear/scripts/linear.py query` (query `issue(id:)` o
-`issues(filter:)`) prima di aggiungerle come dipendenza. Un ID inventato non fallisce in modo
-rumoroso: crea silenziosamente un collegamento sbagliato o nessun collegamento.
+`issues(filter:)`) prima di creare la relazione. Un identificativo sbagliato ma esistente crea in
+silenzio un collegamento sbagliato.
 
 ## Presentare le opzioni
 
@@ -179,7 +187,9 @@ usa invece `issueUpdate` con l'`id`).
 
 Rileggi la issue creata con `${CLAUDE_PLUGIN_ROOT}/skills/linear/scripts/linear.py query`
 (`issue(id:)`) e verifica che i campi salvati corrispondano a quelli confermati. Un valore rifiutato
-da Linear non produce sempre un errore: può semplicemente restare vuoto.
+da Linear non produce sempre un errore: può semplicemente restare vuoto. Per le dipendenze seleziona
+`inverseRelations`: ogni issue bloccante compare lì, nel campo `issue` di una relazione con `type`
+`blocks`.
 
 Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi:
 

@@ -139,21 +139,25 @@ ingresso.
 ## Recupero delle issue
 
 Recupera ogni issue con `${CLAUDE_PLUGIN_ROOT}/skills/linear/scripts/linear.py query`, selezionando
-il campo `relations`.
+i campi `relations` e `inverseRelations`.
 
 Leggi:
 
 - identificativo e titolo;
 - descrizione e acceptance criteria;
 - commenti rilevanti per l'implementazione (campo `comments`);
-- relazioni e relazioni parent/sub-issue (campo `relations`);
+- relazioni e relazioni parent/sub-issue (campi `relations` e `inverseRelations`);
 - lo stato corrente (campo `state { type }`).
 
 ### Dipendenze
 
-La query deve selezionare esplicitamente il campo `relations`: senza, il campo non compare affatto,
-e una issue con dei blocker è indistinguibile da una libera: è un falso negativo silenzioso, non un
-errore.
+Una issue è bloccata quando il suo campo `inverseRelations` contiene una relazione con `type`
+`blocks`: il campo `issue` di quella relazione è la issue bloccante. Il campo `relations` elenca
+invece le issue che questa issue blocca.
+
+La query deve selezionare esplicitamente `inverseRelations`, con `type` e
+`issue { identifier state { type } }`: senza, il campo non compare affatto, e una issue con dei
+blocker è indistinguibile da una libera: è un falso negativo silenzioso, non un errore.
 
 Se una delle issue è bloccata da una o più issue non completate:
 
