@@ -32,6 +32,13 @@ Il sistema risponde a tre domande:
   priorità di Linear.
 - **Il record si salva alla chiusura del lotto**, perché Claude Code cancella i transcript (vedi
   «Fatti controllati»).
+- **Lo script è in Python 3.13, con la sola libreria standard**, in `scripts/workflow-metrics/`,
+  con i test `test_*.py` accanto e un task in `mise.toml`. Per GitHub e Git lo script chiama `gh` e
+  `git`. Per Linear lancia `skills/linear/scripts/linear.py` con `scripts/bin/run-python.sh`: lo
+  script di Linear usa `httpx`, e sul PC il `python3` di sistema non lo ha. Decisione dell'utente
+  del 2026-11-29.
+- **La fase 1 gira in una sessione sulla VPS**, in `/mnt/data/AI/Claude/Trinity`: i transcript di
+  notcursesruby stanno lì. Decisione dell'utente del 2026-11-29.
 
 ## Fatti controllati il 2026-11-29
 
@@ -162,8 +169,8 @@ issue come criteri di accettazione: cambia una condizione in tutti e due i posti
 **Obiettivo.** Uno script di sola lettura crea il record di una PR, o di tutte le PR mergiate di un
 progetto. Nessun command cambia.
 
-**Tocca.** Proposta: `scripts/workflow-metrics/workflow_metrics.py`, il suo
-`test_workflow_metrics.py` e un task `workflow-metrics` in `mise.toml`.
+**Tocca.** La cartella `scripts/workflow-metrics/` e `mise.toml`. Nomi proposti:
+`workflow_metrics.py`, `test_workflow_metrics.py` e il task `workflow-metrics`.
 
 **Passi.**
 

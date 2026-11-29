@@ -20,24 +20,19 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 ## Prossimo passo
 
 1. Leggi [piano.md](piano.md) per intero.
-2. Chiedi all'utente le decisioni «Prima della fase 1» della sezione sotto.
-3. Proponi il comando della fase 1, con il modello che sceglie l'utente:
+2. Controlla che la sessione giri sulla VPS, in `/mnt/data/AI/Claude/Trinity`: la fase 1 legge i
+   transcript di notcursesruby, che stanno lì. Se la sessione gira sul PC, dillo all'utente e
+   aspetta la sua risposta.
+3. Proponi il comando della fase 1. L'utente ha scelto il modello `opus`:
 
    ```text
-   /trinity:workflow:1_create-worktree master ICH-615 <model>
+   /trinity:workflow:1_create-worktree master ICH-615 opus
    ```
-
-4. La condizione della fase 1 sui transcript veri va provata sulla VPS: i transcript di
-   notcursesruby sono lì.
 
 ## Decisioni che servono all'utente
 
-Prima della fase 1:
-
-- Linguaggio e posto dello script. Proposta: Python 3.13 con la sola libreria standard, in
-  `scripts/workflow-metrics/`.
-- Come leggere i transcript della VPS: una sessione sulla VPS, oppure SSH dal PC. Per SSH dal PC
-  serve la chiave, che sblocca solo l'utente.
+Prima della fase 1: nessuna. Linguaggio, posto dello script e macchina sono decisi e scritti in
+«Scelte di progetto» di [piano.md](piano.md).
 
 Prima della fase 2:
 
