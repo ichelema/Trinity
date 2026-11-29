@@ -1,0 +1,284 @@
+# Osservabilità del workflow — piano
+
+Scritto il 2026-11-29. Questo file contiene il progetto e le fasi. Lo stato delle fasi, il prossimo
+passo e le decisioni ancora aperte sono in [handoff.md](handoff.md).
+
+## Obiettivo
+
+Il sistema risponde a tre domande:
+
+1. **Tracciabilità**: per ogni PR, quali passi del workflow sono girati, con quale modello e con
+   quale esito.
+2. **Avanzamento**: quante PR e quante issue chiude un progetto nel tempo.
+3. **Impatto**: che cosa cambia nei numeri dopo una modifica a un command di Trinity, al
+   `CLAUDE.md` di un progetto o alle regole del suo `handoff.md`.
+
+## Scelte di progetto
+
+- **L'unità è la PR.** Un lotto può contenere più issue, ma ha un solo branch, una sola PR e una
+  sola review. Il record elenca le issue del lotto.
+- **Lo script di raccolta sta in Trinity e riceve la cartella del progetto come argomento.** Vale
+  per ogni progetto che usa il workflow di Trinity con GitHub e Linear. Per un dato che il progetto
+  non ha (CI, `memory/`, `handoff.md`, titolo in Conventional Commits) lo script scrive `null` e
+  continua.
+- **Due modi di raccolta.** Lo script legge i dati che esistono già: transcript, GitHub, Git,
+  Linear. I command scrivono una riga fissa solo per i dati che conosce la sola sessione: la stima
+  dell'effort e i conteggi dei finding.
+- **Ogni record annota la versione del workflow**: commit di Trinity, commit del `CLAUDE.md` del
+  progetto, versione di Claude Code. Senza questi tre valori la domanda 3 non ha risposta.
+- **Token, non costo.** I transcript non contengono il costo. Il record tiene i token per modello e
+  per fase. Un costo stimato è una colonna calcolata da un listino, se l'utente la vuole.
+- **Un solo giudizio di difficoltà**: l'«Effort» che `1_create-worktree` produce già, più stima e
+  priorità di Linear.
+- **Il record si salva alla chiusura del lotto**, perché Claude Code cancella i transcript (vedi
+  «Fatti controllati»).
+
+## Fatti controllati il 2026-11-29
+
+### Transcript
+
+- Un transcript è il file dove Claude Code registra una sessione: una riga JSON per evento, in
+  `~/.claude/projects/<cartella>/<session-id>.jsonl`. `<cartella>` è il percorso del progetto con i
+  separatori cambiati in `-` (PC: `D--Sviluppo-Progetti-Personali-20261027-notcursesruby`; VPS:
+  `-mnt-data-Sviluppo-Progetti-Personali-20261027-notcursesruby`).
+- Ogni riga ha `timestamp`, `sessionId`, `cwd`, `gitBranch`, `version` (la versione di Claude
+  Code), `isSidechain`, `requestId`. Nella stessa cartella le righe hanno `cwd` diversi: una
+  sessione che entra in un worktree resta nello stesso file.
+- Le righe dell'assistente hanno `message.model` e `message.usage` con `input_tokens`,
+  `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`.
+- **Più righe ripetono lo stesso `usage`.** Misura su 15 sessioni di Trinity: 911 righe con
+  `usage`, 343 `requestId` distinti. La somma grezza di `output_tokens` è 3,71 volte la somma con
+  un valore per `requestId`. Lo script conta un `usage` per `requestId`.
+- Un command lanciato dall'utente è una riga utente con
+  `<command-name>/trinity:workflow:…</command-name>` e `<command-args>…</command-args>`.
+- Il lancio di un subagente è un blocco `tool_use` con `name` uguale a `Agent` (`Task` nelle
+  versioni vecchie) e con `input.subagent_type`, `input.model`, `input.effort`,
+  `input.description`.
+- Il transcript di un subagente è in `<cartella>/<session-id>/subagents/agent-<id>.jsonl`. Il file
+  `agent-<id>.meta.json` accanto ha `agentType`, `description`, `toolUseId`, `spawnDepth`:
+  `toolUseId` lega il file al lancio. I token di un subagente si leggono solo da lì: il risultato
+  del tool Agent non li riporta.
+- Nessuna riga contiene un costo.
+- Claude Code cancella i transcript dopo `cleanupPeriodDays` giorni. Il template chezmoi
+  `.chezmoitemplates/claude-settings.json` imposta 60.
+- I transcript restano sulla macchina dove gira la sessione. Sul PC le sessioni con un command del
+  workflow sono 24 per Trinity e 1 per una cartella di test. Le sessioni di notcursesruby sono
+  sulla VPS.
+
+### GitHub
+
+- `gh pr list -R <owner/repo> --state merged --json number,title,createdAt,mergedAt,headRefName`
+  dà l'elenco delle PR mergiate.
+- `gh pr view <n> -R <owner/repo> --json additions,deletions,changedFiles,commits,statusCheckRollup`
+  dà le dimensioni della modifica e l'esito della CI.
+- Valori di riferimento, PR #48 di `ichelema/notcursesruby`: branch `improvments/ICH-605-opus`,
+  aperta il `2026-11-28T21:55:15Z`, mergiata il `2026-11-28T22:42:37Z` (47 minuti), 5 file, +216,
+  −6, 3 commit, 12 check con esito `SUCCESS`.
+
+### Command di Trinity
+
+- `1_create-worktree` crea il branch `<prefix>/<base-name>` e il worktree
+  `.claude/worktrees/<prefix>+<base-name>`. `<base-name>` è `<issue-id>-<model>`, oppure
+  `ICH-97-98-<model>` per più issue. Il nome del branch di una PR contiene quindi issue e modello.
+- `1_create-worktree` stima l'effort (`Low`, `Medium`, `High`, con il motivo) e lo stampa nella
+  tabella finale. Il valore oggi esiste solo come testo nella sessione.
+- `3_independent-review`, «Formato breve»: la tabella dei finding ha severità ed esito
+  (`CONFIRMED` o `PLAUSIBLE`); la riga «Prove» riporta i requisiti soddisfatti `<n>/<tot>` e il
+  numero di candidati confutati. Sono dati in prosa.
+- `4_review-fix-loop`: il «Report finale» elenca i fix pubblicati e i finding rinviati; un commento
+  sulla PR conserva i dettagli e i falsi positivi; ogni finding rinviato diventa una issue Linear.
+- `5_remove-worktree`, sezione «Chiusura del lavoro nel progetto»: gira una volta per lotto, dopo
+  il merge, ed esegue già la procedura di chiusura del progetto.
+- I command propongono `gh pr merge "<branch>" --merge`: ogni PR è un commit di merge su `master`.
+- `hooks/hooks.json` non registra hook alla fine della sessione.
+- I test di Trinity sono file `test_*.py` accanto al codice (`hooks/hindsight/`). `mise.toml`
+  fornisce Python 3.13.
+
+### Numeri di notcursesruby
+
+- 48 PR mergiate. Per settimana: W44 1, W45 3, W46 18, W47 10, W48 16.
+- 42 titoli su 48 cominciano con un tipo Conventional Commits: `fix` 26, `docs` 4, `feat` 3,
+  `test` 3, `chore` 2, `ci` 2, `perf` 2.
+- La linea `--first-parent` di `master` ha 286 commit: 48 merge di PR, 237 commit diretti, 1 commit
+  iniziale. Git è alla versione 2.56.0.
+
+### Non controllato
+
+- I token totali di una PR vera: servono i transcript della VPS.
+- I campi di Linear (`estimate`, `priority`, `startedAt`, `completedAt`): sono campi standard
+  dell'API, non letti il 2026-11-29.
+- Il valore di `cleanupPeriodDays` sulla VPS e quali altri progetti usano il workflow sulla VPS.
+- L'export OpenTelemetry di Claude Code. È scartato perché chiede un servizio in più e non conosce
+  la issue. La documentazione non è stata riletta il 2026-11-29.
+
+## Record (proposta)
+
+Un record per PR, una riga JSON in un file `.jsonl`. La fase 1 fissa i nomi definitivi.
+
+```yaml
+schema: 1
+repo: ichelema/notcursesruby
+pr: 48
+issues: [ICH-605]
+branch: improvments/ICH-605-opus
+title_type: perf                 # dal titolo della PR; null senza Conventional Commits
+title_scope: ui
+linear: {estimate: null, priority: null, labels: []}
+effort_estimate: null            # fase 2
+workflow:
+  trinity_commit: null           # commit di Trinity quando è girato l'ultimo command
+  claude_md_commit: null         # ultimo commit del CLAUDE.md del progetto prima del merge
+  claude_code_version: null      # campo `version` dei transcript
+timeline: {first_command_at: null, pr_opened_at: null, merged_at: null}
+phases:                          # una voce per command del workflow lanciato
+  - command: 2_work-issue
+    session: null
+    started_at: null
+    ended_at: null
+    active_minutes: null
+    tokens: {}                   # per modello: input, output, cache_read, cache_write
+    subagents: []                # tipo, modello, effort, token
+review: {rounds: null, reviewers: []}   # i conteggi dei finding arrivano dalla fase 2
+change: {files_changed: 5, additions: 216, deletions: 6, commits: 3}
+delivery: {ci_success: 12, ci_failure: 0, merged: true, memory_updated: null, handoff_updated: null}
+```
+
+Regole proposte per assegnare le righe di un transcript a una PR, da provare nella fase 1:
+
+- Una riga appartiene alla PR se l'ultimo command del workflow prima di lei ha negli argomenti le
+  issue della PR, oppure se `gitBranch` è il branch della PR.
+- Una riga appartiene alla fase dell'ultimo command del workflow che la precede nella sessione.
+- Le righe prima del primo command (ripresa della sessione) restano fuori dal record.
+- `active_minutes` somma gli intervalli tra righe consecutive, ognuno limitato a 5 minuti: il tempo
+  di attesa dell'utente resta fuori.
+
+## Fasi
+
+Ogni fase è una issue Linear del progetto Trinity. Le condizioni «Fatto quando» sono copiate nella
+issue come criteri di accettazione: cambia una condizione in tutti e due i posti.
+
+### Fase 1 — Script di raccolta (ICH-615)
+
+**Obiettivo.** Uno script di sola lettura crea il record di una PR, o di tutte le PR mergiate di un
+progetto. Nessun command cambia.
+
+**Tocca.** Proposta: `scripts/workflow-metrics/workflow_metrics.py`, il suo
+`test_workflow_metrics.py` e un task `workflow-metrics` in `mise.toml`.
+
+**Passi.**
+
+1. Leggi da GitHub le PR mergiate e, per ogni PR, dimensioni, commit ed esito della CI.
+2. Ricava issue e modello dal nome del branch.
+3. Leggi da Linear stima, priorità e label di ogni issue.
+4. Trova le sessioni della PR nei transcript, con le regole di «Record».
+5. Somma i token per fase e per modello, un `usage` per `requestId`, con i transcript dei
+   subagenti.
+6. Annota le tre versioni del workflow.
+7. Scrivi un record per riga. Per i dati assenti scrivi `null`.
+
+**Fatto quando** tutte queste condizioni sono vere:
+
+- Il record della PR #48 di notcursesruby ha i valori di riferimento di «GitHub».
+- Un test con un transcript di prova, dove 3 righe hanno lo stesso `requestId`, conta il `usage`
+  una volta.
+- Un test con un progetto senza CI, senza issue Linear e senza transcript produce un record con
+  `null` ed esce con 0.
+- Lo script, lanciato sulla macchina che ha i transcript di notcursesruby, scrive un record per
+  ogni PR mergiata e stampa quante PR sono senza transcript.
+- Lo script stampa conteggi e identificativi, mai il testo dei messaggi.
+- L'utente ha letto il record di 3 PR vere e ha confermato le regole di «Record».
+
+### Fase 2 — Riga fissa nei report (ICH-616)
+
+**Obiettivo.** I dati che conosce la sola sessione arrivano nel record senza interpretare la prosa.
+
+**Tocca.** `commands/workflow/1_create-worktree.md`, `3_independent-review.md`,
+`4_review-fix-loop.md`, lo script della fase 1.
+
+**Passi.**
+
+1. Fissa il formato della riga in un solo posto. Proposta: una riga che comincia con
+   `workflow-metrics:` seguita da un oggetto JSON.
+2. `1_create-worktree` scrive la riga con l'effort stimato.
+3. `3_independent-review` scrive la riga con: modello del reviewer, modo, verdetto, finding per
+   severità, finding `CONFIRMED` e `PLAUSIBLE`, candidati confutati, requisiti `<n>/<tot>`.
+4. `4_review-fix-loop` scrive una riga per round con gli stessi dati per ogni reviewer, più i
+   finding corretti, rinviati e scartati.
+5. Lo script legge le righe dai transcript e riempie `effort_estimate` e `review`.
+
+**Fatto quando** tutte queste condizioni sono vere:
+
+- Un test con un transcript di prova che contiene le tre righe riempie `effort_estimate` e `review`.
+- Una review vera, lanciata con i command nuovi, mostra la riga, e lo script la legge.
+- I tre command rimandano allo stesso testo per il formato della riga.
+
+### Fase 3 — Salvataggio alla chiusura del lotto (ICH-617)
+
+**Obiettivo.** Ogni lotto mergiato lascia il suo record senza che l'utente lo chieda.
+
+**Tocca.** `commands/workflow/5_remove-worktree.md`, sezione «Chiusura del lavoro nel progetto»; il
+file dei record, nel posto che l'utente sceglie.
+
+**Passi.**
+
+1. Dopo la rimozione di un worktree con branch mergiato, `5_remove-worktree` avvia lo script per
+   quella PR.
+2. Lo script aggiunge il record al file dei record. Un secondo lancio per la stessa PR sostituisce
+   il record.
+3. Il «Report finale» di `5_remove-worktree` ha una riga `Metriche` con l'esito.
+
+**Fatto quando** tutte queste condizioni sono vere:
+
+- Un lotto vero, chiuso con `5_remove-worktree`, aggiunge un record al file.
+- Due lanci per la stessa PR lasciano un solo record.
+- Un errore dello script lascia rimosso il worktree e compare nella riga `Metriche`.
+- Un worktree di review e un branch non mergiato non producono record.
+
+### Fase 4 — Report (ICH-618)
+
+**Obiettivo.** L'utente legge le risposte alle tre domande di «Obiettivo».
+
+**Tocca.** Lo script della fase 1, con un secondo comando che legge i record.
+
+**Passi.**
+
+1. Avanzamento: PR mergiate per settimana, tempo tra apertura e merge, per progetto.
+2. Costi: token per fase e per modello, round di review, finding per modello del reviewer.
+3. Registro delle modifiche: i commit di Trinity che toccano `commands/`, `agents/`,
+   `core-behavior.md` e `CLAUDE_*.md`, e i commit del `CLAUDE.md` del progetto, con la data.
+4. Confronto: per un commit del registro, i numeri delle PR prima e dopo, con il numero di PR di
+   ogni gruppo.
+
+**Fatto quando** tutte queste condizioni sono vere:
+
+- Il report di notcursesruby mostra gli stessi numeri per settimana di «Numeri di notcursesruby»,
+  per le settimane fino alla W48.
+- Il confronto per il commit `a8727f7` di Trinity mostra due gruppi con il loro numero di PR.
+- Ogni numero del confronto ha accanto il numero di PR da cui viene.
+
+### Dopo la fase 4 — da decidere
+
+Queste due parti non hanno ancora una issue. L'utente decide dopo aver letto il primo report.
+
+- **Conteggi di comportamento.** Una modifica al testo di `CLAUDE.md` o di `handoff.md` non si vede
+  nei numeri di una PR. Si vede in un conteggio sui transcript, uno per regola. Tre conteggi
+  esistono come prova, fatti il 2026-11-29: quante sessioni di ripresa ripetono i passi 1–5,
+  quanti piani di `2_work-issue` hanno le sezioni chieste, quante review dopo i fix sono mirate.
+- **Origine dei bug.** Per ogni PR `fix`, `git blame` sulle righe che il fix cambia trova il commit
+  di origine: il record annota la PR, oppure «commit diretto». È un metodo approssimato e
+  automatico. `git bisect start --first-parent` dà la PR esatta, ma chiede un test che riproduce il
+  bug e una build per passo: va usato durante il fix, in un worktree dedicato, quando il blame non
+  basta. Un difetto presente dall'inizio non è una regressione: il record distingue i due casi.
+
+## Limiti
+
+- **Numero di PR.** notcursesruby chiude da 10 a 18 PR a settimana, e i lotti sono diversi tra
+  loro. Il confronto prima e dopo mostra solo differenze grandi, per esempio il reviewer su Fable
+  contro Sonnet.
+- **Una macchina per volta.** Lo script vede i transcript della macchina dove gira.
+- **Lavoro senza workflow.** Un commit diretto su `master` non ha una PR e non produce un record.
+  Le modifiche a Trinity del 2026-11-29 sono di questo tipo.
+- **Tempo.** `pr_opened_at` e `merged_at` misurano quanto la PR è rimasta aperta, non il lavoro.
+  Il lavoro è `active_minutes`.
+- **Domande senza risposta.** Il costo delle singole skill: i transcript non separano i token di
+  una skill dal resto della sessione.
