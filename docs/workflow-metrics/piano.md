@@ -26,8 +26,9 @@ Il sistema risponde a tre domande:
   dell'effort e i conteggi dei finding.
 - **Ogni record annota la versione del workflow**: commit di Trinity, commit del `CLAUDE.md` del
   progetto, versione di Claude Code. Senza questi tre valori la domanda 3 non ha risposta.
-- **Token, non costo.** I transcript non contengono il costo. Il record tiene i token per modello e
-  per fase. Un costo stimato è una colonna calcolata da un listino, se l'utente la vuole.
+- **Token, non costo.** I transcript hanno il costo solo per sessione intera (riga `cost-state`),
+  non per fase né per PR. Il record tiene i token per modello e per fase. Un costo stimato è una
+  colonna calcolata da un listino, se l'utente la vuole.
 - **Un solo giudizio di difficoltà**: l'«Effort» che `1_create-worktree` produce già, più stima e
   priorità di Linear.
 - **Il record si salva alla chiusura del lotto**, perché Claude Code cancella i transcript (vedi
@@ -62,10 +63,14 @@ Il sistema risponde a tre domande:
   versioni vecchie) e con `input.subagent_type`, `input.model`, `input.effort`,
   `input.description`.
 - Il transcript di un subagente è in `<cartella>/<session-id>/subagents/agent-<id>.jsonl`. Il file
-  `agent-<id>.meta.json` accanto ha `agentType`, `description`, `toolUseId`, `spawnDepth`:
-  `toolUseId` lega il file al lancio. I token di un subagente si leggono solo da lì: il risultato
-  del tool Agent non li riporta.
-- Nessuna riga contiene un costo.
+  `agent-<id>.meta.json` accanto ha `agentType`, `description`, `toolUseId`, `spawnDepth`, `model`,
+  `effort`: `toolUseId` lega il file al lancio. I token di un subagente si leggono solo da lì: il
+  risultato del tool Agent non li riporta. Due casi senza `toolUseId` (controllato sulla VPS il
+  2026-11-29): una skill eseguita come subagente, e un subagente lanciato da un altro subagente,
+  che ha invece `parentAgentId`.
+- Una riga `type: cost-state` (69 sessioni di notcursesruby su 71, controllato sulla VPS il
+  2026-11-29) ha `totalCostUSD` e `modelUsage` con token e `costUSD` per modello. Il valore è il
+  totale della sessione, subagenti compresi: non separa fasi né PR.
 - Claude Code cancella i transcript dopo `cleanupPeriodDays` giorni. Il template chezmoi
   `.chezmoitemplates/claude-settings.json` imposta 60.
 - I transcript restano sulla macchina dove gira la sessione. Sul PC le sessioni con un command del
@@ -156,14 +161,29 @@ change: {files_changed: 5, additions: 216, deletions: 6, commits: 3}
 delivery: {ci_success: 12, ci_failure: 0, merged: true, memory_updated: null, handoff_updated: null}
 ```
 
-Regole proposte per assegnare le righe di un transcript a una PR, da provare nella fase 1:
+Regole per assegnare le righe di un transcript a una PR, come le applica lo script della fase 1
+(`scripts/workflow-metrics/workflow_metrics.py`):
 
-- Una riga appartiene alla PR se l'ultimo command del workflow prima di lei ha negli argomenti le
-  issue della PR, oppure se `gitBranch` è il branch della PR.
-- Una riga appartiene alla fase dell'ultimo command del workflow che la precede nella sessione.
-- Le righe prima del primo command (ripresa della sessione) restano fuori dal record.
+- Ogni command del workflow apre un tratto, che dura fino al command successivo della stessa
+  sessione. Il tratto è una fase del record: lo stesso command può comparire più volte.
+- Gli ID delle issue si leggono dagli argomenti, nella forma estesa (`ICH-97 ICH-98`) e compatta
+  (`ICH-97-98`).
+- Il tratto va alla PR che ha le stesse issue nel branch. Se più PR hanno le stesse issue, va alla
+  prima mergiata dopo l'inizio del tratto.
+- `5_remove-worktree` riceve il nome del worktree `<prefix>+<base-name>`: il suo tratto va alla PR
+  del branch `<prefix>/<base-name>`, all'ultima mergiata prima dell'inizio del tratto.
+- Le righe prima del primo command restano fuori dal record, tranne quelle con `gitBranch` uguale al
+  branch di una PR: diventano una fase con `command: null`.
+- Una sessione ripresa in un file nuovo ricopia le righe della sessione di partenza con lo stesso
+  `uuid` (PR #37 di notcursesruby: 712 righe su 716). Lo script legge le sessioni dalla più
+  vecchia; una riga già vista decide solo il tratto, senza tempo né token. Un `usage` vale una volta
+  per `requestId` in tutto il progetto.
+- Un subagente va al tratto del suo `toolUseId`; senza, al tratto del padre (`parentAgentId`) o a
+  quello in cui comincia.
 - `active_minutes` somma gli intervalli tra righe consecutive, ognuno limitato a 5 minuti: il tempo
   di attesa dell'utente resta fuori.
+- `review.reviewers` elenca i subagenti di primo livello con `reviewer` nel tipo, lanciati nelle
+  fasi `3_independent-review` e `4_review-fix-loop`.
 
 ## Fasi
 
