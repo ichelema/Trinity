@@ -42,7 +42,8 @@ Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 Lancia il tool Agent con `subagent_type: trinity:reviewer`. `<mode>` sceglie il modello:
 
 - `hard`: senza `model` né `effort`: valgono quelli dell'agente (Fable, effort `high`);
-- `soft`: con `model: sonnet` ed `effort: high`.
+- `soft`: con `model: sonnet` ed `effort: high`. Nel prompt aggiungi «Per il verify usa
+  `model: fable`»: il verify gira su un modello diverso da quello del reviewer.
 
 Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di
 seguirlo con gli argomenti `<issue-id...> <model>`. Non creare tu il worktree di review: lo crea il

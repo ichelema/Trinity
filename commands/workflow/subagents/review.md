@@ -341,8 +341,9 @@ Per decidere l'esito di ogni candidato:
 6. indica le prove disponibili nel codice o nell'output dei test.
 
 **Chi fa il verify.** Chi ha trovato un candidato tende a confermarlo. Se hai il tool Agent,
-lancialo **una sola volta**, con `subagent_type: trinity:reviewer`, `model: sonnet` ed
-`effort: high`, e passagli tutti i candidati insieme. Nel prompt metti:
+lancialo **una sola volta**, con `subagent_type: trinity:reviewer`, `effort: high` e il `model`
+che il prompt che ti ha lanciato indica per il verify; se non lo indica, `model: sonnet`.
+Passagli tutti i candidati insieme. Nel prompt metti:
 
 - che il compito è solo il verify: niente nuovi problemi, niente review completa, nessun
   subagente da lanciare;

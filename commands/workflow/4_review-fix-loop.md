@@ -96,10 +96,12 @@ Per ogni round:
      argomenti. Senza `model` né `effort` valgono quelli dell'agente (Fable, effort `high`). Se il
      `CLAUDE.md` del progetto caricato in questa sessione indica un modello o un effort per
      `trinity:reviewer`, passali al tool Agent come `model` ed `effort`: in quel caso `fable`
-     resta solo l'etichetta di questa review e del suo worktree;
+     resta solo l'etichetta di questa review e del suo worktree. Se così questo reviewer gira su
+     Sonnet, aggiungi al suo prompt «Per il verify usa `model: fable`»: il verify gira su un
+     modello diverso da quello del reviewer;
    - review `gpt`: tool Agent con `subagent_type: gpt-bridge:reviewer`, stesso prompt della review
-     `fable`. Il subagente gira su GPT via proxy LiteLLM con tool e permessi nativi, e compare nel
-     pannello degli agenti come l'altro.
+     `fable`, senza la riga sul verify. Il subagente gira su GPT via proxy LiteLLM con tool e
+     permessi nativi, e compare nel pannello degli agenti come l'altro.
 
    Nei prompt chiedi solo i test mirati a riprodurre i candidati, non la suite completa:
    quella la esegue il coordinatore, una volta per round, prima dei fix.
