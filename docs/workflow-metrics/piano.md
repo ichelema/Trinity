@@ -71,6 +71,12 @@ Il sistema risponde a tre domande:
 - I transcript restano sulla macchina dove gira la sessione. Sul PC le sessioni con un command del
   workflow sono 24 per Trinity e 1 per una cartella di test. Le sessioni di notcursesruby sono
   sulla VPS.
+- Sulla VPS (controllato il 2026-11-29) `cleanupPeriodDays` vale 60. I transcript di notcursesruby
+  sono in più cartelle: `-mnt-data-Sviluppo-Progetti-Personali-20261027-notcursesruby` (71
+  sessioni, 40 con un command del workflow), `-mnt-data-Sviluppo-Progetti-notcursesruby` (7, un
+  percorso vecchio del progetto) e una cartella per ogni sessione aperta dentro un worktree, con
+  nome `<cartella>--claude-worktrees-<prefix>-<base-name>` (2 sessioni per `ICH-594-opus`). Lo
+  script cerca quindi in tutte le cartelle del progetto e dei suoi worktree, non in una sola.
 
 ### GitHub
 
@@ -114,7 +120,7 @@ Il sistema risponde a tre domande:
 - I token totali di una PR vera: servono i transcript della VPS.
 - I campi `startedAt` e `completedAt` di Linear: sono campi standard dell'API, non letti il
   2026-11-29. `estimate`, `priority` e le label sono stati letti sulle issue ICH-615…ICH-618.
-- Il valore di `cleanupPeriodDays` sulla VPS e quali altri progetti usano il workflow sulla VPS.
+- Quali altri progetti usano il workflow sulla VPS.
 - L'export OpenTelemetry di Claude Code. È scartato perché chiede un servizio in più e non conosce
   la issue. La documentazione non è stata riletta il 2026-11-29.
 
