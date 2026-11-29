@@ -165,9 +165,10 @@ branch. L'implementazione la fa questa sessione, anche quando la delega a `trini
 l'agente eredita il modello della sessione. Se il modello della sessione non corrisponde a
 `<model>`, prosegui e annotalo come `[decisione]`.
 
-Se la sessione gira su Fable, annota come `[decisione]` che la review Fable gira sullo stesso modello che ha scritto
-il codice ed è meno indipendente: conta il modello della sessione, non `<model>`. In `loop` questo
-controllo sostituisce quello su `<model>` di `4_review-fix-loop.md`.
+Se la sessione gira sullo stesso modello di `trinity:reviewer` (Fable, se non gli passi `model`),
+annota come `[decisione]` che quella review gira sullo stesso modello che ha scritto il codice ed
+è meno indipendente: conta il modello della sessione, non `<model>`. In `loop` questo controllo
+sostituisce quello su `<model>` di `4_review-fix-loop.md`.
 
 ### Proxy LiteLLM (solo `loop`)
 

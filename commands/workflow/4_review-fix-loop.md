@@ -1,7 +1,7 @@
 ---
 description:
-  Due review indipendenti in parallelo (trinity:reviewer su Fable, gpt-bridge:reviewer su GPT) su
-  worktree isolati, loop di fix minimi e report finale
+  Due review indipendenti in parallelo (trinity:reviewer di default su Fable, gpt-bridge:reviewer
+  su GPT) su worktree isolati, loop di fix minimi e report finale
 argument-hint: <issue-id...> <model>
 disable-model-invocation: true
 ---
@@ -10,11 +10,11 @@ Esegui due review indipendenti e parallele della PR delle issue indicate su work
 applica i fix dei finding reali in un loop di al massimo 3 round. In uscita, smista i finding
 residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un report sintetico.
 
-Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer` su
-Fable e `gpt-bridge:reviewer` sul modello GPT fissato da `gpt-model` in `agents/reviewer.md` (via
-proxy LiteLLM, servito dalla mod gpt-bridge). Se `gpt-bridge:reviewer` non compare tra i
-subagent_type disponibili e GPT è previsto per questa issue, fermati prima di creare i
-worktree.
+Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer`, di
+default su Fable, e `gpt-bridge:reviewer` sul modello GPT fissato da `gpt-model` in
+`agents/reviewer.md` (via proxy LiteLLM, servito dalla mod gpt-bridge). Se `gpt-bridge:reviewer`
+non compare tra i subagent_type disponibili e GPT è previsto per questa issue, fermati prima di
+creare i worktree.
 
 L'ultimo argomento è il modello: identifica il worktree di implementazione creato da
 `/1_create-worktree` (e quindi il branch della PR). Non sceglie il modello di esecuzione.
@@ -93,7 +93,10 @@ Per ogni round:
    `<review-wt-path>/.review-tmp/`, mai altrove.
    - review `fable`: tool Agent con `subagent_type: trinity:reviewer`; nel prompt digli di leggere
      `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con quegli
-     argomenti;
+     argomenti. Senza `model` né `effort` valgono quelli dell'agente (Fable, effort `high`). Se il
+     `CLAUDE.md` del progetto caricato in questa sessione indica un modello o un effort per
+     `trinity:reviewer`, passali al tool Agent come `model` ed `effort`: in quel caso `fable`
+     resta solo l'etichetta di questa review e del suo worktree;
    - review `gpt`: tool Agent con `subagent_type: gpt-bridge:reviewer`, stesso prompt della review
      `fable`. Il subagente gira su GPT via proxy LiteLLM con tool e permessi nativi, e compare nel
      pannello degli agenti come l'altro.
@@ -108,8 +111,9 @@ Per ogni round:
    riproponilo e spiega perché il motivo non vale più».
 
    Lancia le due Agent nello stesso messaggio, così girano in parallelo. Se `<model>` coincide con
-   uno dei due modelli di review (`fable` o `gpt`), segnalalo: quella review gira sullo stesso
-   modello che ha scritto il codice ed è meno indipendente.
+   il modello di una delle due review (`gpt`, oppure quello di `trinity:reviewer`: `fable` o il
+   `model` che gli hai passato), segnalalo: quella review gira sullo stesso modello che ha scritto
+   il codice ed è meno indipendente.
 
 3. Raccogli i due report. I reviewer scrivono il report descritto in `subagents/review.md`,
    con le prove che servono al triage. Se manca un report
