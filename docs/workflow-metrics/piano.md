@@ -105,8 +105,8 @@ Il sistema risponde a tre domande:
 ### Non controllato
 
 - I token totali di una PR vera: servono i transcript della VPS.
-- I campi di Linear (`estimate`, `priority`, `startedAt`, `completedAt`): sono campi standard
-  dell'API, non letti il 2026-11-29.
+- I campi `startedAt` e `completedAt` di Linear: sono campi standard dell'API, non letti il
+  2026-11-29. `estimate`, `priority` e le label sono stati letti sulle issue ICH-615…ICH-618.
 - Il valore di `cleanupPeriodDays` sulla VPS e quali altri progetti usano il workflow sulla VPS.
 - L'export OpenTelemetry di Claude Code. È scartato perché chiede un servizio in più e non conosce
   la issue. La documentazione non è stata riletta il 2026-11-29.

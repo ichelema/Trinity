@@ -8,8 +8,9 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 - Fatto: l'analisi di fattibilità e il piano. Nessuno script esiste, nessun command è cambiato.
 - Fasi 1–4: da fare. Le issue sono nel progetto Linear `Trinity`, in Backlog: ICH-615 (fase 1),
   ICH-616 (fase 2), ICH-617 (fase 3), ICH-618 (fase 4). ICH-615 blocca le altre tre.
-- I command del workflow sono al commit `a8727f7` (2026-11-29). Nessuna review vera ha ancora usato
-  quei file: la prima review vale anche come prova per la fase 2.
+- L'ultima modifica ai command del workflow è il commit `790d15a` (2026-11-29): stime e blocchi
+  usano i campi reali di Linear. Nessuna review vera ha ancora usato i file di review cambiati in
+  `8541f7c`, `c4d1209` e `a8727f7`: la prima review vale anche come prova per la fase 2.
 - Trinity usa il workflow con le PR: 99 PR mergiate, l'ultima è la #104 del 2026-10-10. I commit
   dopo quella data sono diretti su `master`.
 - Gli script di prova del 2026-11-29 sono solo sul PC, in
