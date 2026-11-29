@@ -324,6 +324,10 @@ collidono con i comandi locali del progetto:
 | 3 | `3_independent-review <issue-id...> <model>` | review avversaria in sola lettura del codice della PR, poi chiede se fixare i finding |
 | 4 | `4_review-fix-loop <issue-id...> <model>` | due review in parallelo su worktree detached (`trinity:reviewer` su Fable, `gpt-bridge:reviewer` su GPT), fix in loop |
 | 5 | `5_remove-worktree <worktree-name>` | rimuove worktree e branch dopo il merge |
+
+La procedura che il subagente reviewer segue negli step 3 e 4 sta in
+`commands/workflow/subagents/review.md`: non è un comando da lanciare.
+
 ### `/trinity:dream` — audit della memoria
 
 Command in due fasi che verifica se le memorie persistenti sono ancora valide,

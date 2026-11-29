@@ -256,10 +256,9 @@ fino alla conclusione del ciclo della issue.
 Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un contesto pulito.
 
 - `review`: tool Agent con `subagent_type: trinity:reviewer`. Nel prompt digli di leggere
-  `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md` e di seguirlo con
-  `<issue-id> <model>` al posto di `$ARGUMENTS`, con il formato completo del report. Il subagente
-  crea e rimuove da sé il worktree di
-  review. Sui finding del report applica le sezioni «Triage dei finding» e «Fix minimi e
+  `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con gli argomenti
+  `<issue-id> <model>`. Il subagente crea il worktree di review e lo lascia: lo rimuovi tu allo
+  step 5. Sui finding del report applica le sezioni «Triage dei finding» e «Fix minimi e
   chirurgici» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`. Un solo round:
   dopo i fix non lanciare una nuova review. I fix si applicano nel worktree di
   implementazione già attivo, senza un nuovo `EnterWorktree` né un'uscita intermedia.

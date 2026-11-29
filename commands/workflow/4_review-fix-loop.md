@@ -88,14 +88,12 @@ Per ogni round:
    ```
    Se una delle directory esiste già (round precedente non ripulito), fermati. Non toccare il file
    `.git` dentro i worktree.
-2. Esegui `/trinity:workflow:3_independent-review` sui due worktree in parallelo, uno per reviewer,
-   con argomenti `<issue-id...> <model> <review-wt-path>`. Il command ha
-   `disable-model-invocation: true`: né tu né un subagente potete invocarlo come slash command, e un
-   `/...` nel prompt di un subagente non viene espanso. Ogni reviewer scrive i file di appoggio solo
-   in `<review-wt-path>/.review-tmp/`, mai altrove.
+2. Fai eseguire la review sui due worktree in parallelo, uno per reviewer, con argomenti
+   `<issue-id...> <model> <review-wt-path>`. Ogni reviewer scrive i file di appoggio solo in
+   `<review-wt-path>/.review-tmp/`, mai altrove.
    - review `fable`: tool Agent con `subagent_type: trinity:reviewer`; nel prompt digli di leggere
-     `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`, di seguirlo con quegli
-     argomenti al posto di `$ARGUMENTS` e di usare il formato completo del report;
+     `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con quegli
+     argomenti;
    - review `gpt`: tool Agent con `subagent_type: gpt-bridge:reviewer`, stesso prompt della review
      `fable`. Il subagente gira su GPT via proxy LiteLLM con tool e permessi nativi, e compare nel
      pannello degli agenti come l'altro.
@@ -113,13 +111,15 @@ Per ogni round:
    uno dei due modelli di review (`fable` o `gpt`), segnalalo: quella review gira sullo stesso
    modello che ha scritto il codice ed è meno indipendente.
 
-3. Raccogli i due report. I reviewer girano come subagenti, quindi scrivono il formato completo
-   di `3_independent-review.md`, con le prove che servono al triage. Se manca un report
+3. Raccogli i due report. I reviewer scrivono il report descritto in `subagents/review.md`,
+   con le prove che servono al triage. Se manca un report
    atteso o è `BLOCCATO`, il round è incompleto: pulisci i worktree creati, conserva
    i finding validi e segnala la review da ripetere. Non dichiarare la PR pronta.
-4. Rimuovi i due worktree leggendo e seguendo
-   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (per lo stesso motivo non puoi
-   invocarlo come slash command), con `$worktree_name` = `<review-wt-path>`.
+4. In ognuno dei due worktree cancella `.review-tmp/`, se esiste: i reviewer non la cancellano e
+   `git worktree remove` rifiuta un worktree con file non tracciati. Poi rimuovi i due worktree
+   leggendo e seguendo `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
+   `disable-model-invocation: true`: non puoi invocarlo come slash command), con
+   `$worktree_name` = `<review-wt-path>`.
 
 Le review sono read-only: nessun reviewer modifica file.
 
@@ -147,7 +147,7 @@ riga. Nel loop la passi ai reviewer dal secondo round e la riporti nel commento 
 
 Per ogni finding reale controlla anche la severità: confronta l'impatto dimostrato dallo scenario
 con le definizioni della sezione «Findings» di
-`${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`. Se non corrispondono, correggi
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md`. Se non corrispondono, correggi
 la severità e annota quella originale e il motivo in una riga; nel commento sulla PR scrivila
 accanto al finding.
 
