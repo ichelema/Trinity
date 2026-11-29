@@ -1,0 +1,607 @@
+#!/usr/bin/env python3
+"""Record di metriche del workflow di Trinity: una riga JSON per ogni PR mergiata.
+
+Uso: workflow_metrics.py <cartella-progetto> [--pr N] [--projects-dir DIR]
+
+Sola lettura: legge GitHub (gh), Git, Linear (skills/linear) e i transcript di Claude Code.
+I record vanno su stdout; su stderr un riepilogo con soli conteggi e identificativi, mai il
+testo dei messaggi. Un dato assente diventa null.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+TRINITY_ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = 1
+# Pausa massima contata tra due righe: il tempo di attesa dell'utente resta fuori.
+GAP_CAP_SECONDS = 300
+LINEAR_BATCH = 50
+TIMED_TYPES = {"user", "assistant", "system", "attachment"}
+REVIEW_COMMANDS = {"3_independent-review", "4_review-fix-loop"}
+REMOVE_COMMAND = "5_remove-worktree"
+CI_SUCCESS = {"SUCCESS"}
+CI_FAILURE = {"FAILURE", "ERROR", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED"}
+
+# ID esteso (ICH-291) o compatto (ICH-291-292-293): i numeri che seguono appartengono allo
+# stesso team. Il lookahead evita di leggere come issue la versione di un modello (…-5.6-sol).
+ISSUE_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*)-(\d+)((?:-\d+(?![A-Za-z0-9.]))*)")
+COMMAND_RE = re.compile(r"<command-name>/?trinity:workflow:([^<\s]+)</command-name>")
+ARGS_RE = re.compile(r"<command-args>(.*?)</command-args>", re.S)
+TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
+
+ERRORS: Counter = Counter()
+
+
+# --- Chiamate esterne (sostituite nei test) ------------------------------------------------
+
+
+def _run(cmd: list[str], cwd: str | Path | None = None) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(
+            cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def gh(*args: str, cwd: str | Path | None = None) -> str | None:
+    p = _run(["gh", *args], cwd)
+    return p.stdout if p is not None and p.returncode == 0 else None
+
+
+def git(repo: str | Path, *args: str) -> str | None:
+    p = _run(["git", "-C", str(repo), *args])
+    return p.stdout.strip() if p is not None and p.returncode == 0 else None
+
+
+def linear(document: str) -> tuple[dict | None, bool]:
+    """Esegue una query su Linear. Restituisce (dati, errore GraphQL)."""
+    p = _run([
+        str(TRINITY_ROOT / "scripts/bin/run-python.sh"),
+        str(TRINITY_ROOT / "skills/linear/scripts/linear.py"),
+        "query",
+        document,
+    ])
+    if p is None:
+        return None, False
+    if p.returncode != 0:
+        # linear.py fallisce per intero anche se una sola issue non esiste.
+        return None, "GraphQL errors" in p.stderr
+    try:
+        data = json.loads(p.stdout)
+    except json.JSONDecodeError:
+        return None, False
+    return (data if isinstance(data, dict) else None), False
+
+
+# --- Parsing -------------------------------------------------------------------------------
+
+
+def parse_ts(value) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def issues_in(text: str) -> list[str]:
+    """Tutti gli ID di issue nel testo, nelle forme estesa e compatta, senza doppioni."""
+    found: list[str] = []
+    for m in ISSUE_RE.finditer(text):
+        team = m.group(1)
+        for number in [m.group(2), *re.findall(r"\d+", m.group(3))]:
+            issue = f"{team}-{number}"
+            if issue not in found:
+                found.append(issue)
+    return found
+
+
+def parse_branch(branch: str) -> tuple[list[str], str | None]:
+    """`<prefix>/<ISSUES>-<model>` -> (issue, modello)."""
+    m = ISSUE_RE.search(branch)
+    if not m:
+        return [], None
+    return issues_in(m.group(0)), branch[m.end():].lstrip("-") or None
+
+
+def message_text(line: dict) -> str:
+    content = (line.get("message") or {}).get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(b["text"] for b in content if isinstance(b, dict) and isinstance(b.get("text"), str))
+    return ""
+
+
+def workflow_command(line: dict) -> tuple[str, str] | None:
+    if line.get("type") != "user":
+        return None
+    text = message_text(line)
+    m = COMMAND_RE.search(text)
+    if not m:
+        return None
+    args = ARGS_RE.search(text)
+    return m.group(1), args.group(1) if args else ""
+
+
+def removed_branch(command: str, args: str) -> str | None:
+    """5_remove-worktree riceve il worktree `<prefix>+<base-name>`: il branch è `<prefix>/<base-name>`."""
+    if command != REMOVE_COMMAND:
+        return None
+    name = next((token for token in args.split() if "+" in token), None)
+    return name.rstrip("/").rsplit("/", 1)[-1].replace("+", "/", 1) if name else None
+
+
+def read_jsonl(path: Path):
+    try:
+        with path.open(encoding="utf-8", errors="replace") as fh:
+            for raw in fh:
+                try:
+                    line = json.loads(raw)
+                except json.JSONDecodeError:
+                    ERRORS["transcript"] += 1
+                    continue
+                if isinstance(line, dict):
+                    yield line
+    except OSError:
+        ERRORS["transcript"] += 1
+
+
+def count_usage(tokens: dict, line: dict, seen: set, index: int) -> None:
+    """Somma l'usage di una riga assistant, una volta per requestId (le righe lo ripetono)."""
+    msg = line.get("message") or {}
+    usage, model = msg.get("usage"), msg.get("model")
+    if line.get("type") != "assistant" or not isinstance(usage, dict) or not model or model == "<synthetic>":
+        return
+    key = line.get("requestId") or msg.get("id") or ("line", index)
+    if key in seen:
+        return
+    seen.add(key)
+    t = tokens.setdefault(model, {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0})
+    t["input"] += usage.get("input_tokens") or 0
+    t["output"] += usage.get("output_tokens") or 0
+    t["cache_read"] += usage.get("cache_read_input_tokens") or 0
+    t["cache_write"] += usage.get("cache_creation_input_tokens") or 0
+
+
+def new_segment(command: str | None, issues: frozenset, branch: str | None, session: str) -> dict:
+    return {
+        "command": command, "issues": issues, "branch": branch, "session": session,
+        "start": None, "started_at": None, "end": None, "ended_at": None, "last": None,
+        "active": 0.0, "version": None, "tokens": {}, "subagents": [], "first_level": [],
+    }
+
+
+def add_line(seg: dict, line: dict, ts: datetime) -> None:
+    if seg["last"] is not None:
+        seg["active"] += min(max((ts - seg["last"]).total_seconds(), 0.0), GAP_CAP_SECONDS)
+    seg["last"] = ts
+    if seg["start"] is None:
+        seg["start"], seg["started_at"] = ts, line["timestamp"]
+    if seg["end"] is None or ts >= seg["end"]:
+        seg["end"], seg["ended_at"] = ts, line["timestamp"]
+    if line.get("version"):
+        seg["version"] = line["version"]
+
+
+def session_segments(path: Path, seen_lines: set | None = None, seen_requests: set | None = None) -> tuple[list[dict], dict]:
+    """Divide una sessione in tratti, uno per command del workflow.
+
+    Le righe prima del primo command formano un tratto senza command per ogni gitBranch.
+    Una sessione ripresa in un file nuovo ricopia le righe della sessione di partenza con lo
+    stesso `uuid`: una riga già vista in `seen_lines` decide solo il tratto corrente, senza
+    aggiungere tempo né token. Restituisce (tratti, mappa id del tool_use che lancia un
+    subagente -> tratto).
+    """
+    session = path.stem
+    segments: list[dict] = []
+    prelude: dict[str, dict] = {}
+    current = None
+    tool_uses: dict[str, dict] = {}
+    seen_lines = set() if seen_lines is None else seen_lines
+    seen = set() if seen_requests is None else seen_requests
+    for index, line in enumerate(read_jsonl(path)):
+        ts = parse_ts(line.get("timestamp")) if line.get("type") in TIMED_TYPES else None
+        if ts is None:
+            continue
+        command = workflow_command(line)
+        if command:
+            current = new_segment(command[0], frozenset(issues_in(command[1])), removed_branch(*command), session)
+            segments.append(current)
+        uuid = line.get("uuid")
+        if uuid in seen_lines:
+            continue
+        if uuid:
+            seen_lines.add(uuid)
+        seg = current
+        if seg is None:
+            branch = line.get("gitBranch")
+            if not branch:
+                continue
+            if branch not in prelude:
+                prelude[branch] = new_segment(None, frozenset(), branch, session)
+            seg = prelude[branch]
+        add_line(seg, line, ts)
+        count_usage(seg["tokens"], line, seen, index)
+        if line.get("type") == "assistant":
+            content = (line.get("message") or {}).get("content")
+            for block in content if isinstance(content, list) else []:
+                if (isinstance(block, dict) and block.get("type") == "tool_use"
+                        and block.get("name") in ("Agent", "Task") and block.get("id")):
+                    tool_uses[block["id"]] = seg
+    return [s for s in [*prelude.values(), *segments] if s["start"] is not None], tool_uses
+
+
+def load_subagents(directory: Path) -> dict[str, dict]:
+    agents = {}
+    for path in sorted(directory.glob("agent-*.jsonl")):
+        agent_id = path.stem.removeprefix("agent-")
+        meta_path = path.with_name(f"{path.stem}.meta.json")
+        meta = {}
+        if meta_path.exists():
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                ERRORS["transcript"] += 1
+            if not isinstance(meta, dict):
+                meta = {}
+        tokens: dict = {}
+        seen: set = set()
+        first = None
+        for index, line in enumerate(read_jsonl(path)):
+            if first is None and line.get("type") in TIMED_TYPES:
+                first = parse_ts(line.get("timestamp"))
+            count_usage(tokens, line, seen, index)
+        agents[agent_id] = {"meta": meta, "tokens": tokens, "first": first}
+    return agents
+
+
+def attach_subagents(agents: dict, tool_uses: dict, command_segments: list[dict]) -> None:
+    """Lega ogni subagente a un tratto: padre, poi toolUseId, poi tempo della prima riga."""
+
+    def resolve(agent_id: str, visited: set) -> dict | None:
+        visited.add(agent_id)
+        meta = agents[agent_id]["meta"]
+        parent = meta.get("parentAgentId")
+        if parent in agents and parent not in visited:
+            return resolve(parent, visited)
+        if meta.get("toolUseId") in tool_uses:
+            return tool_uses[meta["toolUseId"]]
+        first = agents[agent_id]["first"]
+        if first is None:
+            return None
+        before = [s for s in command_segments if s["start"] <= first]
+        return before[-1] if before else None
+
+    for agent_id, agent in agents.items():
+        seg = resolve(agent_id, set())
+        if seg is None:
+            continue
+        meta = agent["meta"]
+        seg["subagents"].append({
+            "type": meta.get("agentType"),
+            "model": meta.get("model"),
+            "effort": meta.get("effort"),
+            "depth": meta.get("spawnDepth"),
+            "tokens": agent["tokens"],
+        })
+        if not meta.get("parentAgentId"):
+            seg["first_level"].append({"type": meta.get("agentType"), "model": meta.get("model")})
+
+
+def transcript_folders(projects_dir: Path, project_root: Path) -> list[Path]:
+    enc = re.sub(r"[^A-Za-z0-9]", "-", str(project_root))
+    folders = [projects_dir / enc] if (projects_dir / enc).is_dir() else []
+    return folders + sorted(p for p in projects_dir.glob(f"{enc}--claude-worktrees-*") if p.is_dir())
+
+
+def first_timestamp(path: Path) -> str:
+    for line in read_jsonl(path):
+        if line.get("type") in TIMED_TYPES and isinstance(line.get("timestamp"), str):
+            return line["timestamp"]
+    return ""
+
+
+def collect_segments(folders: list[Path]) -> list[dict]:
+    result = []
+    seen_lines: set = set()
+    seen_requests: set = set()
+    # Dalla sessione più vecchia: le righe ricopiate da una ripresa restano alla sessione di partenza.
+    # La copia ha la stessa prima riga dell'originale: a parità decide l'ultima scrittura del file.
+    paths = sorted((p for folder in folders for p in folder.glob("*.jsonl")),
+                   key=lambda p: (parse_ts(first_timestamp(p)) or datetime.min.replace(tzinfo=timezone.utc),
+                                  p.stat().st_mtime, p.name))
+    for path in paths:
+        segments, tool_uses = session_segments(path, seen_lines, seen_requests)
+        command_segments = sorted((s for s in segments if s["command"]), key=lambda s: s["start"])
+        agents = load_subagents(path.parent / path.stem / "subagents")
+        attach_subagents(agents, tool_uses, command_segments)
+        result.extend(segments)
+    return result
+
+
+def pick_pr(candidates: list[dict], start: datetime, after_merge: bool) -> dict:
+    """Tra PR con le stesse issue (o lo stesso branch) sceglie quella del tratto.
+
+    Un tratto di lavoro va alla prima PR mergiata dopo il suo inizio; un tratto di
+    5_remove-worktree, che arriva dopo il merge, all'ultima mergiata prima.
+    """
+    before = [p for p in candidates if p["merged"] <= start]
+    after = [p for p in candidates if p["merged"] >= start]
+    if after_merge and before:
+        return max(before, key=lambda p: p["merged"])
+    if after:
+        return min(after, key=lambda p: p["merged"])
+    return max(candidates, key=lambda p: p["merged"])
+
+
+def assign_segments(segments: list[dict], prs: list[dict]) -> None:
+    by_issues: dict[frozenset, list[dict]] = {}
+    by_branch: dict[str, list[dict]] = {}
+    for pr in prs:
+        if pr["issues"]:
+            by_issues.setdefault(frozenset(pr["issues"]), []).append(pr)
+        by_branch.setdefault(pr["branch"], []).append(pr)
+    for seg in segments:
+        if seg["branch"]:
+            candidates = by_branch.get(seg["branch"])
+        elif seg["issues"]:
+            candidates = by_issues.get(seg["issues"])
+        else:
+            # Un tratto senza issue non identifica una PR: sarebbe uguale a ogni branch senza issue.
+            candidates = None
+        if candidates:
+            pick_pr(candidates, seg["start"], seg["command"] == REMOVE_COMMAND)["segments"].append(seg)
+
+
+# --- Fonti per la PR -----------------------------------------------------------------------
+
+
+def fetch_linear(issue_ids: list[str]) -> dict[str, dict | None]:
+    fields = "identifier estimate priority labels{nodes{name}}"
+
+    def document(ids: list[str]) -> str:
+        return "{ " + " ".join(f'i{k}: issue(id:"{iid}"){{ {fields} }}' for k, iid in enumerate(ids)) + " }"
+
+    nodes: dict[str, dict | None] = {}
+    for start in range(0, len(issue_ids), LINEAR_BATCH):
+        chunk = issue_ids[start:start + LINEAR_BATCH]
+        data, graphql_error = linear(document(chunk))
+        if data is not None:
+            nodes.update({iid: data.get(f"i{k}") for k, iid in enumerate(chunk)})
+            continue
+        if not graphql_error:
+            ERRORS["linear"] += 1
+            print("workflow-metrics: Linear non raggiungibile, valori null", file=sys.stderr)
+            return nodes
+        # Una issue inesistente fa fallire tutto il blocco: si riprova una issue per volta.
+        for iid in chunk:
+            data, graphql_error = linear(document([iid]))
+            if data is None:
+                ERRORS["linear"] += 1
+                if not graphql_error:
+                    print("workflow-metrics: Linear non raggiungibile, valori null", file=sys.stderr)
+                    return nodes
+            else:
+                nodes[iid] = data.get("i0")
+    return nodes
+
+
+def linear_entry(issue: str, node) -> dict:
+    if not isinstance(node, dict):
+        return {"id": issue, "estimate": None, "priority": None, "labels": None}
+    labels = ((node.get("labels") or {}).get("nodes")) or []
+    return {
+        "id": issue,
+        "estimate": node.get("estimate"),
+        "priority": node.get("priority"),
+        "labels": [label.get("name") for label in labels if isinstance(label, dict)],
+    }
+
+
+def ci_counts(rollup) -> tuple[int | None, int | None]:
+    if not rollup:
+        return None, None
+    # CheckRun ha `conclusion`, StatusContext ha `state`.
+    results = [(c.get("conclusion") or c.get("state") or "").upper() for c in rollup if isinstance(c, dict)]
+    return sum(r in CI_SUCCESS for r in results), sum(r in CI_FAILURE for r in results)
+
+
+def pr_details(repo: str, number: int) -> dict | None:
+    out = gh("pr", "view", str(number), "-R", repo, "--json",
+             "additions,deletions,changedFiles,commits,statusCheckRollup,files,mergeCommit")
+    try:
+        data = json.loads(out) if out is not None else None
+    except json.JSONDecodeError:
+        data = None
+    if not isinstance(data, dict):
+        ERRORS["gh"] += 1
+        return None
+    return data
+
+
+def claude_md_commit(project: Path, merge_commit) -> str | None:
+    oid = merge_commit.get("oid") if isinstance(merge_commit, dict) else None
+    if not oid:
+        return None
+    out = git(project, "log", "-1", "--format=%H", f"{oid}^1", "--", "CLAUDE.md")
+    if out is None:
+        ERRORS["git"] += 1
+    return out or None
+
+
+def trinity_commit(ref: str, before: str | None) -> str | None:
+    if before is None:
+        return None
+    out = git(TRINITY_ROOT, "log", "-1", "--first-parent", "--format=%H", f"--before={before}", ref)
+    if out is None:
+        ERRORS["git"] += 1
+    return out or None
+
+
+def phase_record(seg: dict) -> dict:
+    return {
+        "command": seg["command"],
+        "session": seg["session"],
+        "started_at": seg["started_at"],
+        "ended_at": seg["ended_at"],
+        "active_minutes": round(seg["active"] / 60, 1),
+        "tokens": seg["tokens"],
+        "subagents": seg["subagents"],
+    }
+
+
+def build_record(repo: str, pr: dict, project: Path, tracked: list[str], linear_nodes: dict, trinity_ref: str) -> dict:
+    segments = sorted(pr["segments"], key=lambda s: s["start"])
+    commands = [s for s in segments if s["command"]]
+    versions = [s["version"] for s in segments if s["version"]]
+    title = TITLE_RE.match(pr["title"] or "")
+    details = pr_details(repo, pr["number"]) or {}
+    ci_success, ci_failure = ci_counts(details.get("statusCheckRollup"))
+    files = [f.get("path", "") for f in details["files"] if isinstance(f, dict)] if isinstance(details.get("files"), list) else None
+    has_memory = any(p.startswith("memory/") for p in tracked)
+    has_handoff = any(p.rsplit("/", 1)[-1] == "handoff.md" for p in tracked)
+    commits = details.get("commits")
+    return {
+        "schema": SCHEMA,
+        "repo": repo,
+        "pr": pr["number"],
+        "issues": pr["issues"],
+        "branch": pr["branch"],
+        "model": pr["model"],
+        "title_type": title.group(1) if title else None,
+        "title_scope": title.group(2) if title else None,
+        "linear": [linear_entry(i, linear_nodes.get(i)) for i in pr["issues"]],
+        "effort_estimate": None,
+        "workflow": {
+            "trinity_commit": trinity_commit(trinity_ref, commands[-1]["started_at"] if commands else None),
+            "claude_md_commit": claude_md_commit(project, details.get("mergeCommit")),
+            "claude_code_version": versions[-1] if versions else None,
+        },
+        "timeline": {
+            "first_command_at": commands[0]["started_at"] if commands else None,
+            "pr_opened_at": pr["created_at"],
+            "merged_at": pr["merged_at"],
+        },
+        "phases": [phase_record(s) for s in segments],
+        "review": {
+            "rounds": None,
+            "reviewers": [r for s in segments if s["command"] in REVIEW_COMMANDS for r in s["first_level"]
+                          if "reviewer" in (r["type"] or "")],
+        },
+        "change": {
+            "files_changed": details.get("changedFiles"),
+            "additions": details.get("additions"),
+            "deletions": details.get("deletions"),
+            "commits": len(commits) if isinstance(commits, list) else None,
+        },
+        "delivery": {
+            "ci_success": ci_success,
+            "ci_failure": ci_failure,
+            "merged": True,
+            "memory_updated": any(p.startswith("memory/") for p in files) if has_memory and files is not None else None,
+            "handoff_updated": any(p.rsplit("/", 1)[-1] == "handoff.md" for p in files) if has_handoff and files is not None else None,
+        },
+    }
+
+
+# --- CLI -----------------------------------------------------------------------------------
+
+
+def default_projects_dir() -> Path:
+    config = os.environ.get("CLAUDE_CONFIG_DIR")
+    return Path(config) / "projects" if config else Path.home() / ".claude" / "projects"
+
+
+def list_prs(repo: str) -> list[dict] | None:
+    out = gh("pr", "list", "-R", repo, "--state", "merged", "--limit", "1000", "--json",
+             "number,title,createdAt,mergedAt,headRefName,baseRefName")
+    try:
+        items = json.loads(out) if out is not None else None
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(items, list):
+        return None
+    prs = []
+    for item in items:
+        merged = parse_ts(item.get("mergedAt"))
+        if merged is None:
+            continue
+        branch = item.get("headRefName") or ""
+        issues, model = parse_branch(branch)
+        prs.append({
+            "number": item["number"], "title": item.get("title"), "branch": branch,
+            "issues": issues, "model": model, "created_at": item.get("createdAt"),
+            "merged_at": item.get("mergedAt"), "merged": merged, "segments": [],
+        })
+    return sorted(prs, key=lambda p: p["number"])
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Record di metriche del workflow, una riga JSON per PR mergiata.")
+    parser.add_argument("project", help="cartella del progetto (repo git con remote GitHub)")
+    parser.add_argument("--pr", type=int, help="solo questa PR")
+    parser.add_argument("--projects-dir", type=Path, default=None,
+                        help="cartella dei transcript (default: $CLAUDE_CONFIG_DIR/projects o ~/.claude/projects)")
+    args = parser.parse_args(argv)
+    ERRORS.clear()
+
+    project = Path(args.project).resolve()
+    if not project.is_dir():
+        print(f"workflow-metrics: cartella inesistente: {project}", file=sys.stderr)
+        return 2
+    common = git(project, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if not common:
+        print(f"workflow-metrics: non è un repository git: {project}", file=sys.stderr)
+        return 2
+    # La radice del worktree principale dà il nome delle cartelle dei transcript.
+    project_root = Path(common.removesuffix("/.git"))
+
+    repo = (gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner", cwd=project) or "").strip()
+    prs = list_prs(repo) if repo else None
+    if prs is None:
+        print("workflow-metrics: impossibile elencare le PR mergiate con gh", file=sys.stderr)
+        return 1
+    selected = [p for p in prs if args.pr is None or p["number"] == args.pr]
+    if args.pr is not None and not selected:
+        print(f"workflow-metrics: PR #{args.pr} non trovata tra le PR mergiate di {repo}", file=sys.stderr)
+        return 2
+
+    # Le regole di assegnazione guardano tutte le PR, anche con --pr.
+    folders = transcript_folders(args.projects_dir or default_projects_dir(), project_root)
+    assign_segments(collect_segments(folders), prs)
+
+    tracked_out = git(project, "ls-tree", "-r", "--name-only", "HEAD")
+    if tracked_out is None:
+        ERRORS["git"] += 1
+    tracked = tracked_out.splitlines() if tracked_out else []
+    trinity_ref = "origin/HEAD" if git(TRINITY_ROOT, "rev-parse", "--verify", "-q", "origin/HEAD") else "HEAD"
+    linear_nodes = fetch_linear(sorted({i for p in selected for i in p["issues"]}))
+
+    no_transcript = []
+    for pr in selected:
+        print(json.dumps(build_record(repo, pr, project, tracked, linear_nodes, trinity_ref), ensure_ascii=False))
+        if not pr["segments"]:
+            no_transcript.append(pr["number"])
+
+    print(f"workflow-metrics: {repo}, cartelle di transcript: {len(folders)}", file=sys.stderr)
+    print(f"  PR elaborate: {len(selected)}", file=sys.stderr)
+    listed = f" ({', '.join(f'#{n}' for n in no_transcript)})" if no_transcript else ""
+    print(f"  PR senza transcript: {len(no_transcript)}{listed}", file=sys.stderr)
+    print("  errori: " + ", ".join(f"{s} {ERRORS[s]}" for s in ("gh", "git", "linear", "transcript")), file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

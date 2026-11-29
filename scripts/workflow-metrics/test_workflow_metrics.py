@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Test di workflow_metrics.py con transcript di prova e gh/Linear finti.
+
+I dati stanno in una cartella temporanea: i test non leggono i transcript veri.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import workflow_metrics as wm
+
+SECRET = "TESTO-SEGRETO-DA-NON-STAMPARE"
+
+
+def user(ts: str, text: str, branch: str = "master") -> dict:
+    return {"type": "user", "timestamp": ts, "gitBranch": branch, "version": "2.1.0",
+            "message": {"role": "user", "content": text}}
+
+
+def command(ts: str, name: str, args: str) -> dict:
+    text = f"<command-name>/trinity:workflow:{name}</command-name>\n<command-args>{args}</command-args>"
+    return user(ts, text)
+
+
+def assistant(ts: str, request: str, output: int, model: str = "claude-opus-5-5", content=None) -> dict:
+    return {"type": "assistant", "timestamp": ts, "requestId": request, "gitBranch": "master",
+            "message": {"model": model, "id": f"msg_{request}", "content": content or [{"type": "text", "text": SECRET}],
+                        "usage": {"input_tokens": 1, "output_tokens": output,
+                                  "cache_creation_input_tokens": 2, "cache_read_input_tokens": 3}}}
+
+
+def write_jsonl(path: Path, lines: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(line) + "\n" for line in lines) + "{riga troncata\n", encoding="utf-8")
+
+
+def fake_gh(prs: list[dict], details: dict | None = None):
+    def gh(*args, cwd=None):
+        if args[:2] == ("repo", "view"):
+            return "owner/name\n"
+        if args[:2] == ("pr", "list"):
+            return json.dumps(prs)
+        if args[:2] == ("pr", "view"):
+            return json.dumps(details or {"additions": 1, "deletions": 0, "changedFiles": 1, "commits": [{}],
+                                          "statusCheckRollup": [], "files": [], "mergeCommit": None})
+        raise AssertionError(args)
+    return gh
+
+
+class ParsingTests(unittest.TestCase):
+    def test_issue_ids_compact_and_extended(self):
+        self.assertEqual(wm.issues_in("ICH-291-292-293"), ["ICH-291", "ICH-292", "ICH-293"])
+        self.assertEqual(wm.issues_in("improvments+ICH-291-292-293-opus"), ["ICH-291", "ICH-292", "ICH-293"])
+        self.assertEqual(wm.issues_in("ICH-97 ICH-98 fable"), ["ICH-97", "ICH-98"])
+        self.assertEqual(wm.issues_in("ICH-605 opus soft"), ["ICH-605"])
+        self.assertEqual(wm.issues_in("master ICH-72 gpt-5.6-sol auto loop"), ["ICH-72"])
+
+    def test_branch(self):
+        self.assertEqual(wm.parse_branch("improvments/ICH-605-opus"), (["ICH-605"], "opus"))
+        self.assertEqual(wm.parse_branch("improvments/ICH-97-98-fable"), (["ICH-97", "ICH-98"], "fable"))
+        self.assertEqual(wm.parse_branch("bug/ICH-72-gpt-5.6-sol"), (["ICH-72"], "gpt-5.6-sol"))
+        self.assertEqual(wm.parse_branch("feature/x"), ([], None))
+
+    def test_usage_counted_once_per_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "s1.jsonl"
+            write_jsonl(path, [
+                command("2026-11-01T10:00:00Z", "2_work-issue", "ICH-1 opus"),
+                assistant("2026-11-01T10:00:01Z", "req_1", 100),
+                assistant("2026-11-01T10:00:02Z", "req_1", 100),
+                assistant("2026-11-01T10:00:03Z", "req_1", 100),
+            ])
+            segments, _ = wm.session_segments(path)
+        self.assertEqual(len(segments), 1)
+        self.assertEqual(segments[0]["tokens"], {"claude-opus-5-5": {"input": 1, "output": 100, "cache_read": 3, "cache_write": 2}})
+
+
+class MainTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.project = root / "progetto"
+        self.project.mkdir()
+        git = ["git", "-C", str(self.project), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run(["git", "init", "-q", str(self.project)], check=True)
+        (self.project / "README.md").write_text("x\n", encoding="utf-8")
+        subprocess.run([*git, "add", "."], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "init"], check=True)
+        self.projects_dir = root / "projects"
+        self.projects_dir.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_main(self, gh, linear=None):
+        out, err = io.StringIO(), io.StringIO()
+        linear = linear or mock.Mock(return_value=({}, False))
+        with mock.patch.object(wm, "gh", side_effect=gh), mock.patch.object(wm, "linear", linear), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = wm.main([str(self.project), "--projects-dir", str(self.projects_dir)])
+        return code, [json.loads(line) for line in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), linear
+
+    def test_project_without_ci_linear_and_transcripts(self):
+        prs = [{"number": 1, "title": "Aggiunge x", "createdAt": "2026-11-01T09:00:00Z",
+                "mergedAt": "2026-11-01T12:00:00Z", "headRefName": "feature/x", "baseRefName": "master"}]
+        code, records, _, err, linear = self.run_main(fake_gh(prs))
+        self.assertEqual(code, 0)
+        linear.assert_not_called()
+        [record] = records
+        self.assertEqual(list(record), ["schema", "repo", "pr", "issues", "branch", "model", "title_type", "title_scope",
+                                        "linear", "effort_estimate", "workflow", "timeline", "phases", "review",
+                                        "change", "delivery"])
+        self.assertEqual(record["issues"], [])
+        self.assertIsNone(record["model"])
+        self.assertIsNone(record["title_type"])
+        self.assertEqual(record["linear"], [])
+        self.assertEqual(record["phases"], [])
+        self.assertEqual(record["workflow"], {"trinity_commit": None, "claude_md_commit": None, "claude_code_version": None})
+        self.assertIsNone(record["timeline"]["first_command_at"])
+        self.assertEqual(record["review"], {"rounds": None, "reviewers": []})
+        self.assertEqual(record["delivery"], {"ci_success": None, "ci_failure": None, "merged": True,
+                                              "memory_updated": None, "handoff_updated": None})
+        self.assertIn("PR senza transcript: 1 (#1)", err)
+
+    def test_two_batches_in_one_session_and_subagents(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+        launch = [{"type": "tool_use", "id": "toolu_A", "name": "Agent",
+                   "input": {"subagent_type": "trinity:reviewer", "description": SECRET}}]
+        write_jsonl(folder / "sess.jsonl", [
+            user("2026-11-01T09:00:00Z", SECRET),
+            command("2026-11-01T10:00:00Z", "3_independent-review", f"ICH-1 opus soft {SECRET}"),
+            assistant("2026-11-01T10:01:00Z", "r1", 10, content=launch),
+            assistant("2026-11-01T10:30:00Z", "r2", 20),
+            command("2026-11-01T11:00:00Z", "2_work-issue", "ICH-2-3 opus"),
+            assistant("2026-11-01T11:02:00Z", "r3", 40),
+        ])
+        subagents = folder / "sess" / "subagents"
+        metas = {
+            "a1": {"agentType": "trinity:reviewer", "description": SECRET, "toolUseId": "toolu_A",
+                   "spawnDepth": 1, "model": "sonnet", "effort": "high"},
+            "a2": {"agentType": "general-purpose", "description": SECRET, "spawnDepth": 1, "model": "claude-opus-5-5"},
+            "a3": {"agentType": "trinity:reviewer", "description": SECRET, "toolUseId": "toolu_X",
+                   "parentAgentId": "a1", "spawnDepth": 2},
+        }
+        first_ts = {"a1": "2026-11-01T10:01:01Z", "a2": "2026-11-01T11:05:00Z", "a3": "2026-11-01T11:30:00Z"}
+        for agent_id, meta in metas.items():
+            write_jsonl(subagents / f"agent-{agent_id}.jsonl", [
+                user(first_ts[agent_id], SECRET),
+                assistant(first_ts[agent_id], f"q_{agent_id}", 7, model="claude-sonnet-5-5"),
+                assistant(first_ts[agent_id], f"q_{agent_id}", 7, model="claude-sonnet-5-5"),
+            ])
+            (subagents / f"agent-{agent_id}.meta.json").write_text(json.dumps(meta), encoding="utf-8")
+
+        prs = [
+            {"number": 1, "title": "fix(ui): a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T10:50:00Z",
+             "headRefName": "bug/ICH-1-opus", "baseRefName": "master"},
+            {"number": 2, "title": "feat: b", "createdAt": "2026-11-01T11:10:00Z", "mergedAt": "2026-11-01T12:00:00Z",
+             "headRefName": "improvments/ICH-2-3-opus", "baseRefName": "master"},
+        ]
+        details = {"additions": 5, "deletions": 1, "changedFiles": 2, "commits": [{}, {}],
+                   "statusCheckRollup": [{"__typename": "CheckRun", "conclusion": "SUCCESS"},
+                                         {"__typename": "StatusContext", "state": "FAILURE"}],
+                   "files": [{"path": "a.rb"}], "mergeCommit": {"oid": "0" * 40}}
+        nodes = {"i0": {"identifier": "ICH-1", "estimate": 2, "priority": 3, "labels": {"nodes": [{"name": "Bug"}]}},
+                 "i1": None, "i2": None}
+        code, records, out, err, linear = self.run_main(fake_gh(prs, details), mock.Mock(return_value=(nodes, False)))
+
+        self.assertEqual(code, 0)
+        self.assertNotIn(SECRET, out)
+        self.assertNotIn(SECRET, err)
+        first, second = records
+
+        self.assertEqual(first["title_type"], "fix")
+        self.assertEqual(first["title_scope"], "ui")
+        self.assertEqual(first["linear"], [{"id": "ICH-1", "estimate": 2, "priority": 3, "labels": ["Bug"]}])
+        self.assertEqual((first["delivery"]["ci_success"], first["delivery"]["ci_failure"]), (1, 1))
+        [phase] = first["phases"]
+        self.assertEqual(phase["command"], "3_independent-review")
+        self.assertEqual(phase["active_minutes"], 6.0)  # 1 min + 29 min limitati a 5
+        self.assertEqual(phase["tokens"]["claude-opus-5-5"]["output"], 30)
+        self.assertEqual([(s["type"], s["depth"]) for s in phase["subagents"]], [("trinity:reviewer", 1), ("trinity:reviewer", 2)])
+        self.assertEqual(phase["subagents"][0]["tokens"]["claude-sonnet-5-5"]["output"], 7)
+        self.assertEqual(first["review"]["reviewers"], [{"type": "trinity:reviewer", "model": "sonnet"}])
+        self.assertEqual(first["timeline"]["first_command_at"], "2026-11-01T10:00:00Z")
+        self.assertEqual(first["workflow"]["claude_code_version"], "2.1.0")
+
+        self.assertEqual(second["issues"], ["ICH-2", "ICH-3"])
+        [phase] = second["phases"]
+        self.assertEqual(phase["command"], "2_work-issue")
+        self.assertEqual(phase["tokens"]["claude-opus-5-5"]["output"], 40)
+        self.assertEqual([s["type"] for s in phase["subagents"]], ["general-purpose"])
+        self.assertEqual(second["review"]["reviewers"], [])
+        self.assertIn("PR senza transcript: 0", err)
+        self.assertIn("transcript 4", err)  # una riga troncata per file
+
+    def test_resumed_session_copy_is_counted_once(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+        original = [
+            {**command("2026-11-01T10:00:00Z", "2_work-issue", "ICH-1 opus"), "uuid": "u1"},
+            {**assistant("2026-11-01T10:01:00Z", "r1", 10), "uuid": "u2"},
+        ]
+        write_jsonl(folder / "a-originale.jsonl", original)
+        # La ripresa ricopia le righe con lo stesso uuid, poi continua nella stessa fase.
+        write_jsonl(folder / "0-ripresa.jsonl", [*original, {**assistant("2026-11-01T10:03:00Z", "r2", 5), "uuid": "u3"}])
+        os.utime(folder / "a-originale.jsonl", (1_000_000, 1_000_000))
+        prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T11:00:00Z",
+                "headRefName": "bug/ICH-1-opus", "baseRefName": "master"}]
+        _, [record], _, _, _ = self.run_main(fake_gh(prs))
+        phases = record["phases"]
+        self.assertEqual([(p["command"], p["session"]) for p in phases],
+                         [("2_work-issue", "a-originale"), ("2_work-issue", "0-ripresa")])
+        self.assertEqual([p["tokens"]["claude-opus-5-5"]["output"] for p in phases], [10, 5])
+
+    def test_remove_worktree_goes_to_its_branch_when_issues_repeat(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+        write_jsonl(folder / "sess.jsonl", [
+            command("2026-11-01T09:00:00Z", "2_work-issue", "ICH-5 opus"),
+            command("2026-11-01T10:10:00Z", "5_remove-worktree", "improvments+ICH-5-opus"),
+            command("2026-11-01T10:20:00Z", "2_work-issue", "ICH-5 fable"),
+        ])
+        prs = [
+            {"number": 1, "title": "a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T10:00:00Z",
+             "headRefName": "improvments/ICH-5-opus", "baseRefName": "master"},
+            {"number": 2, "title": "b", "createdAt": "2026-11-01T10:30:00Z", "mergedAt": "2026-11-01T11:00:00Z",
+             "headRefName": "improvments/ICH-5-fable", "baseRefName": "master"},
+        ]
+        _, records, _, _, _ = self.run_main(fake_gh(prs))
+        self.assertEqual([p["command"] for p in records[0]["phases"]], ["2_work-issue", "5_remove-worktree"])
+        self.assertEqual([p["command"] for p in records[1]["phases"]], ["2_work-issue"])
+
+
+if __name__ == "__main__":
+    unittest.main()

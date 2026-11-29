@@ -348,6 +348,12 @@ description = "Controlla se su GitHub è uscita una versione del plugin yt-extra
 shell = "bash -c"
 run = "ruby scheduler/check_update_yt_extract/yt-check.rb"
 
+# --- Metriche del workflow -------------------------------------------------
+[tasks.workflow-metrics]
+description = "Scrive su stdout un record JSON per ogni PR mergiata del progetto (GitHub, Git, Linear, transcript). Sola lettura. Uso: mise run workflow-metrics <cartella-progetto> [--pr N] [--projects-dir DIR]"
+shell = "bash -c"
+run = "python scripts/workflow-metrics/workflow_metrics.py"
+
 # --- Excalidraw Canvas (frontend MCP) -------------------------------------
 [tasks.start-excalidraw]
 description = "Avvia il frontend canvas Excalidraw (porta 3000). Log in logs/excalidraw-server.log."
