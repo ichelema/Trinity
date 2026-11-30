@@ -26,8 +26,9 @@ Il sistema risponde a tre domande:
   dell'effort e i conteggi dei finding.
 - **Ogni record annota la versione del workflow**: commit di Trinity, commit del `CLAUDE.md` del
   progetto, versione di Claude Code. Senza questi tre valori la domanda 3 non ha risposta.
-- **Token, non costo.** I transcript non contengono il costo. Il record tiene i token per modello e
-  per fase. Un costo stimato è una colonna calcolata da un listino, se l'utente la vuole.
+- **Token, non costo.** I transcript hanno il costo solo per sessione intera (riga `cost-state`),
+  non per fase né per PR. Il record tiene i token per modello e per fase. Un costo stimato è una
+  colonna calcolata da un listino, se l'utente la vuole.
 - **Un solo giudizio di difficoltà**: l'«Effort» che `1_create-worktree` produce già, più stima e
   priorità di Linear.
 - **Il record si salva alla chiusura del lotto**, perché Claude Code cancella i transcript (vedi
@@ -39,6 +40,12 @@ Il sistema risponde a tre domande:
   del 2026-11-29.
 - **La fase 1 gira in una sessione sulla VPS**, in `/mnt/data/AI/Claude/Trinity`: i transcript di
   notcursesruby stanno lì. Decisione dell'utente del 2026-11-29.
+- **Le regole di assegnazione di «Record» sono confermate**, così come sono, sul record delle PR
+  #13, #37 e #48 di notcursesruby. La fase di review comprende l'attesa della CI e il merge.
+  Decisione dell'utente del 2026-11-30.
+- **Un command con una parte delle issue del branch va a quella PR**, se nessuna PR ha esattamente
+  le sue issue. Caso reale: la `4_review-fix-loop` della PR #23 di notcursesruby nomina 5 delle 6
+  issue del branch. Decisione dell'utente del 2026-11-30, dopo la review della fase 1.
 
 ## Fatti controllati il 2026-11-29
 
@@ -62,10 +69,14 @@ Il sistema risponde a tre domande:
   versioni vecchie) e con `input.subagent_type`, `input.model`, `input.effort`,
   `input.description`.
 - Il transcript di un subagente è in `<cartella>/<session-id>/subagents/agent-<id>.jsonl`. Il file
-  `agent-<id>.meta.json` accanto ha `agentType`, `description`, `toolUseId`, `spawnDepth`:
-  `toolUseId` lega il file al lancio. I token di un subagente si leggono solo da lì: il risultato
-  del tool Agent non li riporta.
-- Nessuna riga contiene un costo.
+  `agent-<id>.meta.json` accanto ha `agentType`, `description`, `toolUseId`, `spawnDepth`, `model`,
+  `effort`: `toolUseId` lega il file al lancio. I token di un subagente si leggono solo da lì: il
+  risultato del tool Agent non li riporta. Due casi senza `toolUseId` (controllato sulla VPS il
+  2026-11-29): una skill eseguita come subagente, e un subagente lanciato da un altro subagente,
+  che ha invece `parentAgentId`.
+- Una riga `type: cost-state` (69 sessioni di notcursesruby su 71, controllato sulla VPS il
+  2026-11-29) ha `totalCostUSD` e `modelUsage` con token e `costUSD` per modello. Il valore è il
+  totale della sessione, subagenti compresi: non separa fasi né PR.
 - Claude Code cancella i transcript dopo `cleanupPeriodDays` giorni. Il template chezmoi
   `.chezmoitemplates/claude-settings.json` imposta 60.
 - I transcript restano sulla macchina dove gira la sessione. Sul PC le sessioni con un command del
@@ -124,46 +135,81 @@ Il sistema risponde a tre domande:
 - L'export OpenTelemetry di Claude Code. È scartato perché chiede un servizio in più e non conosce
   la issue. La documentazione non è stata riletta il 2026-11-29.
 
-## Record (proposta)
+## Record
 
-Un record per PR, una riga JSON in un file `.jsonl`. La fase 1 fissa i nomi definitivi.
+Un record per PR, una riga JSON in un file `.jsonl`. Questo è il record che lo script della fase 1
+scrive per la PR #48 di notcursesruby, con le fasi ridotte a una e gli hash accorciati.
 
 ```yaml
 schema: 1
 repo: ichelema/notcursesruby
 pr: 48
-issues: [ICH-605]
+issues: [ICH-605]                # dal nome del branch
 branch: improvments/ICH-605-opus
+model: opus                      # dal nome del branch; null senza issue nel branch
 title_type: perf                 # dal titolo della PR; null senza Conventional Commits
 title_scope: ui
-linear: {estimate: null, priority: null, labels: []}
+linear:                          # una voce per issue; valori null se Linear non risponde
+  - {id: ICH-605, estimate: null, priority: 4, labels: [Performance]}
 effort_estimate: null            # fase 2
 workflow:
-  trinity_commit: null           # commit di Trinity quando è girato l'ultimo command
-  claude_md_commit: null         # ultimo commit del CLAUDE.md del progetto prima del merge
-  claude_code_version: null      # campo `version` dei transcript
-timeline: {first_command_at: null, pr_opened_at: null, merged_at: null}
-phases:                          # una voce per command del workflow lanciato
-  - command: 2_work-issue
-    session: null
-    started_at: null
-    ended_at: null
-    active_minutes: null
-    tokens: {}                   # per modello: input, output, cache_read, cache_write
-    subagents: []                # tipo, modello, effort, token
-review: {rounds: null, reviewers: []}   # i conteggi dei finding arrivano dalla fase 2
+  trinity_commit: 4f51cfd        # commit di Trinity all'inizio dell'ultimo command della PR
+  claude_md_commit: 34f6098      # ultimo commit del CLAUDE.md prima del merge
+  claude_code_version: 2.1.332   # campo `version` dell'ultima riga della PR
+timeline:
+  first_command_at: 2026-11-28T21:06:53.573Z
+  pr_opened_at: 2026-11-28T21:55:15Z
+  merged_at: 2026-11-28T22:42:37Z
+phases:                          # una voce per tratto, in ordine di tempo; command null per
+  - command: 3_independent-review  # le righe prima del primo command sul branch della PR
+    session: 484944b5-5ebc-467c-8884-cfa932b3fe8c
+    started_at: 2026-11-28T22:02:38.520Z
+    ended_at: 2026-11-28T22:50:01.330Z
+    active_minutes: 40.6
+    tokens:                      # per modello, un usage per requestId
+      claude-opus-5-5: {input: 88, output: 23770, cache_read: 11779085, cache_write: 59590}
+    subagents:                   # anche quelli annidati: depth 2 e oltre
+      - type: trinity:reviewer
+        model: sonnet            # dal file .meta.json; null se assente
+        effort: high
+        depth: 1
+        tokens: {claude-sonnet-5-5: {input: 60, output: 26204, cache_read: 2429251, cache_write: 117069}}
+review:
+  rounds: null                   # fase 2, con i conteggi dei finding
+  reviewers: [{type: trinity:reviewer, model: sonnet}]
 change: {files_changed: 5, additions: 216, deletions: 6, commits: 3}
-delivery: {ci_success: 12, ci_failure: 0, merged: true, memory_updated: null, handoff_updated: null}
+delivery:
+  ci_success: 12                 # null senza check
+  ci_failure: 0
+  merged: true
+  memory_updated: true           # null se l'albero del merge non ha memory/ o gh tronca i file
+  handoff_updated: false         # null se l'albero del merge non ha handoff.md
 ```
 
-Regole proposte per assegnare le righe di un transcript a una PR, da provare nella fase 1:
+Regole per assegnare le righe di un transcript a una PR, come le applica lo script della fase 1
+(`scripts/workflow-metrics/workflow_metrics.py`):
 
-- Una riga appartiene alla PR se l'ultimo command del workflow prima di lei ha negli argomenti le
-  issue della PR, oppure se `gitBranch` è il branch della PR.
-- Una riga appartiene alla fase dell'ultimo command del workflow che la precede nella sessione.
-- Le righe prima del primo command (ripresa della sessione) restano fuori dal record.
+- Ogni command del workflow apre un tratto, che dura fino al command successivo della stessa
+  sessione. Il tratto è una fase del record: lo stesso command può comparire più volte.
+- Gli ID delle issue si leggono dagli argomenti, nella forma estesa (`ICH-97 ICH-98`) e compatta
+  (`ICH-97-98`).
+- Il tratto va alla PR che ha le stesse issue nel branch; senza, alla PR il cui branch contiene
+  tutte le issue del tratto. Se più PR vanno bene, va alla prima mergiata dopo l'inizio del tratto.
+  Un tratto che nessuna PR accoglie compare nel riepilogo su stderr, con sessione, ora e command.
+- `5_remove-worktree` riceve il nome del worktree `<prefix>+<base-name>`: il suo tratto va alla PR
+  del branch `<prefix>/<base-name>`, all'ultima mergiata prima dell'inizio del tratto.
+- Le righe prima del primo command restano fuori dal record, tranne quelle con `gitBranch` uguale al
+  branch di una PR: diventano una fase con `command: null`.
+- Una sessione ripresa in un file nuovo ricopia le righe della sessione di partenza con lo stesso
+  `uuid` (PR #37 di notcursesruby: 712 righe su 716). Lo script legge le sessioni dalla più
+  vecchia; una riga già vista decide solo il tratto, senza tempo né token. Un `usage` vale una volta
+  per `requestId` in tutto il progetto.
+- Un subagente va al tratto del suo `toolUseId`; senza, al tratto del padre (`parentAgentId`) o a
+  quello in cui comincia.
 - `active_minutes` somma gli intervalli tra righe consecutive, ognuno limitato a 5 minuti: il tempo
   di attesa dell'utente resta fuori.
+- `review.reviewers` elenca i subagenti di primo livello con `reviewer` nel tipo, lanciati nelle
+  fasi `3_independent-review` e `4_review-fix-loop`.
 
 ## Fasi
 

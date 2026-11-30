@@ -5,28 +5,23 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Stato
 
-- Fatto: l'analisi di fattibilità e il piano. Nessuno script esiste, nessun command è cambiato.
-- Fasi 1–4: da fare. Le issue sono nel progetto Linear `Trinity`, in Backlog: ICH-615 (fase 1),
-  ICH-616 (fase 2), ICH-617 (fase 3), ICH-618 (fase 4). ICH-615 blocca le altre tre.
+- Fase 1 (ICH-615, In Progress): lo script `scripts/workflow-metrics/workflow_metrics.py` esiste,
+  con 7 test, nel branch `improvments/ICH-615-opus`, PR #105 aperta e non mergiata. Sulla VPS ha
+  scritto 48 record per notcursesruby; la PR #48 ha i valori di riferimento.
+- Tutti i criteri della fase 1 sono soddisfatti: l'utente ha confermato le regole di «Record» il
+  2026-11-30.
+- Fasi 2–4: da fare, in Backlog: ICH-616 (fase 2), ICH-617 (fase 3), ICH-618 (fase 4). ICH-615
+  blocca le altre tre.
 - L'ultima modifica ai command del workflow è il commit `790d15a` (2026-11-29): stime e blocchi
   usano i campi reali di Linear. Nessuna review vera ha ancora usato i file di review cambiati in
   `8541f7c`, `c4d1209` e `a8727f7`: la prima review vale anche come prova per la fase 2.
-- Trinity usa il workflow con le PR: 99 PR mergiate, l'ultima è la #104 del 2026-10-10. I commit
-  dopo quella data sono diretti su `master`.
-- Gli script di prova del 2026-11-29 sono solo sul PC, in
-  `~/.claude/tmp/workflow-metrics-prototipi/`. Per ripartire bastano i fatti di
-  [piano.md](piano.md).
 
 ## Prossimo passo
 
-1. Leggi [piano.md](piano.md) per intero.
-2. Controlla che la sessione giri sulla VPS, in `/mnt/data/AI/Claude/Trinity`: la fase 1 legge i
-   transcript di notcursesruby, che stanno lì. Se la sessione gira sul PC, dillo all'utente e
-   aspetta la sua risposta.
-3. Proponi il comando della fase 1. L'utente ha scelto il modello `opus`:
+1. Continua la catena del workflow sulla VPS, in `/mnt/data/AI/Claude/Trinity`:
 
    ```text
-   /trinity:workflow:1_create-worktree master ICH-615 opus
+   /trinity:workflow:2_work-simplify ICH-615 opus
    ```
 
 ## Decisioni che servono all'utente
