@@ -206,7 +206,10 @@ Prima di modificare qualsiasi file mostra:
 
 - le issue: ID e titolo, una per riga;
 - branch e percorso del worktree;
-- requisiti estratti dalla issue, come checklist verificabile;
+- requisiti estratti dalla issue, come checklist verificabile, con la fonte di ogni riga: `issue`
+  quando la issue o un suo commento lo scrive, `assunzione` quando lo deduci tu. Una riga
+  `assunzione` con effetto funzionale (comportamento visibile, API, errori, dati) è una scelta
+  dell'utente: l'ok al piano la approva. Le scelte tecniche ordinarie restano nel piano;
 - breve piano di implementazione (file coinvolti e modifiche previste);
 - comandi di test che intendi eseguire.
 
@@ -223,6 +226,13 @@ Mostra il piano ben definito ordinato chiaro non usare tecnicismi, se utile fai 
 e sottosessioni e tabelle.
 
 Attendi l'ok dell'utente sul piano prima di scrivere codice.
+
+Dopo l'ok, se il piano contiene righe `assunzione` o decisioni dell'utente che la issue non scrive,
+pubblicale in un solo commento su ogni issue che toccano: mutation `commentCreate` via
+`${CLAUDE_PLUGIN_ROOT}/skills/linear/scripts/linear.py mutation`, nella lingua delle issue. La
+review ricostruisce il contratto da Linear: una decisione che resta solo nel piano o nella PR non
+la vede. Senza righe di questo tipo non pubblicare nulla. Vale anche in modo `auto`: è un commento
+diverso da quello di `issue-cycle`, che resta escluso.
 
 In modo `auto` aggiungi al piano la catena che seguirà dopo la PR (sezione «Modo auto») e la
 modalità di review: dopo l'ok non farai altre domande.
@@ -384,6 +394,7 @@ Aggiungi una riga, prima di «Prossimo passo», solo per queste anomalie:
 
 - `Stato Linear`: lo stato è rimasto invariato, con il motivo;
 - `Requisiti coperti`: non tutti, con `<n>/<tot>` e i requisiti scoperti;
+- `Decisioni`: il commento con le decisioni del piano non è stato pubblicato, con il motivo;
 - `Branch`: il push non è avvenuto, con il motivo.
 
 Non mettere in tabella worktree, branch pushato, elenco dei commit e magic words. Il prossimo passo
