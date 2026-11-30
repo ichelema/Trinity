@@ -40,6 +40,9 @@ Il sistema risponde a tre domande:
   del 2026-11-29.
 - **La fase 1 gira in una sessione sulla VPS**, in `/mnt/data/AI/Claude/Trinity`: i transcript di
   notcursesruby stanno lì. Decisione dell'utente del 2026-11-29.
+- **Le regole di assegnazione di «Record» sono confermate**, così come sono, sul record delle PR
+  #13, #37 e #48 di notcursesruby. La fase di review comprende l'attesa della CI e il merge.
+  Decisione dell'utente del 2026-11-30.
 
 ## Fatti controllati il 2026-11-29
 

@@ -8,8 +8,8 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 - Fase 1 (ICH-615, In Progress): lo script `scripts/workflow-metrics/workflow_metrics.py` esiste,
   con 7 test, nel branch `improvments/ICH-615-opus`, PR #105 aperta e non mergiata. Sulla VPS ha
   scritto 48 record per notcursesruby; la PR #48 ha i valori di riferimento.
-- Resta un criterio della fase 1: l'utente conferma le regole di «Record» di [piano.md](piano.md)
-  sul record di 3 PR vere (#13, #37, #48 di notcursesruby).
+- Tutti i criteri della fase 1 sono soddisfatti: l'utente ha confermato le regole di «Record» il
+  2026-11-30.
 - Fasi 2–4: da fare, in Backlog: ICH-616 (fase 2), ICH-617 (fase 3), ICH-618 (fase 4). ICH-615
   blocca le altre tre.
 - L'ultima modifica ai command del workflow è il commit `790d15a` (2026-11-29): stime e blocchi
@@ -18,9 +18,7 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Prossimo passo
 
-1. Se l'utente non ha ancora confermato le regole sui 3 record, chiediglielo: senza conferma la
-   fase 1 non è chiusa.
-2. Continua la catena del workflow sulla VPS, in `/mnt/data/AI/Claude/Trinity`:
+1. Continua la catena del workflow sulla VPS, in `/mnt/data/AI/Claude/Trinity`:
 
    ```text
    /trinity:workflow:2_work-simplify ICH-615 opus
