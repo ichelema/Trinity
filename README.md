@@ -384,7 +384,9 @@ come shim stdio `hooks/hindsight/mcp/hindsight-mcp-shim.sh`, che risolve il **ba
 per-progetto** con la stessa `resolve_bank` degli hook (slug dal remote origin via
 `CLAUDE_PROJECT_DIR`; repo Trinity o fuori git → core `trinity-project`), attende la
 readiness del server e fa da ponte verso `http://127.0.0.1:8888/mcp/<bank>/` via
-`mcp-remote` (node di mise, `npm install -g mcp-remote`). Non aggiungere una seconda
+`mcp-remote` (node di mise, `npm install -g mcp-remote`), dietro
+`hooks/hindsight/mcp/hindsight-mcp-filter.mjs`, che riduce le risposte di `recall` a
+`id`, `fact_type`, `date` e `text` per risultato. Non aggiungere una seconda
 definizione `hindsight` a scope project: due scope con lo stesso nome generano il warning
 "Conflicting scopes" a ogni sessione.
 

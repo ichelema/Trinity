@@ -18,7 +18,8 @@
 #   2. attende che il server Hindsight sia pronto (sulla VPS gira come servizio; il tunnel SSH lo apre l'hook
 #      SessionStart hindsight-ensure-up.sh; qui solo polling readiness).
 #   3. exec del bridge stdio↔streamable-HTTP (mcp-remote sul node di mise)
-#      verso http://127.0.0.1:8888/mcp/<bank>/.
+#      verso http://127.0.0.1:8888/mcp/<bank>/, dietro hindsight-mcp-filter.mjs,
+#      che toglie dalle risposte di recall i metadati che il modello non usa.
 set -uo pipefail
 
 # Root del plugin: env esplicita, altrimenti derivata dalla posizione dello
@@ -88,5 +89,12 @@ until mcp_ready; do
 	elapsed=$((elapsed + 1))
 done
 
-# 3) bridge stdio↔HTTP (--allow-http: endpoint locale non-TLS)
+# 3) bridge stdio↔HTTP (--allow-http: endpoint locale non-TLS), dietro il filtro
+#    che riduce le risposte di recall. cygpath: il node nativo di Windows non
+#    legge i path /e/... di MSYS. Senza il filtro, il bridge parte da solo.
+FILTER="$SHIM_DIR/hindsight-mcp-filter.mjs"
+if [ -f "$FILTER" ]; then
+	command -v cygpath >/dev/null 2>&1 && FILTER="$(cygpath -m "$FILTER")"
+	exec "$NODE" "$FILTER" "$NODE" "$PROXY" "$MCP_URL" --allow-http
+fi
 exec "$NODE" "$PROXY" "$MCP_URL" --allow-http

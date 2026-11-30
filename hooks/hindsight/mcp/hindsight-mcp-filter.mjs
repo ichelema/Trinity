@@ -1,0 +1,103 @@
+// Filtro stdio tra Claude Code e mcp-remote: riduce le risposte del tool `recall`.
+//
+// Uso: node hindsight-mcp-filter.mjs <comando> [argomenti...]
+// Avvia il comando (mcp-remote) e inoltra i messaggi JSON-RPC, uno per riga, nei due versi.
+// Le risposte a `tools/call` di `recall` perdono i metadati che il modello non usa: ogni
+// risultato tiene `id`, `fact_type`, `date` e `text`. Il server ripete lo stesso oggetto in
+// `structuredContent` e nel testo, quindi il filtro riduce tutti e due. Un messaggio che non
+// riesce a ridurre passa com'è.
+import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+export function compactRecall(obj) {
+  if (!obj || typeof obj !== "object" || !Array.isArray(obj.results)) return obj;
+  const out = {
+    results: obj.results.map((r) => {
+      const day = (r.occurred_start || r.mentioned_at || "").slice(0, 10);
+      const m = { id: r.id, fact_type: r.fact_type };
+      if (day) m.date = day;
+      m.text = r.text;
+      if (r.source_fact_ids != null) m.source_fact_ids = r.source_fact_ids;
+      return m;
+    }),
+  };
+  // Blocchi chiesti in modo esplicito (include_chunks, include_entities, ...): restano.
+  for (const [k, v] of Object.entries(obj)) if (k !== "results" && v != null) out[k] = v;
+  return out;
+}
+
+export function compactResult(result) {
+  if (!result || result.isError) return result;
+  const next = { ...result };
+  if (next.structuredContent) next.structuredContent = compactRecall(next.structuredContent);
+  if (Array.isArray(next.content)) {
+    next.content = next.content.map((c) => {
+      if (c?.type !== "text") return c;
+      try {
+        return { ...c, text: JSON.stringify(compactRecall(JSON.parse(c.text))) };
+      } catch {
+        return c;
+      }
+    });
+  }
+  return next;
+}
+
+function lines(stream, onLine) {
+  let buf = "";
+  stream.setEncoding("utf8");
+  stream.on("data", (d) => {
+    buf += d;
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      onLine(buf.slice(0, i));
+      buf = buf.slice(i + 1);
+    }
+  });
+  stream.on("end", () => {
+    if (buf) onLine(buf);
+  });
+}
+
+function main(argv) {
+  if (!argv.length) {
+    process.stderr.write("[hindsight-mcp-filter] manca il comando da avviare\n");
+    process.exit(2);
+  }
+  const child = spawn(argv[0], argv.slice(1), { stdio: ["pipe", "pipe", "inherit"] });
+  const recallIds = new Set();
+
+  lines(process.stdin, (line) => {
+    try {
+      const m = JSON.parse(line);
+      if (m.method === "tools/call" && m.params?.name === "recall" && m.id != null) recallIds.add(m.id);
+    } catch {}
+    child.stdin.write(line + "\n");
+  });
+  process.stdin.on("end", () => child.stdin.end());
+
+  lines(child.stdout, (line) => {
+    let out = line;
+    try {
+      const m = JSON.parse(line);
+      if (m.id != null && recallIds.has(m.id) && ("result" in m || "error" in m)) {
+        recallIds.delete(m.id);
+        if (m.result) out = JSON.stringify({ ...m, result: compactResult(m.result) });
+      }
+    } catch {}
+    process.stdout.write(out + "\n");
+  });
+
+  for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => child.kill(sig));
+  child.on("error", (e) => {
+    process.stderr.write(`[hindsight-mcp-filter] avvio fallito: ${e.message}\n`);
+    process.exit(1);
+  });
+  // `close` arriva dopo la fine di stdout del figlio: le ultime righe sono già inoltrate.
+  child.on("close", (code, signal) => {
+    process.exitCode = code ?? (signal ? 1 : 0);
+    process.stdin.destroy();
+  });
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

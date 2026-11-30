@@ -74,7 +74,10 @@ stdio `hooks/hindsight/mcp/hindsight-mcp-shim.sh`, unico per tutti i progetti (n
 nel `.mcp.json` di Trinity: produce il warning "Conflicting scopes").
 Lo shim risolve il bank con la stessa `resolve_bank` degli hook (slug dal remote origin via
 `CLAUDE_PROJECT_DIR`; repo Trinity o fuori-git → core `trinity-project`), attende la readiness del
-server e fa da ponte via `mcp-remote` sul node di mise.
+server e fa da ponte via `mcp-remote` sul node di mise. Davanti al ponte, `hindsight-mcp-filter.mjs` riduce le
+risposte di `recall` (testo e `structuredContent`): ogni risultato tiene `id`, `fact_type`, `date` (da
+`occurred_start`, altrimenti `mentioned_at`) e `text`, e spariscono i campi vuoti in coda. I metadati completi di
+un fatto si leggono con `get_memory`. Senza il file del filtro lo shim avvia il ponte da solo.
 
 I tool MCP parlano comunque con UN solo bank per sessione: il fan-out progetto+core
 (`recall_banks: ["auto", "core"]`) resta esclusivo degli hook REST. Per accedere a un bank
