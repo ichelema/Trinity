@@ -246,10 +246,12 @@ class MainTests(unittest.TestCase):
             {**command("2026-11-01T10:00:00Z", "2_work-issue", "ICH-1 opus"), "uuid": "u1"},
             {**assistant("2026-11-01T10:01:00Z", "r1", 10), "uuid": "u2"},
         ]
-        write_jsonl(folder / "a-originale.jsonl", original)
+        write_jsonl(folder / "a-originale.jsonl", [
+            *original, {"type": "continued-in", "timestamp": "2026-11-01T10:02:00Z", "continuedInSessionId": "0-ripresa"}])
         # La ripresa ricopia le righe con lo stesso uuid, poi continua nella stessa fase.
         write_jsonl(folder / "0-ripresa.jsonl", [*original, {**assistant("2026-11-01T10:03:00Z", "r2", 5), "uuid": "u3"}])
-        os.utime(folder / "a-originale.jsonl", (1_000_000, 1_000_000))
+        # La copia sembra più vecchia: decide la riga `continued-in`, non l'ultima scrittura.
+        os.utime(folder / "0-ripresa.jsonl", (1_000_000, 1_000_000))
         prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T11:00:00Z",
                 "headRefName": "bug/ICH-1-opus", "baseRefName": "master"}]
         _, [record], _, _, _ = self.run_main(fake_gh(prs))

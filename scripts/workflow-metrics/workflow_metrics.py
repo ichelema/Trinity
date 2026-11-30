@@ -26,6 +26,7 @@ SCHEMA = 1
 # Pausa massima contata tra due righe: il tempo di attesa dell'utente resta fuori.
 GAP_CAP_SECONDS = 300
 LINEAR_BATCH = 50
+CONTINUED_IN_TAIL = 64 * 1024
 TIMED_TYPES = {"user", "assistant", "system", "attachment"}
 REVIEW_COMMANDS = {"3_independent-review", "4_review-fix-loop"}
 REMOVE_COMMAND = "5_remove-worktree"
@@ -318,15 +319,36 @@ def first_timestamp(path: Path) -> str:
     return ""
 
 
+def continued_in(path: Path) -> str | None:
+    """La sessione in cui questa è stata ripresa (riga `continued-in`, scritta in fondo al file)."""
+    try:
+        with path.open("rb") as fh:
+            fh.seek(max(fh.seek(0, os.SEEK_END) - CONTINUED_IN_TAIL, 0))
+            tail = fh.read().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    for raw in reversed(tail.splitlines()):
+        if '"continued-in"' in raw:
+            try:
+                line = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(line, dict) and line.get("type") == "continued-in":
+                return line.get("continuedInSessionId")
+    return None
+
+
 def collect_segments(folders: list[Path]) -> list[dict]:
     result = []
     seen_lines: set = set()
     seen_requests: set = set()
+    paths = [p for folder in folders for p in folder.glob("*.jsonl")]
+    copies = {continued_in(p) for p in paths}
     # Dalla sessione più vecchia: le righe ricopiate da una ripresa restano alla sessione di partenza.
-    # La copia ha la stessa prima riga dell'originale: a parità decide l'ultima scrittura del file.
-    paths = sorted((p for folder in folders for p in folder.glob("*.jsonl")),
-                   key=lambda p: (parse_ts(first_timestamp(p)) or datetime.min.replace(tzinfo=timezone.utc),
-                                  p.stat().st_mtime, p.name))
+    # La copia ha la stessa prima riga dell'originale: a parità va dopo la sessione che la nomina
+    # in `continued-in`; senza quella riga decide l'ultima scrittura del file.
+    paths.sort(key=lambda p: (parse_ts(first_timestamp(p)) or datetime.min.replace(tzinfo=timezone.utc),
+                              p.stem in copies, p.stat().st_mtime, p.name))
     for path in paths:
         segments, tool_uses = session_segments(path, seen_lines, seen_requests)
         command_segments = sorted((s for s in segments if s["command"]), key=lambda s: s["start"])
