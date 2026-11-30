@@ -310,6 +310,8 @@ class MainTests(unittest.TestCase):
         write_jsonl(folder / "sess.jsonl", [
             command("2026-11-01T09:00:00Z", "1_create-worktree", "master ICH-1 opus"),
             assistant("2026-11-01T09:01:00Z", "r1", 1, content=text(f"| Effort | Medium |\n\n```text\n{line(create)}\n```")),
+            # Un tipo sbagliato scarta la riga senza fermare lo script.
+            assistant("2026-11-01T09:02:00Z", "r1b", 1, content=text(line({**create, "effort": ["High"]}))),
             # Righe d'esempio in un altro tratto: il command non coincide.
             command("2026-11-01T09:10:00Z", "2_work-issue", "ICH-1 opus"),
             assistant("2026-11-01T09:11:00Z", "r2", 1, content=text(line(review), line({**create, "effort": "High"}))),
@@ -322,6 +324,8 @@ class MainTests(unittest.TestCase):
             # Il round 2 ripetuto: vale l'ultima riga.
             assistant("2026-11-01T09:31:00Z", "r4", 1, content=text(line({**loop[1], "fixed": 9}))),
             assistant("2026-11-01T09:40:00Z", "r5", 1, content=text("\n".join(line(r) for r in loop))),
+            assistant("2026-11-01T09:41:00Z", "r6", 1, content=text(line({**loop[0], "round": [1]}),
+                                                                   line({**loop[0], "round": {"n": 1}}))),
         ])
         prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:15:00Z", "mergedAt": "2026-11-01T10:00:00Z",
                 "headRefName": "improvments/ICH-1-opus", "baseRefName": "master"}]

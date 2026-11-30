@@ -136,7 +136,9 @@ def message_text(line: dict) -> str:
 def metrics_lines(line: dict, command: str | None) -> list[dict]:
     """Le righe workflow-metrics di una riga assistant, solo quelle del command del tratto.
 
-    Il controllo su `command` scarta le righe d'esempio scritte in un altro tratto.
+    Il controllo su `command` scarta le righe d'esempio scritte in un altro tratto. La riga la
+    scrive un modello: un `round` non intero o un `effort` non stringa scarta la riga, invece di
+    fermare lo script.
     """
     found = []
     for m in METRICS_RE.finditer(message_text(line)):
@@ -144,7 +146,8 @@ def metrics_lines(line: dict, command: str | None) -> list[dict]:
             data = json.loads(m.group(1))
         except json.JSONDecodeError:
             continue
-        if isinstance(data, dict) and command and data.get("command") == command:
+        if (isinstance(data, dict) and command and data.get("command") == command
+                and isinstance(data.get("round", 0), int) and isinstance(data.get("effort", ""), str)):
             found.append(data)
     return found
 
