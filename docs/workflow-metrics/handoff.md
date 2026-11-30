@@ -1,6 +1,6 @@
 # Handoff — osservabilità del workflow
 
-Aggiornato il 2026-11-30. Questo file dice solo cosa fare nella prossima sessione. Il progetto, i
+Aggiornato il 2026-11-30, sera. Questo file dice solo cosa fare nella prossima sessione. Il progetto, i
 fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Stato
@@ -35,7 +35,18 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   il codice nuovo è coperto solo dai test e dalla prova sui record veri.
 - Record della PR #108 in `memory/metriche.jsonl` di Trinity, commit `a515148`: `review.rounds` è
   `null`, perché nessuna review è girata.
-- notcursesruby non ha ancora `memory/metriche.jsonl`.
+- notcursesruby non ha ancora `memory/metriche.jsonl`. Il progetto è in
+  `/mnt/data/Sviluppo/Progetti/Personali/20261027_notcursesruby`.
+- Il primo report vero su notcursesruby (generato il 2026-11-30 in un file temporaneo, 50 PR) dà un
+  costo stimato di $1185: `2_work-issue` 40%, `3_independent-review` 22%, `4_review-fix-loop`
+  20%, `5_remove-worktree` 10%. Nessun dato di review, perché le righe esistono solo dal
+  2026-11-30. 26 PR su 50 sono `fix`.
+- La chiusura di notcursesruby del 2026-11-30 alle 03:34 UTC (sessione `68da68bf`) non ha scritto
+  il record: la sessione era partita alle 00:23, prima del merge della PR #107, e aveva il testo
+  vecchio di `5_remove-worktree`. Non è un difetto, quindi non serve una issue.
+- Analisi del contesto della sessione principale di notcursesruby (lotto ICH-611, 467k token) in
+  [contesto-sessione-ICH-611.md](contesto-sessione-ICH-611.md): metà del contesto entra
+  durante l'implementazione, che resta in sessione perché tocca la concorrenza.
 - L'ultima modifica ai command del workflow è il merge della PR #107 (`4061280`).
 
 ## Prossimo passo
@@ -54,6 +65,12 @@ Dopo la fase 4:
 
 - Se fare i conteggi di comportamento e l'origine dei bug con `git blame`
   ([piano.md](piano.md), «Dopo la fase 4 — da decidere»).
+
+Dopo l'analisi del contesto:
+
+- Quali interventi di [contesto-sessione-ICH-611.md](contesto-sessione-ICH-611.md) applicare.
+  Il più economico è una sessione nuova per `2_work-simplify`; il più grande, e il più delicato, è
+  `implementer` anche per i lotti di concorrenza.
 
 ## Come aggiornare questo file
 
