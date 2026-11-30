@@ -215,7 +215,9 @@ Regole:
 Se lo scoper fallisce non fermarti: il worktree è già pronto. Stima dal solo testo della issue e
 scrivi `(solo dalla issue)` nel motivo.
 
-Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi:
+Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi,
+seguita dalla riga `workflow-metrics` con l'effort: leggi e segui
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`.
 
 ```
 ┌────────────────────────┬──────────────────────────────────────────────────────────┐

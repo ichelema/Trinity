@@ -1,0 +1,82 @@
+---
+description:
+  Formato della riga workflow-metrics che 1_create-worktree, 3_independent-review e
+  4_review-fix-loop scrivono nel report. Non è un command da lanciare
+user-invocable: false
+disable-model-invocation: true
+---
+
+# Riga `workflow-metrics`
+
+Alcuni dati li conosce solo la sessione: la stima dell'effort e i conteggi dei finding. Il command
+li scrive nel report in una riga fissa. Lo script `scripts/workflow-metrics/workflow_metrics.py`
+la ritrova nel transcript e la copia nel record della PR, senza interpretare la prosa.
+
+## Regole
+
+- La riga comincia con `workflow-metrics: ` (con lo spazio), seguito da un oggetto JSON su una
+  sola riga: doppi apici, nessuna virgola finale, nessun a capo.
+- Il campo `command` è il nome del command che scrive la riga, senza prefisso
+  (`3_independent-review`). Lo script scarta una riga il cui `command` non è il command in corso.
+- Un valore che non conosci è `null`. Non stimarlo e non omettere il campo.
+- La riga è l'ultima cosa del report, in un blocco di codice `text`. Con più righe (una per round),
+  vanno tutte nello stesso blocco, una per riga.
+- Scrivila sia nella sessione dell'utente sia in una sessione headless. Non scriverla nei commenti
+  su Linear o sulla PR.
+
+## `1_create-worktree`
+
+| Campo | Valore |
+| --- | --- |
+| `effort` | `Low`, `Medium` o `High`: il valore della riga «Effort» della tabella |
+
+```text
+workflow-metrics: {"command":"1_create-worktree","effort":"Medium"}
+```
+
+## Reviewer
+
+`3_independent-review` e `4_review-fix-loop` descrivono ogni reviewer con lo stesso oggetto:
+
+| Campo | Valore |
+| --- | --- |
+| `type` | il `subagent_type` lanciato: `trinity:reviewer` o `gpt-bridge:reviewer` |
+| `model` | il `model` passato al tool Agent; senza, il modello della definizione dell'agente |
+| `verdict` | il verdetto del report: `APPROVABILE`, `APPROVABILE CON RISERVE`, `NON APPROVABILE` o `BLOCCATO: INFORMAZIONI INSUFFICIENTI` |
+| `findings` | i finding del report per severità, con tutte e quattro le chiavi: `{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2}` |
+| `confirmed`, `plausible` | i finding con esito `CONFIRMED` e `PLAUSIBLE` |
+| `refuted` | i candidati confutati (`REFUTED`) |
+| `requirements` | i requisiti soddisfatti sul totale: `{"met":5,"total":6}` |
+
+I conteggi sono quelli del report del reviewer, prima del triage. Se il report manca, `verdict` e
+i conteggi sono `null`.
+
+## `3_independent-review`
+
+| Campo | Valore |
+| --- | --- |
+| `mode` | `hard` o `soft` |
+| `reviewers` | una lista con l'unico reviewer |
+
+```text
+workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"sonnet","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
+```
+
+## `4_review-fix-loop`
+
+Una riga per round, in ordine:
+
+| Campo | Valore |
+| --- | --- |
+| `round` | il numero del round, da 1 a 3 |
+| `reviewers` | i due reviewer del round, `fable` e `gpt` |
+| `fixed` | i finding corretti in questo round, compresi i `LOW` residui corretti senza nuova review |
+| `deferred` | i finding di questo round diventati una issue Linear |
+| `discarded` | i finding scartati nel triage di questo round: falsi positivi e preferenze stilistiche |
+
+`fixed`, `deferred` e `discarded` contano i finding dopo il triage: un finding trovato da tutti e
+due i reviewer conta una volta.
+
+```text
+workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"gpt-bridge:reviewer","model":"claude-gemini-4-neon","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
+```
