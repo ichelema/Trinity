@@ -68,6 +68,9 @@ Il sistema risponde a tre domande:
   terminale o su GitHub. Decisione dell'utente del 2026-11-30.
 - **Il report ha il filtro `--session`**, oltre a quelli per progetto, periodo e PR: tiene solo le
   fasi con quel `session`. Decisione dell'utente del 2026-11-30.
+- **La durata di una PR è il tempo attivo**: la somma degli `active_minutes` delle sue fasi, dove
+  una pausa tra due righe vale al massimo 5 minuti. Il tempo tra apertura e merge non compare nel
+  report, perché contiene le interruzioni dell'utente. Decisione dell'utente del 2026-11-30.
 
 ## Fatti controllati il 2026-11-29
 
@@ -324,11 +327,12 @@ file dei record `memory/metriche.jsonl` del progetto.
 
 **Obiettivo.** L'utente legge le risposte alle tre domande di «Obiettivo».
 
-**Tocca.** Lo script della fase 1, con un secondo comando che legge i record.
+**Tocca.** Un secondo comando, `scripts/workflow-metrics/workflow_report.py` (task `mise run
+workflow-report`), che legge i record e riusa le funzioni dello script della fase 1.
 
 **Passi.**
 
-1. Avanzamento: PR mergiate per settimana, tempo tra apertura e merge, per progetto.
+1. Avanzamento: PR mergiate per settimana e minuti attivi, per progetto.
 2. Costi: token per fase e per modello, round di review, finding per modello del reviewer.
 3. Registro delle modifiche: i commit di Trinity che toccano `commands/`, `agents/`,
    `core-behavior.md` e `CLAUDE_*.md`, e i commit del `CLAUDE.md` del progetto, con la data.

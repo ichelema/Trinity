@@ -27,14 +27,17 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 - Primo salvataggio vero: il record della PR #107 in `memory/metriche.jsonl` di Trinity, commit
   `448f5d2`. La sessione aveva caricato `5_remove-worktree` prima del fast-forward, cioè il testo
   senza «Metriche»: la sezione è stata eseguita a mano leggendola da `master`, con lo stesso esito.
-- Fase 4: da fare, in Backlog: ICH-618.
+- Fase 4 (ICH-618): in lavorazione sul branch `improvments/ICH-618-opus`. Il report è
+  `scripts/workflow-metrics/workflow_report.py` (`mise run workflow-report <cartella-progetto>…`),
+  19 test verdi. Sui 49 record di notcursesruby, generati in un file temporaneo, le settimane
+  W44…W48 danno 1, 3, 18, 10, 16 e il confronto su `a8727f7` dà 30 PR prima, 1 dopo, 18 senza
+  versione. notcursesruby non ha ancora `memory/metriche.jsonl`.
 - L'ultima modifica ai command del workflow è il merge della PR #107 (`4061280`).
 
 ## Prossimo passo
 
-1. Avvia la fase 4 (ICH-618) con il workflow (`1_create-worktree master ICH-618 <modello>`). Costo
-   con il listino di Pi, report Markdown con `mermaid` e filtro `--session`: decisioni del
-   2026-11-30, in «Scelte di progetto» di [piano.md](piano.md).
+1. Porta la PR della fase 4 fino al merge con il workflow (`2_work-simplify ICH-618 opus`, poi la
+   review), e chiudi il lotto con `5_remove-worktree`.
 2. Al primo `5_remove-worktree` di un lotto in un altro progetto (per esempio notcursesruby),
    controlla che il report abbia la riga `Metriche` e che `memory/metriche.jsonl` del progetto
    riceva il record: sarà la prima chiusura con il command nuovo già caricato. Se manca, apri una

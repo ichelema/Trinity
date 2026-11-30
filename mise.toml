@@ -354,6 +354,11 @@ description = "Scrive un record JSON per ogni PR mergiata del progetto (GitHub, 
 shell = "bash -c"
 run = "python scripts/workflow-metrics/workflow_metrics.py"
 
+[tasks.workflow-report]
+description = "Report Markdown dai record di memory/metriche.jsonl: avanzamento per settimana, token e costo stimato (listino di Pi), review, registro delle modifiche e confronto prima/dopo un commit. Uso: mise run workflow-report <cartella-progetto>... [--records FILE]... [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--pr N] [--session ID] [--commit SHA] [--pi-dir DIR] [--output FILE]"
+shell = "bash -c"
+run = "python scripts/workflow-metrics/workflow_report.py"
+
 # --- Excalidraw Canvas (frontend MCP) -------------------------------------
 [tasks.start-excalidraw]
 description = "Avvia il frontend canvas Excalidraw (porta 3000). Log in logs/excalidraw-server.log."
