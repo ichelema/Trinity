@@ -70,6 +70,18 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(wm.parse_branch("bug/ICH-72-gpt-5.6-sol"), (["ICH-72"], "gpt-5.6-sol"))
         self.assertEqual(wm.parse_branch("feature/x"), ([], None))
 
+    def test_save_records_keeps_other_lines_byte_for_byte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "memory" / "metriche.jsonl"
+            separators = json.dumps({"repo": "o/n", "pr": 2, "title_scope": "a b"}, ensure_ascii=False)
+            others = [separators, "illeggibile\u0085coda", json.dumps({"repo": "o/n", "pr": [1]}), "crlf\r"]
+            path.parent.mkdir()
+            path.write_bytes(("\n".join(others) + "\n").encode("utf-8"))
+            self.assertEqual(wm.save_records(path, [{"repo": "o/n", "pr": 1}]), (1, 0))
+            self.assertEqual(wm.save_records(path, [{"repo": "o/n", "pr": 1}]), (0, 1))
+            lines = path.read_bytes().decode("utf-8").split("\n")
+        self.assertEqual(lines, [*others, '{"repo": "o/n", "pr": 1}', ""])
+
     def test_records_file_does_not_count_as_memory(self):
         self.assertEqual(wm.memory_and_handoff(["README.md", "memory/metriche.jsonl"]), (False, False))
         self.assertEqual(wm.memory_and_handoff(["memory/metriche.jsonl", "memory/x.md"]), (True, False))

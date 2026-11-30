@@ -664,14 +664,17 @@ def save_records(path: Path, records: list[dict]) -> tuple[int, int]:
     keys = {(r["repo"], r["pr"]) for r in records}
     kept, old_keys = [], set()
     if path.exists():
-        for line in path.read_text(encoding="utf-8", errors="surrogateescape").splitlines():
+        # Solo "\n" separa le righe: splitlines() spezzerebbe anche su U+2028 e U+0085, che
+        # json.dumps con ensure_ascii=False lascia dentro le stringhe.
+        for line in path.read_text(encoding="utf-8", errors="surrogateescape", newline="").split("\n"):
             if not line.strip():
                 continue
             try:
                 old = json.loads(line)
             except json.JSONDecodeError:
                 old = None
-            key = (old.get("repo"), old.get("pr")) if isinstance(old, dict) else None
+            repo, pr = (old.get("repo"), old.get("pr")) if isinstance(old, dict) else (None, None)
+            key = (repo, pr) if isinstance(repo, str) and isinstance(pr, int) else None
             if key in keys:
                 old_keys.add(key)
             else:
