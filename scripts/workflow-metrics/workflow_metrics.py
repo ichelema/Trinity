@@ -158,16 +158,20 @@ def read_jsonl(path: Path):
         ERRORS["transcript"] += 1
 
 
-def count_usage(tokens: dict, line: dict, seen: set, index: int) -> None:
-    """Somma l'usage di una riga assistant, una volta per requestId (le righe lo ripetono)."""
+def count_usage(tokens: dict, line: dict, seen: set) -> None:
+    """Somma l'usage di una riga assistant, una volta per requestId (le righe lo ripetono).
+
+    Una riga senza requestId né id del messaggio non ha doppioni riconoscibili: conta sempre.
+    """
     msg = line.get("message") or {}
     usage, model = msg.get("usage"), msg.get("model")
     if line.get("type") != "assistant" or not isinstance(usage, dict) or not model or model == "<synthetic>":
         return
-    key = line.get("requestId") or msg.get("id") or ("line", index)
+    key = line.get("requestId") or msg.get("id")
     if key in seen:
         return
-    seen.add(key)
+    if key:
+        seen.add(key)
     t = tokens.setdefault(model, {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0})
     t["input"] += usage.get("input_tokens") or 0
     t["output"] += usage.get("output_tokens") or 0
@@ -195,7 +199,7 @@ def add_line(seg: dict, line: dict, ts: datetime) -> None:
         seg["version"] = line["version"]
 
 
-def session_segments(path: Path, seen_lines: set | None = None, seen_requests: set | None = None) -> tuple[list[dict], dict]:
+def session_segments(path: Path, seen_lines: set, seen_requests: set) -> tuple[list[dict], dict]:
     """Divide una sessione in tratti, uno per command del workflow.
 
     Le righe prima del primo command formano un tratto senza command per ogni gitBranch.
@@ -209,9 +213,7 @@ def session_segments(path: Path, seen_lines: set | None = None, seen_requests: s
     prelude: dict[str, dict] = {}
     current = None
     tool_uses: dict[str, dict] = {}
-    seen_lines = set() if seen_lines is None else seen_lines
-    seen = set() if seen_requests is None else seen_requests
-    for index, line in enumerate(read_jsonl(path)):
+    for line in read_jsonl(path):
         ts = parse_ts(line.get("timestamp")) if line.get("type") in TIMED_TYPES else None
         if ts is None:
             continue
@@ -233,7 +235,7 @@ def session_segments(path: Path, seen_lines: set | None = None, seen_requests: s
                 prelude[branch] = new_segment(None, frozenset(), branch, session)
             seg = prelude[branch]
         add_line(seg, line, ts)
-        count_usage(seg["tokens"], line, seen, index)
+        count_usage(seg["tokens"], line, seen_requests)
         if line.get("type") == "assistant":
             content = (line.get("message") or {}).get("content")
             for block in content if isinstance(content, list) else []:
@@ -259,10 +261,10 @@ def load_subagents(directory: Path) -> dict[str, dict]:
         tokens: dict = {}
         seen: set = set()
         first = None
-        for index, line in enumerate(read_jsonl(path)):
+        for line in read_jsonl(path):
             if first is None and line.get("type") in TIMED_TYPES:
                 first = parse_ts(line.get("timestamp"))
-            count_usage(tokens, line, seen, index)
+            count_usage(tokens, line, seen)
         agents[agent_id] = {"meta": meta, "tokens": tokens, "first": first}
     return agents
 

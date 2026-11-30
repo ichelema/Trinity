@@ -79,7 +79,7 @@ class ParsingTests(unittest.TestCase):
                 assistant("2026-11-01T10:00:02Z", "req_1", 100),
                 assistant("2026-11-01T10:00:03Z", "req_1", 100),
             ])
-            segments, _ = wm.session_segments(path)
+            segments, _ = wm.session_segments(path, set(), set())
         self.assertEqual(len(segments), 1)
         self.assertEqual(segments[0]["tokens"], {"claude-opus-5-5": {"input": 1, "output": 100, "cache_read": 3, "cache_write": 2}})
 
