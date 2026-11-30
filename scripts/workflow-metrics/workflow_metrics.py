@@ -348,13 +348,15 @@ def pick_pr(candidates: list[dict], start: datetime, after_merge: bool) -> dict:
     return max(candidates, key=lambda p: p["merged"])
 
 
-def assign_segments(segments: list[dict], prs: list[dict]) -> None:
+def assign_segments(segments: list[dict], prs: list[dict]) -> list[dict]:
+    """Assegna i tratti alle PR. Restituisce i tratti con un command che non trovano una PR."""
     by_issues: dict[frozenset, list[dict]] = {}
     by_branch: dict[str, list[dict]] = {}
     for pr in prs:
         if pr["issues"]:
             by_issues.setdefault(frozenset(pr["issues"]), []).append(pr)
         by_branch.setdefault(pr["branch"], []).append(pr)
+    unassigned = []
     for seg in segments:
         if seg["branch"]:
             candidates = by_branch.get(seg["branch"])
@@ -365,6 +367,9 @@ def assign_segments(segments: list[dict], prs: list[dict]) -> None:
             candidates = None
         if candidates:
             pick_pr(candidates, seg["start"], seg["command"] == REMOVE_COMMAND)["segments"].append(seg)
+        elif seg["command"]:
+            unassigned.append(seg)
+    return unassigned
 
 
 # --- Fonti per la PR -----------------------------------------------------------------------
@@ -601,7 +606,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Le regole di assegnazione guardano tutte le PR, anche con --pr.
     folders = transcript_folders(args.projects_dir or default_projects_dir(), project_root)
-    assign_segments(collect_segments(folders), prs)
+    unassigned = assign_segments(collect_segments(folders), prs)
 
     trinity_ref = "origin/HEAD" if git(TRINITY_ROOT, "rev-parse", "--verify", "-q", "origin/HEAD") else "HEAD"
     linear_nodes = fetch_linear(sorted({i for p in selected for i in p["issues"]}))
@@ -616,6 +621,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  PR elaborate: {len(selected)}", file=sys.stderr)
     listed = f" ({', '.join(f'#{n}' for n in no_transcript)})" if no_transcript else ""
     print(f"  PR senza transcript: {len(no_transcript)}{listed}", file=sys.stderr)
+    # Per esempio un command con una parte delle issue del branch, o una PR non ancora mergiata.
+    listed = "".join(f"\n    {s['session'][:8]} {s['started_at']} {s['command']}" for s in unassigned)
+    print(f"  tratti di command senza PR: {len(unassigned)}{listed}", file=sys.stderr)
     print("  errori: " + ", ".join(f"{s} {ERRORS[s]}" for s in ("gh", "git", "linear", "transcript")), file=sys.stderr)
     return 0
 
