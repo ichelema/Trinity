@@ -14,8 +14,9 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   reviewer l'ha letta.
 - Fase 2 (ICH-616): PR #106 mergiata il 2026-11-30 (`4a1ac29`). Formato in
   `commands/workflow/metrics-line.md`, 11 test verdi. La review (`3_independent-review` soft) ha
-  dato 2 finding, tutti corretti. La issue resta In Progress: la PR usa `Refs`, perché il criterio
-  «review vera» si verifica solo con i command nuovi, ora su `master`.
+  dato 2 finding, tutti corretti. Issue chiusa a mano in Done il 2026-11-30, su richiesta
+  dell'utente, prima della verifica del criterio «review vera» (servono i command nuovi, ora su
+  `master`).
 - Limite noto della fase 2: nelle catene `auto` (`2_work-issue … auto`, `issue-cycle`) la review gira
   nel tratto di `2_work-issue` o fuori da un command del workflow, e lo script scarta o non trova la
   riga. Con `issue-cycle` in modo `review` nessuna riga viene scritta.
@@ -26,7 +27,7 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 
 1. Alla prima review lanciata con i command nuovi (anche quella della fase 3), controlla che il
    report mostri la riga e che `mise run workflow-metrics <progetto> --pr <N>` riempia
-   `review.rounds`. Poi chiudi ICH-616 a mano.
+   `review.rounds`. ICH-616 è già chiusa: se la riga manca, apri una issue nuova.
 2. Chiedi all'utente la decisione «Dove vive il file dei record» (sotto): la fase 3 ne dipende.
 
 ## Decisioni che servono all'utente
