@@ -32,21 +32,15 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Prossimo passo
 
-1. Avvia la fase 4 (ICH-618) con il workflow (`1_create-worktree master ICH-618 <modello>`). Il
-   costo stimato usa il listino di Pi: decisione del 2026-11-30, in «Scelte di progetto» di
-   [piano.md](piano.md).
+1. Avvia la fase 4 (ICH-618) con il workflow (`1_create-worktree master ICH-618 <modello>`). Costo
+   con il listino di Pi, report Markdown con `mermaid` e filtro `--session`: decisioni del
+   2026-11-30, in «Scelte di progetto» di [piano.md](piano.md).
 2. Al primo `5_remove-worktree` di un lotto in un altro progetto (per esempio notcursesruby),
    controlla che il report abbia la riga `Metriche` e che `memory/metriche.jsonl` del progetto
    riceva il record: sarà la prima chiusura con il command nuovo già caricato. Se manca, apri una
    issue nuova.
 
 ## Decisioni che servono all'utente
-
-Prima della fase 4:
-
-- Formato del report (proposta: Markdown con tabelle e grafici `mermaid`, nessuna GUI) e filtro
-  per sessione (oggi il record ha la `session` di ogni fase): rimandati dall'utente il
-  2026-11-30.
 
 Dopo la fase 4:
 

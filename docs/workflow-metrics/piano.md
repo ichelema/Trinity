@@ -64,6 +64,10 @@ Il sistema risponde a tre domande:
   `claude-haiku-5-5` sopra 100K token di input, i GPT sopra 272K) non si applicano, perché il
   record somma i token per fase e non per richiesta: il costo è una stima per difetto. Un modello
   senza prezzo, o una macchina senza Pi, dà costo `null`.
+- **Il report è un file Markdown, con tabelle e grafici `mermaid`.** Nessuna GUI: si legge nel
+  terminale o su GitHub. Decisione dell'utente del 2026-11-30.
+- **Il report ha il filtro `--session`**, oltre a quelli per progetto, periodo e PR: tiene solo le
+  fasi con quel `session`. Decisione dell'utente del 2026-11-30.
 
 ## Fatti controllati il 2026-11-29
 
@@ -330,6 +334,7 @@ file dei record `memory/metriche.jsonl` del progetto.
    `core-behavior.md` e `CLAUDE_*.md`, e i commit del `CLAUDE.md` del progetto, con la data.
 4. Confronto: per un commit del registro, i numeri delle PR prima e dopo, con il numero di PR di
    ogni gruppo.
+5. Filtri: progetto, periodo, PR e `--session`. L'uscita è Markdown con grafici `mermaid`.
 
 **Fatto quando** tutte queste condizioni sono vere:
 
