@@ -212,11 +212,13 @@ class MainTests(unittest.TestCase):
         subprocess.run([*git, "commit", "-q", "-m", "memoria"], check=True)
         after = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         prs = [{"number": n, "title": "a", "createdAt": "2026-11-01T09:00:00Z", "mergedAt": "2026-11-01T10:00:00Z",
-                "headRefName": f"feature/{n}", "baseRefName": "master"} for n in (1, 2)]
+                "headRefName": f"feature/{n}", "baseRefName": "master"} for n in (1, 2, 3)]
         details = {
             # PR 1: mergiata prima che memory/ e handoff.md esistessero.
             "1": {"changedFiles": 1, "files": [{"path": "README.md"}], "mergeCommit": {"oid": before}},
             "2": {"changedFiles": 1, "files": [{"path": "handoff.md"}], "mergeCommit": {"oid": after}},
+            # PR 3: elenco dei file troncato da gh.
+            "3": {"changedFiles": 150, "files": [{"path": "README.md"}], "mergeCommit": {"oid": after}},
         }
 
         def gh(*args, cwd=None):
@@ -226,7 +228,7 @@ class MainTests(unittest.TestCase):
 
         _, records, _, _, _ = self.run_main(gh)
         self.assertEqual([(r["delivery"]["memory_updated"], r["delivery"]["handoff_updated"]) for r in records],
-                         [(None, None), (False, True)])
+                         [(None, None), (False, True), (None, None)])
 
     def test_resumed_session_copy_is_counted_once(self):
         folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))

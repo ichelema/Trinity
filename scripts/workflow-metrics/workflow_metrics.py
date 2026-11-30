@@ -487,7 +487,9 @@ def build_record(repo: str, pr: dict, project: Path, linear_nodes: dict, trinity
     details = pr_details(repo, pr["number"]) or {}
     ci_success, ci_failure = ci_counts(details.get("statusCheckRollup"))
     files = [f.get("path", "") for f in details["files"] if isinstance(f, dict)] if isinstance(details.get("files"), list) else None
-    # null quando il progetto non ha `memory/` o `handoff.md`, o gh non dà i file della PR.
+    if files is not None and isinstance(details.get("changedFiles"), int) and len(files) < details["changedFiles"]:
+        files = None  # gh restituisce al massimo 100 file: un elenco troncato non dice cosa manca.
+    # null quando il progetto non ha `memory/` o `handoff.md`, o gh non dà tutti i file della PR.
     touched = memory_and_handoff(files) if files is not None else (None, None)
     has = tree_has(project, details.get("mergeCommit"))
     memory_updated, handoff_updated = (t if h else None for t, h in zip(touched, has))
