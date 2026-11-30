@@ -15,29 +15,38 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 - Fase 2 (ICH-616): PR #106 mergiata il 2026-11-30 (`4a1ac29`). Formato in
   `commands/workflow/metrics-line.md`, 11 test verdi. La review (`3_independent-review` soft) ha
   dato 2 finding, tutti corretti. Issue chiusa a mano in Done il 2026-11-30, su richiesta
-  dell'utente, prima della verifica del criterio «review vera» (servono i command nuovi, ora su
-  `master`).
+  dell'utente. Il criterio «review vera» è verificato il 2026-11-30: il record della PR #107 ha in
+  `review.rounds` la riga della sua `3_independent-review`, e `effort_estimate` è `Medium`.
 - Limite noto della fase 2: nelle catene `auto` (`2_work-issue … auto`, `issue-cycle`) la review gira
   nel tratto di `2_work-issue` o fuori da un command del workflow, e lo script scarta o non trova la
   riga. Con `issue-cycle` in modo `review` nessuna riga viene scritta.
-- Fasi 3–4: da fare, in Backlog: ICH-617 (fase 3), ICH-618 (fase 4).
-- L'ultima modifica ai command del workflow è il merge della PR #106 (`4a1ac29`).
+- Fase 3 (ICH-617): PR #107 mergiata il 2026-11-30 (`4061280`). `workflow_metrics.py --output`
+  aggiunge o sostituisce il record della PR; `5_remove-worktree` ha la sezione «Metriche», con
+  commit e push di `memory/metriche.jsonl`. 14 test verdi. La review (`3_independent-review` soft)
+  ha dato 6 finding, tutti corretti.
+- Primo salvataggio vero: il record della PR #107 in `memory/metriche.jsonl` di Trinity, commit
+  `448f5d2`. La sessione aveva caricato `5_remove-worktree` prima del fast-forward, cioè il testo
+  senza «Metriche»: la sezione è stata eseguita a mano leggendola da `master`, con lo stesso esito.
+- Fase 4: da fare, in Backlog: ICH-618.
+- L'ultima modifica ai command del workflow è il merge della PR #107 (`4061280`).
 
 ## Prossimo passo
 
-1. Avvia la fase 3 (ICH-617) con il workflow (`1_create-worktree ICH-617`). Il file dei record è
-   `memory/metriche.jsonl` del progetto: decisione del 2026-11-30, in «Scelte di progetto» di
-   [piano.md](piano.md).
-2. Alla prima review lanciata con i command nuovi (anche quella della fase 3), controlla che il
-   report mostri la riga e che `mise run workflow-metrics <progetto> --pr <N>` riempia
-   `review.rounds`. ICH-616 è già chiusa: se la riga manca, apri una issue nuova. Al 2026-11-30
-   nessuna review è ancora girata dopo il merge della PR #106.
+1. Chiedi all'utente la decisione sul costo stimato (sotto), poi avvia la fase 4 (ICH-618) con il
+   workflow (`1_create-worktree master ICH-618 <modello>`).
+2. Al primo `5_remove-worktree` di un lotto in un altro progetto (per esempio notcursesruby),
+   controlla che il report abbia la riga `Metriche` e che `memory/metriche.jsonl` del progetto
+   riceva il record: sarà la prima chiusura con il command nuovo già caricato. Se manca, apri una
+   issue nuova.
 
 ## Decisioni che servono all'utente
 
 Prima della fase 4:
 
 - Se serve la colonna del costo stimato, e con quale listino.
+- Formato del report (proposta: Markdown con tabelle e grafici `mermaid`, nessuna GUI) e filtro
+  per sessione (oggi il record ha la `session` di ogni fase): rimandati dall'utente il
+  2026-11-30.
 
 Dopo la fase 4:
 
