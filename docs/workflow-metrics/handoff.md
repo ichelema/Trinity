@@ -27,17 +27,22 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 - Primo salvataggio vero: il record della PR #107 in `memory/metriche.jsonl` di Trinity, commit
   `448f5d2`. La sessione aveva caricato `5_remove-worktree` prima del fast-forward, cioè il testo
   senza «Metriche»: la sezione è stata eseguita a mano leggendola da `master`, con lo stesso esito.
-- Fase 4 (ICH-618): in lavorazione sul branch `improvments/ICH-618-opus`. Il report è
+- Fase 4 (ICH-618): PR #108 mergiata il 2026-11-30 (`9a251e2`). Il report è
   `scripts/workflow-metrics/workflow_report.py` (`mise run workflow-report <cartella-progetto>…`),
   19 test verdi. Sui 49 record di notcursesruby, generati in un file temporaneo, le settimane
   W44…W48 danno 1, 3, 18, 10, 16 e il confronto su `a8727f7` dà 30 PR prima, 1 dopo, 18 senza
-  versione. notcursesruby non ha ancora `memory/metriche.jsonl`.
+  versione. Per scelta dell'utente la PR è andata al merge senza `2_work-simplify` e senza review:
+  il codice nuovo è coperto solo dai test e dalla prova sui record veri.
+- Record della PR #108 in `memory/metriche.jsonl` di Trinity, commit `a515148`: `review.rounds` è
+  `null`, perché nessuna review è girata.
+- notcursesruby non ha ancora `memory/metriche.jsonl`.
 - L'ultima modifica ai command del workflow è il merge della PR #107 (`4061280`).
 
 ## Prossimo passo
 
-1. Porta la PR della fase 4 fino al merge con il workflow (`2_work-simplify ICH-618 opus`, poi la
-   review), e chiudi il lotto con `5_remove-worktree`.
+1. Leggi il primo report vero e decidi le parti di «Dopo la fase 4» (sotto). Per notcursesruby,
+   finché il progetto non ha `memory/metriche.jsonl`, genera prima i record con `mise run
+   workflow-metrics <cartella> --output <file>` e passali con `--records <file>`.
 2. Al primo `5_remove-worktree` di un lotto in un altro progetto (per esempio notcursesruby),
    controlla che il report abbia la riga `Metriche` e che `memory/metriche.jsonl` del progetto
    riceva il record: sarà la prima chiusura con il command nuovo già caricato. Se manca, apri una
