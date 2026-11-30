@@ -44,6 +44,8 @@ TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
 METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
 CREATE_COMMAND = "1_create-worktree"
 EFFORTS = {"Low", "Medium", "High"}
+# Il file dei record nel progetto, scritto da commands/workflow/5_remove-worktree.md.
+RECORDS_FILE = "memory/metriche.jsonl"
 
 ERRORS: Counter = Counter()
 
@@ -512,8 +514,12 @@ def trinity_commit(ref: str, before: str | None) -> str | None:
 
 
 def memory_and_handoff(paths: list[str]) -> tuple[bool, bool]:
-    """Se tra i percorsi c'è un file sotto `memory/` e un file `handoff.md`."""
-    return (any(p.startswith("memory/") for p in paths),
+    """Se tra i percorsi c'è un file sotto `memory/` e un file `handoff.md`.
+
+    Non conta `memory/metriche.jsonl`: lo scrive `5_remove-worktree` anche nei progetti senza
+    `memory/`, e farebbe sembrare che il progetto la usi.
+    """
+    return (any(p.startswith("memory/") and p != RECORDS_FILE for p in paths),
             any(p.rsplit("/", 1)[-1] == "handoff.md" for p in paths))
 
 

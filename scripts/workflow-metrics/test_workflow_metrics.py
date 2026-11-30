@@ -70,6 +70,10 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(wm.parse_branch("bug/ICH-72-gpt-5.6-sol"), (["ICH-72"], "gpt-5.6-sol"))
         self.assertEqual(wm.parse_branch("feature/x"), ([], None))
 
+    def test_records_file_does_not_count_as_memory(self):
+        self.assertEqual(wm.memory_and_handoff(["README.md", "memory/metriche.jsonl"]), (False, False))
+        self.assertEqual(wm.memory_and_handoff(["memory/metriche.jsonl", "memory/x.md"]), (True, False))
+
     def test_usage_counted_once_per_request(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "s1.jsonl"
