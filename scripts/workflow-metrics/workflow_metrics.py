@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -65,7 +66,9 @@ def git(repo: str | Path, *args: str) -> str | None:
 
 def linear(document: str) -> tuple[dict | None, bool]:
     """Esegue una query su Linear. Restituisce (dati, errore GraphQL)."""
+    # Con bash esplicito: su Windows uno script .sh non si lancia da solo.
     p = _run([
+        shutil.which("bash") or "bash",
         str(TRINITY_ROOT / "scripts/bin/run-python.sh"),
         str(TRINITY_ROOT / "skills/linear/scripts/linear.py"),
         "query",

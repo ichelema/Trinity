@@ -84,6 +84,16 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(segments[0]["tokens"], {"claude-opus-5-5": {"input": 1, "output": 100, "cache_read": 3, "cache_write": 2}})
 
 
+class LinearTests(unittest.TestCase):
+    def test_linear_runs_the_wrapper_with_bash(self):
+        done = subprocess.CompletedProcess([], 0, stdout='{"i0": null}', stderr="")
+        with mock.patch.object(wm, "_run", return_value=done) as run:
+            self.assertEqual(wm.linear("{ }"), ({"i0": None}, False))
+        cmd = run.call_args.args[0]
+        self.assertEqual(Path(cmd[0]).stem, "bash")
+        self.assertTrue(cmd[1].endswith("scripts/bin/run-python.sh"))
+
+
 class MainTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
