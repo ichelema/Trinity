@@ -268,9 +268,9 @@ progetto: Claude Code cancella i transcript dopo qualche settimana, e lo script 
 Un errore qui non cambia nulla della rimozione: il worktree resta rimosso, e l'esito va nella riga
 `Metriche`.
 
-1. Se il passo 3 è stato saltato o il fast-forward è fallito, fermati qui: un commit sul default
-   branch locale non allineato verrebbe rifiutato dal push. Riga `Metriche`: `saltato`, con il
-   motivo.
+1. Se il passo 3 della sezione «Rimozione» è stato saltato o il fast-forward è fallito, fermati
+   qui: un commit sul default branch locale non allineato verrebbe rifiutato dal push. Riga
+   `Metriche`: `saltato`, con il motivo.
 2. Ricava il numero della PR mergiata dal branch:
 
    ```bash
@@ -290,20 +290,39 @@ Un errore qui non cambia nulla della rimozione: il worktree resta rimosso, e l'e
    Su stderr stampa `record nuovi <n>, sostituiti <n>`. Se esce con un codice diverso da 0,
    fermati qui. Riga `Metriche`: `errore`, con l'ultima riga di stderr.
 4. Se `git -C "<repo-root>" check-ignore -q memory/metriche.jsonl` riesce, il file è ignorato da
-   Git: non committarlo. Riga `Metriche`: l'esito dello script e `non committato: ignorato da Git`.
-5. Altrimenti committa e pusha il solo file sul default branch. Il lancio dello step autorizza
+   Git: non committarlo e fermati qui. Riga `Metriche`: l'esito dello script e
+   `non committato: ignorato da Git`.
+5. Se il default branch locale ha commit non pushati, non committare: il push li pubblicherebbe
+   insieme al record. Il file resta aggiornato nel checkout principale, e il prossimo commit
+   delle metriche lo porta con sé. Riga `Metriche`: l'esito dello script e
+   `non committato: <n> commit locali non pushati su <default senza origin/>`.
+
+   ```bash
+   git -C "<repo-root>" rev-list --count "<default>..<default senza origin/>"   # deve essere 0
+   ```
+
+6. Altrimenti committa e pusha il solo file sul default branch. Il lancio dello step autorizza
    questo commit e questo push, senza altre domande:
 
    ```bash
    git -C "<repo-root>" add memory/metriche.jsonl
-   git -C "<repo-root>" diff --cached --quiet -- memory/metriche.jsonl || \
-     git -C "<repo-root>" commit -m "<messaggio>" -- memory/metriche.jsonl
-   git -C "<repo-root>" push origin "<default senza origin/>"
+   if git -C "<repo-root>" diff --cached --quiet -- memory/metriche.jsonl; then
+     echo "record invariato"
+   else
+     git -C "<repo-root>" commit -m "<messaggio>" -- memory/metriche.jsonl &&
+       git -C "<repo-root>" push origin "<default senza origin/>"
+   fi
    ```
 
    Il messaggio segue Conventional Commits nella lingua di Git del progetto, per esempio
    `chore(metrics): record della PR #<N>`. Il `--` committa solo quel file, anche se l'indice ha
-   altro. Se il push viene rifiutato, non ritentare e non forzare: il commit resta locale.
+   altro. Con `record invariato` non c'è commit né push.
+
+   Se il push viene rifiutato, non ritentare e non forzare. Annulla il solo commit delle metriche,
+   così il default locale non diverge da `origin` e il lotto successivo può fare il fast-forward:
+   controlla che `HEAD` sia ancora il commit appena creato, poi
+   `git -C "<repo-root>" reset -q --soft HEAD~1`. Il file resta aggiornato e in stage. Riga
+   `Metriche`: l'esito dello script e `non committato: push rifiutato`, con il motivo.
 
 Riga `Metriche`: `record aggiunto` o `record sostituito` per la PR `#<N>`, con il commit pushato,
 oppure il motivo per cui il commit o il push mancano.
