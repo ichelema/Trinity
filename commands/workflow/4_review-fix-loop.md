@@ -260,7 +260,11 @@ Indica «PR in draft» solo se lo è davvero. Ometti le sezioni vuote.
 Solo con la PR pronta, suggerisci `gh pr merge "<branch>" --merge` e, dopo il
 merge, `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`.
 Chiudi con il link al commento sulla PR, se pubblicato, come `[commento sulla PR](<url>)`: lì restano i dettagli
-e i falsi positivi. Non elencare round o worktree rimossi.
+e i falsi positivi. Nella prosa non elencare round o worktree rimossi.
+
+Dopo il link scrivi le righe `workflow-metrics`, una per ogni round eseguito: leggi e segui
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Tieni i conteggi di ogni round mentre
+procedi: alla fine del loop i report dei round precedenti possono non essere più nel contesto.
 
 ## Uscita dal worktree di implementazione
 

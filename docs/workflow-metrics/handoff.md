@@ -12,18 +12,26 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   `8541f7c`, `c4d1209` e `a8727f7`: ha prodotto il report nel formato atteso, con 6 finding tutti
   corretti. La regola «sottoinsieme» (commit `2393984`) è arrivata dopo la review e nessun
   reviewer l'ha letta.
-- Fasi 2–4: da fare, in Backlog: ICH-616 (fase 2), ICH-617 (fase 3), ICH-618 (fase 4). Non sono
-  più bloccate.
-- L'ultima modifica ai command del workflow è il commit `790d15a` (2026-11-29).
+- Fase 2 (ICH-616): implementata nel branch `improvments/ICH-616-opus`, PR #106 aperta, issue In
+  Progress. Formato in `commands/workflow/metrics-line.md`, 11 test verdi. La PR usa `Refs`, non
+  `Fixes`: il criterio «review vera» si verifica solo dopo il merge, perché il plugin gira dal
+  checkout di `master`.
+- Limite noto della fase 2: nel modo `auto` di `2_work-issue` la riga di `4_review-fix-loop` sta nel
+  tratto di `2_work-issue` e lo script la scarta.
+- Fasi 3–4: da fare, in Backlog: ICH-617 (fase 3), ICH-618 (fase 4).
+- L'ultima modifica ai command del workflow è il branch della PR #106.
 
 ## Prossimo passo
 
-1. Lancia la fase 2, sulla VPS in `/mnt/data/AI/Claude/Trinity`. La riga fissa va nel report del
-   command (decisione in «Scelte di progetto» di [piano.md](piano.md)); il modello scelto è `opus`:
+1. Continua la catena della PR #106, sulla VPS in `/mnt/data/AI/Claude/Trinity`:
 
    ```text
-   /trinity:workflow:1_create-worktree master ICH-616 opus
+   /trinity:workflow:2_work-simplify ICH-616 opus
    ```
+
+2. Dopo il merge, alla prima review lanciata con i command nuovi, controlla che il report mostri la
+   riga e che `mise run workflow-metrics <progetto> --pr <N>` riempia `review.rounds`. Poi chiudi
+   ICH-616 a mano.
 
 ## Decisioni che servono all'utente
 

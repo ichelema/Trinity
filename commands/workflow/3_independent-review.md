@@ -65,6 +65,9 @@ ottenere.
    `review+<base-name>`. La sessione non è mai entrata in quel worktree: non serve `ExitWorktree`.
 3. Mostra il report. In una sessione headless mostralo senza cambiarlo. Nella sessione dell'utente
    riscrivilo nel formato breve, senza cambiare verdetto, finding ed esiti.
+4. In tutti e due i casi chiudi il report con la riga `workflow-metrics`, prima della domanda sui
+   fix: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. I conteggi
+   vengono dal report del subagente, non dal formato breve.
 
 Se la pulizia fallisce o resta in attesa di un'approvazione, non raccontare cosa è successo. Nel
 formato breve metti i comandi che la completano in «Cosa fai ora»; in una sessione headless
