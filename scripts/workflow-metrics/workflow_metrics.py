@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Record di metriche del workflow di Trinity: una riga JSON per ogni PR mergiata.
 
-Uso: workflow_metrics.py <cartella-progetto> [--pr N] [--projects-dir DIR]
+Uso: workflow_metrics.py <cartella-progetto> [--pr N] [--projects-dir DIR] [--output FILE]
 
-Sola lettura: legge GitHub (gh), Git, Linear (skills/linear) e i transcript di Claude Code.
-I record vanno su stdout; su stderr un riepilogo con soli conteggi e identificativi, mai il
-testo dei messaggi. Un dato assente diventa null.
+Legge GitHub (gh), Git, Linear (skills/linear) e i transcript di Claude Code, senza modificarli.
+I record vanno su stdout, o nel file di `--output` (il record di una PR già presente viene
+sostituito); su stderr un riepilogo con soli conteggi e identificativi, mai il testo dei
+messaggi. Un dato assente diventa null.
 """
 
 from __future__ import annotations
@@ -43,6 +44,8 @@ TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
 METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
 CREATE_COMMAND = "1_create-worktree"
 EFFORTS = {"Low", "Medium", "High"}
+# Il file dei record nel progetto, scritto da commands/workflow/5_remove-worktree.md.
+RECORDS_FILE = "memory/metriche.jsonl"
 
 ERRORS: Counter = Counter()
 
@@ -511,8 +514,12 @@ def trinity_commit(ref: str, before: str | None) -> str | None:
 
 
 def memory_and_handoff(paths: list[str]) -> tuple[bool, bool]:
-    """Se tra i percorsi c'è un file sotto `memory/` e un file `handoff.md`."""
-    return (any(p.startswith("memory/") for p in paths),
+    """Se tra i percorsi c'è un file sotto `memory/` e un file `handoff.md`.
+
+    Non conta `memory/metriche.jsonl`: lo scrive `5_remove-worktree` anche nei progetti senza
+    `memory/`, e farebbe sembrare che il progetto la usi.
+    """
+    return (any(p.startswith("memory/") and p != RECORDS_FILE for p in paths),
             any(p.rsplit("/", 1)[-1] == "handoff.md" for p in paths))
 
 
@@ -648,12 +655,47 @@ def list_prs(repo: str) -> list[dict] | None:
     return sorted(prs, key=lambda p: p["number"])
 
 
+def save_records(path: Path, records: list[dict]) -> tuple[int, int]:
+    """Aggiunge i record al file e restituisce (nuovi, sostituiti).
+
+    Un record con stessi `repo` e `pr` sostituisce quello vecchio. Le altre righe restano com'erano,
+    anche se illeggibili, byte per byte. Il file si riscrive in un colpo solo con `os.replace`.
+    """
+    keys = {(r["repo"], r["pr"]) for r in records}
+    kept, old_keys = [], set()
+    if path.exists():
+        # Solo "\n" separa le righe: splitlines() spezzerebbe anche su U+2028 e U+0085, che
+        # json.dumps con ensure_ascii=False lascia dentro le stringhe.
+        for line in path.read_text(encoding="utf-8", errors="surrogateescape", newline="").split("\n"):
+            if not line.strip():
+                continue
+            try:
+                old = json.loads(line)
+            except json.JSONDecodeError:
+                old = None
+            repo, pr = (old.get("repo"), old.get("pr")) if isinstance(old, dict) else (None, None)
+            key = (repo, pr) if isinstance(repo, str) and isinstance(pr, int) else None
+            if key in keys:
+                old_keys.add(key)
+            else:
+                kept.append(line)
+    lines = kept + [json.dumps(r, ensure_ascii=False) for r in records]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8", errors="surrogateescape", newline="\n")
+    os.replace(tmp, path)
+    return len(keys - old_keys), len(old_keys)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Record di metriche del workflow, una riga JSON per PR mergiata.")
     parser.add_argument("project", help="cartella del progetto (repo git con remote GitHub)")
     parser.add_argument("--pr", type=int, help="solo questa PR")
     parser.add_argument("--projects-dir", type=Path, default=None,
                         help="cartella dei transcript (default: $CLAUDE_CONFIG_DIR/projects o ~/.claude/projects)")
+    parser.add_argument("--output", type=Path, default=None,
+                        help="file .jsonl dove aggiungere i record al posto di stdout; "
+                             "il record di una PR già presente viene sostituito")
     args = parser.parse_args(argv)
     ERRORS.clear()
 
@@ -685,13 +727,22 @@ def main(argv: list[str] | None = None) -> int:
     trinity_ref = "origin/HEAD" if git(TRINITY_ROOT, "rev-parse", "--verify", "-q", "origin/HEAD") else "HEAD"
     linear_nodes = fetch_linear(sorted({i for p in selected for i in p["issues"]}))
 
-    no_transcript = []
-    for pr in selected:
-        print(json.dumps(build_record(repo, pr, project, linear_nodes, trinity_ref), ensure_ascii=False))
-        if not pr["segments"]:
-            no_transcript.append(pr["number"])
+    records = [build_record(repo, pr, project, linear_nodes, trinity_ref) for pr in selected]
+    no_transcript = [pr["number"] for pr in selected if not pr["segments"]]
+    saved = None
+    if args.output:
+        try:
+            saved = save_records(args.output, records)
+        except OSError as exc:
+            print(f"workflow-metrics: impossibile scrivere {args.output}: {exc}", file=sys.stderr)
+            return 1
+    else:
+        for record in records:
+            print(json.dumps(record, ensure_ascii=False))
 
     print(f"workflow-metrics: {repo}, cartelle di transcript: {len(folders)}", file=sys.stderr)
+    if saved:
+        print(f"  {args.output}: record nuovi {saved[0]}, sostituiti {saved[1]}", file=sys.stderr)
     print(f"  PR elaborate: {len(selected)}", file=sys.stderr)
     listed = f" ({', '.join(f'#{n}' for n in no_transcript)})" if no_transcript else ""
     print(f"  PR senza transcript: {len(no_transcript)}{listed}", file=sys.stderr)

@@ -350,7 +350,7 @@ run = "ruby scheduler/check_update_yt_extract/yt-check.rb"
 
 # --- Metriche del workflow -------------------------------------------------
 [tasks.workflow-metrics]
-description = "Scrive su stdout un record JSON per ogni PR mergiata del progetto (GitHub, Git, Linear, transcript). Sola lettura. Uso: mise run workflow-metrics <cartella-progetto> [--pr N] [--projects-dir DIR]"
+description = "Scrive un record JSON per ogni PR mergiata del progetto (GitHub, Git, Linear, transcript), su stdout o nel file di --output, dove sostituisce il record della stessa PR. Uso: mise run workflow-metrics <cartella-progetto> [--pr N] [--projects-dir DIR] [--output FILE]"
 shell = "bash -c"
 run = "python scripts/workflow-metrics/workflow_metrics.py"
 

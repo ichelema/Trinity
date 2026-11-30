@@ -245,7 +245,8 @@ delle decisioni, memorie. Nessun command precedente lo fa: è questo il momento.
 `<repo-root>`:
 
 - file di passaggio tra sessioni (`RIPRESA.md`, `RICONSEGNA.md`, `HANDOFF.md` o simili) e una
-  cartella `memory/`;
+  cartella `memory/` (non conta `memory/metriche.jsonl`, che scrive la sezione «Metriche»: una
+  `memory/` con solo quel file vale come assente);
 - una procedura di chiusura scritta in quei file o in `CLAUDE.md` (es. «dopo ogni merge chiudi il
   lotto»).
 
@@ -256,6 +257,75 @@ Poi:
 - se quei file esistono ma senza una procedura, chiedi all'utente se aggiornarli e se salvare
   decisioni e cause radice in Hindsight; annota i file aggiornati dopo la risposta;
 - se non esiste nulla, non creare file.
+
+## Metriche
+
+Salta questa sezione, senza riga `Metriche` nel report, se il worktree era detached o se il branch
+non è stato mergiato.
+
+Salva il record di metriche della PR in `<repo-root>/memory/metriche.jsonl`, il file dei record del
+progetto: Claude Code cancella i transcript dopo qualche settimana, e lo script li legge adesso.
+Un errore qui non cambia nulla della rimozione: il worktree resta rimosso, e l'esito va nella riga
+`Metriche`.
+
+1. Se il passo 3 della sezione «Rimozione» è stato saltato o il fast-forward è fallito, fermati
+   qui: un commit sul default branch locale non allineato verrebbe rifiutato dal push. Riga
+   `Metriche`: `saltato`, con il motivo.
+2. Ricava il numero della PR mergiata dal branch:
+
+   ```bash
+   ( cd "<repo-root>" && gh pr list --head "<branch>" --state merged --json number,mergedAt -q 'max_by(.mergedAt) | .number' )
+   ```
+
+   Se l'output è vuoto o `null`, o `gh` fallisce, fermati qui. Riga `Metriche`: `errore`, con il
+   motivo.
+3. Lancia lo script. Su Windows/MSYS2 passa i due percorsi in forma `E:/...` (`cygpath -am`),
+   perché lo legge il Python nativo:
+
+   ```bash
+   mise -C "${CLAUDE_PLUGIN_ROOT}" run workflow-metrics "<repo-root>" --pr <N> --output "<repo-root>/memory/metriche.jsonl"
+   ```
+
+   Lo script aggiunge il record, o sostituisce quello della stessa PR, e crea `memory/` se manca.
+   Su stderr stampa `record nuovi <n>, sostituiti <n>`. Se esce con un codice diverso da 0,
+   fermati qui. Riga `Metriche`: `errore`, con l'ultima riga di stderr.
+4. Se `git -C "<repo-root>" check-ignore -q memory/metriche.jsonl` riesce, il file è ignorato da
+   Git: non committarlo e fermati qui. Riga `Metriche`: l'esito dello script e
+   `non committato: ignorato da Git`.
+5. Se il default branch locale ha commit non pushati, non committare: il push li pubblicherebbe
+   insieme al record. Il file resta aggiornato nel checkout principale, e il prossimo commit
+   delle metriche lo porta con sé. Riga `Metriche`: l'esito dello script e
+   `non committato: <n> commit locali non pushati su <default senza origin/>`.
+
+   ```bash
+   git -C "<repo-root>" rev-list --count "<default>..<default senza origin/>"   # deve essere 0
+   ```
+
+6. Altrimenti committa e pusha il solo file sul default branch. Il lancio dello step autorizza
+   questo commit e questo push, senza altre domande:
+
+   ```bash
+   git -C "<repo-root>" add memory/metriche.jsonl
+   if git -C "<repo-root>" diff --cached --quiet -- memory/metriche.jsonl; then
+     echo "record invariato"
+   else
+     git -C "<repo-root>" commit -m "<messaggio>" -- memory/metriche.jsonl &&
+       git -C "<repo-root>" push origin "<default senza origin/>"
+   fi
+   ```
+
+   Il messaggio segue Conventional Commits nella lingua di Git del progetto, per esempio
+   `chore(metrics): record della PR #<N>`. Il `--` committa solo quel file, anche se l'indice ha
+   altro. Con `record invariato` non c'è commit né push.
+
+   Se il push viene rifiutato, non ritentare e non forzare. Annulla il solo commit delle metriche,
+   così il default locale non diverge da `origin` e il lotto successivo può fare il fast-forward:
+   controlla che `HEAD` sia ancora il commit appena creato, poi
+   `git -C "<repo-root>" reset -q --soft HEAD~1`. Il file resta aggiornato e in stage. Riga
+   `Metriche`: l'esito dello script e `non committato: push rifiutato`, con il motivo.
+
+Riga `Metriche`: `record aggiunto` o `record sostituito` per la PR `#<N>`, con il commit pushato,
+oppure il motivo per cui il commit o il push mancano.
 
 ## Report finale
 
@@ -282,6 +352,9 @@ Aggiungi queste righe solo quando pertinenti:
   eseguita, da fare, non prevista o saltata, con il motivo, e in ogni caso elenca i
   file aggiornati con il percorso relativo, oppure scrivi `nessun file aggiornato`.
   Con `eseguita` aggiungi il commit creato, se c'è.
+- `Metriche`: sempre per un worktree di implementazione con branch mergiato. Indica
+  l'esito della sezione «Metriche»: il record e il commit, oppure `saltato` o `errore` con il
+  motivo.
 - `Cosa fai ora`: solo se serve un intervento. Indica il prossimo passo sicuro:
   per modifiche locali, ispezionarle e salvarle; per una directory residua,
   verificare cosa la tiene aperta e se contiene file da conservare.

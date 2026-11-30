@@ -70,6 +70,22 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(wm.parse_branch("bug/ICH-72-gpt-5.6-sol"), (["ICH-72"], "gpt-5.6-sol"))
         self.assertEqual(wm.parse_branch("feature/x"), ([], None))
 
+    def test_save_records_keeps_other_lines_byte_for_byte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "memory" / "metriche.jsonl"
+            separators = json.dumps({"repo": "o/n", "pr": 2, "title_scope": "a b"}, ensure_ascii=False)
+            others = [separators, "illeggibile\u0085coda", json.dumps({"repo": "o/n", "pr": [1]}), "crlf\r"]
+            path.parent.mkdir()
+            path.write_bytes(("\n".join(others) + "\n").encode("utf-8"))
+            self.assertEqual(wm.save_records(path, [{"repo": "o/n", "pr": 1}]), (1, 0))
+            self.assertEqual(wm.save_records(path, [{"repo": "o/n", "pr": 1}]), (0, 1))
+            lines = path.read_bytes().decode("utf-8").split("\n")
+        self.assertEqual(lines, [*others, '{"repo": "o/n", "pr": 1}', ""])
+
+    def test_records_file_does_not_count_as_memory(self):
+        self.assertEqual(wm.memory_and_handoff(["README.md", "memory/metriche.jsonl"]), (False, False))
+        self.assertEqual(wm.memory_and_handoff(["memory/metriche.jsonl", "memory/x.md"]), (True, False))
+
     def test_usage_counted_once_per_request(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "s1.jsonl"
@@ -111,12 +127,12 @@ class MainTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_main(self, gh, linear=None):
+    def run_main(self, gh, linear=None, extra=()):
         out, err = io.StringIO(), io.StringIO()
         linear = linear or mock.Mock(return_value=({}, False))
         with mock.patch.object(wm, "gh", side_effect=gh), mock.patch.object(wm, "linear", linear), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = wm.main([str(self.project), "--projects-dir", str(self.projects_dir)])
+            code = wm.main([str(self.project), "--projects-dir", str(self.projects_dir), *extra])
         return code, [json.loads(line) for line in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), linear
 
     def test_project_without_ci_linear_and_transcripts(self):
@@ -332,6 +348,23 @@ class MainTests(unittest.TestCase):
         _, [record], _, _, _ = self.run_main(fake_gh(prs))
         self.assertEqual(record["effort_estimate"], "Medium")
         self.assertEqual(record["review"]["rounds"], [review, *loop])
+
+    def test_output_replaces_the_record_of_the_same_pr(self):
+        output = Path(self.tmp.name) / "memory" / "metriche.jsonl"
+        output.parent.mkdir()
+        other = json.dumps({"repo": "owner/name", "pr": 9, "title_type": "fix"})
+        output.write_text(f"{other}\nriga illeggibile\n", encoding="utf-8")
+        pr = {"number": 1, "title": "feat: a", "createdAt": "2026-11-01T09:00:00Z", "mergedAt": "2026-11-01T12:00:00Z",
+              "headRefName": "feature/x", "baseRefName": "master"}
+        first = self.run_main(fake_gh([pr]), extra=("--pr", "1", "--output", str(output)))
+        second = self.run_main(fake_gh([{**pr, "title": "fix: a"}]), extra=("--pr", "1", "--output", str(output)))
+        self.assertEqual([first[0], first[2]], [0, ""])
+        self.assertIn("record nuovi 1, sostituiti 0", first[3])
+        self.assertEqual([second[0], second[2]], [0, ""])
+        self.assertIn("record nuovi 0, sostituiti 1", second[3])
+        lines = output.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[:2], [other, "riga illeggibile"])
+        self.assertEqual([(r["pr"], r["title_type"]) for r in map(json.loads, lines[2:])], [(1, "fix")])
 
 
 if __name__ == "__main__":
