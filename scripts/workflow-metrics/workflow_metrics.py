@@ -452,6 +452,12 @@ def trinity_commit(ref: str, before: str | None) -> str | None:
     return out or None
 
 
+def memory_and_handoff(paths: list[str]) -> tuple[bool, bool]:
+    """Se tra i percorsi c'è un file sotto `memory/` e un file `handoff.md`."""
+    return (any(p.startswith("memory/") for p in paths),
+            any(p.rsplit("/", 1)[-1] == "handoff.md" for p in paths))
+
+
 def phase_record(seg: dict) -> dict:
     return {
         "command": seg["command"],
@@ -464,7 +470,7 @@ def phase_record(seg: dict) -> dict:
     }
 
 
-def build_record(repo: str, pr: dict, project: Path, tracked: list[str], linear_nodes: dict, trinity_ref: str) -> dict:
+def build_record(repo: str, pr: dict, project: Path, has: tuple[bool, bool], linear_nodes: dict, trinity_ref: str) -> dict:
     segments = sorted(pr["segments"], key=lambda s: s["start"])
     commands = [s for s in segments if s["command"]]
     versions = [s["version"] for s in segments if s["version"]]
@@ -472,8 +478,9 @@ def build_record(repo: str, pr: dict, project: Path, tracked: list[str], linear_
     details = pr_details(repo, pr["number"]) or {}
     ci_success, ci_failure = ci_counts(details.get("statusCheckRollup"))
     files = [f.get("path", "") for f in details["files"] if isinstance(f, dict)] if isinstance(details.get("files"), list) else None
-    has_memory = any(p.startswith("memory/") for p in tracked)
-    has_handoff = any(p.rsplit("/", 1)[-1] == "handoff.md" for p in tracked)
+    # null quando il progetto non ha `memory/` o `handoff.md`, o gh non dà i file della PR.
+    touched = memory_and_handoff(files) if files is not None else (None, None)
+    memory_updated, handoff_updated = (t if h else None for t, h in zip(touched, has))
     commits = details.get("commits")
     return {
         "schema": SCHEMA,
@@ -512,8 +519,8 @@ def build_record(repo: str, pr: dict, project: Path, tracked: list[str], linear_
             "ci_success": ci_success,
             "ci_failure": ci_failure,
             "merged": True,
-            "memory_updated": any(p.startswith("memory/") for p in files) if has_memory and files is not None else None,
-            "handoff_updated": any(p.rsplit("/", 1)[-1] == "handoff.md" for p in files) if has_handoff and files is not None else None,
+            "memory_updated": memory_updated,
+            "handoff_updated": handoff_updated,
         },
     }
 
@@ -587,13 +594,13 @@ def main(argv: list[str] | None = None) -> int:
     tracked_out = git(project, "ls-tree", "-r", "--name-only", "HEAD")
     if tracked_out is None:
         ERRORS["git"] += 1
-    tracked = tracked_out.splitlines() if tracked_out else []
+    has = memory_and_handoff(tracked_out.splitlines() if tracked_out else [])
     trinity_ref = "origin/HEAD" if git(TRINITY_ROOT, "rev-parse", "--verify", "-q", "origin/HEAD") else "HEAD"
     linear_nodes = fetch_linear(sorted({i for p in selected for i in p["issues"]}))
 
     no_transcript = []
     for pr in selected:
-        print(json.dumps(build_record(repo, pr, project, tracked, linear_nodes, trinity_ref), ensure_ascii=False))
+        print(json.dumps(build_record(repo, pr, project, has, linear_nodes, trinity_ref), ensure_ascii=False))
         if not pr["segments"]:
             no_transcript.append(pr["number"])
 
