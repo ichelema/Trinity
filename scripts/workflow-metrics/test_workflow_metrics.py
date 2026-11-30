@@ -278,14 +278,18 @@ class MainTests(unittest.TestCase):
         self.assertEqual([p["command"] for p in records[1]["phases"]], ["2_work-issue"])
         self.assertIn("tratti di command senza PR: 0", err)
 
-    def test_command_with_part_of_the_issues_is_reported(self):
+    def test_command_with_part_of_the_issues_goes_to_the_branch_that_has_them(self):
         folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
-        write_jsonl(folder / "sess.jsonl", [command("2026-11-01T09:00:00Z", "4_review-fix-loop", "ICH-5 opus")])
+        write_jsonl(folder / "sess.jsonl", [
+            command("2026-11-01T09:00:00Z", "4_review-fix-loop", "ICH-5 opus"),
+            # Più issue di ogni branch: nessuna PR le contiene tutte.
+            command("2026-11-01T09:10:00Z", "1_create-worktree", "master ICH-5 ICH-6 ICH-7 opus"),
+        ])
         prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T10:00:00Z",
                 "headRefName": "improvments/ICH-5-6-opus", "baseRefName": "master"}]
         _, [record], _, err, _ = self.run_main(fake_gh(prs))
-        self.assertEqual(record["phases"], [])
-        self.assertIn("tratti di command senza PR: 1\n    sess 2026-11-01T09:00:00Z 4_review-fix-loop", err)
+        self.assertEqual([p["command"] for p in record["phases"]], ["4_review-fix-loop"])
+        self.assertIn("tratti di command senza PR: 1\n    sess 2026-11-01T09:10:00Z 1_create-worktree", err)
 
 
 if __name__ == "__main__":

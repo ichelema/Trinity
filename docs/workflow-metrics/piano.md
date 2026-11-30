@@ -43,6 +43,9 @@ Il sistema risponde a tre domande:
 - **Le regole di assegnazione di «Record» sono confermate**, così come sono, sul record delle PR
   #13, #37 e #48 di notcursesruby. La fase di review comprende l'attesa della CI e il merge.
   Decisione dell'utente del 2026-11-30.
+- **Un command con una parte delle issue del branch va a quella PR**, se nessuna PR ha esattamente
+  le sue issue. Caso reale: la `4_review-fix-loop` della PR #23 di notcursesruby nomina 5 delle 6
+  issue del branch. Decisione dell'utente del 2026-11-30, dopo la review della fase 1.
 
 ## Fatti controllati il 2026-11-29
 
@@ -190,8 +193,9 @@ Regole per assegnare le righe di un transcript a una PR, come le applica lo scri
   sessione. Il tratto è una fase del record: lo stesso command può comparire più volte.
 - Gli ID delle issue si leggono dagli argomenti, nella forma estesa (`ICH-97 ICH-98`) e compatta
   (`ICH-97-98`).
-- Il tratto va alla PR che ha le stesse issue nel branch. Se più PR hanno le stesse issue, va alla
-  prima mergiata dopo l'inizio del tratto.
+- Il tratto va alla PR che ha le stesse issue nel branch; senza, alla PR il cui branch contiene
+  tutte le issue del tratto. Se più PR vanno bene, va alla prima mergiata dopo l'inizio del tratto.
+  Un tratto che nessuna PR accoglie compare nel riepilogo su stderr, con sessione, ora e command.
 - `5_remove-worktree` riceve il nome del worktree `<prefix>+<base-name>`: il suo tratto va alla PR
   del branch `<prefix>/<base-name>`, all'ultima mergiata prima dell'inizio del tratto.
 - Le righe prima del primo command restano fuori dal record, tranne quelle con `gitBranch` uguale al

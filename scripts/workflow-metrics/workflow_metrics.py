@@ -386,7 +386,10 @@ def assign_segments(segments: list[dict], prs: list[dict]) -> list[dict]:
         if seg["branch"]:
             candidates = by_branch.get(seg["branch"])
         elif seg["issues"]:
-            candidates = by_issues.get(seg["issues"])
+            # Senza una PR con le stesse issue, vale la PR il cui branch le contiene tutte: un
+            # command può nominare solo una parte del lotto (es. una issue già chiusa).
+            candidates = by_issues.get(seg["issues"]) or [
+                pr for issues, group in by_issues.items() if seg["issues"] < issues for pr in group]
         else:
             # Un tratto senza issue non identifica una PR: sarebbe uguale a ogni branch senza issue.
             candidates = None
