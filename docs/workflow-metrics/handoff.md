@@ -12,26 +12,22 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   `8541f7c`, `c4d1209` e `a8727f7`: ha prodotto il report nel formato atteso, con 6 finding tutti
   corretti. La regola «sottoinsieme» (commit `2393984`) è arrivata dopo la review e nessun
   reviewer l'ha letta.
-- Fase 2 (ICH-616): implementata nel branch `improvments/ICH-616-opus`, PR #106 aperta, issue In
-  Progress. Formato in `commands/workflow/metrics-line.md`, 11 test verdi. La PR usa `Refs`, non
-  `Fixes`: il criterio «review vera» si verifica solo dopo il merge, perché il plugin gira dal
-  checkout di `master`.
-- Limite noto della fase 2: nel modo `auto` di `2_work-issue` la riga di `4_review-fix-loop` sta nel
-  tratto di `2_work-issue` e lo script la scarta.
+- Fase 2 (ICH-616): PR #106 mergiata il 2026-11-30 (`4a1ac29`). Formato in
+  `commands/workflow/metrics-line.md`, 11 test verdi. La review (`3_independent-review` soft) ha
+  dato 2 finding, tutti corretti. La issue resta In Progress: la PR usa `Refs`, perché il criterio
+  «review vera» si verifica solo con i command nuovi, ora su `master`.
+- Limite noto della fase 2: nelle catene `auto` (`2_work-issue … auto`, `issue-cycle`) la review gira
+  nel tratto di `2_work-issue` o fuori da un command del workflow, e lo script scarta o non trova la
+  riga. Con `issue-cycle` in modo `review` nessuna riga viene scritta.
 - Fasi 3–4: da fare, in Backlog: ICH-617 (fase 3), ICH-618 (fase 4).
-- L'ultima modifica ai command del workflow è il branch della PR #106.
+- L'ultima modifica ai command del workflow è il merge della PR #106 (`4a1ac29`).
 
 ## Prossimo passo
 
-1. Continua la catena della PR #106, sulla VPS in `/mnt/data/AI/Claude/Trinity`:
-
-   ```text
-   /trinity:workflow:2_work-simplify ICH-616 opus
-   ```
-
-2. Dopo il merge, alla prima review lanciata con i command nuovi, controlla che il report mostri la
-   riga e che `mise run workflow-metrics <progetto> --pr <N>` riempia `review.rounds`. Poi chiudi
-   ICH-616 a mano.
+1. Alla prima review lanciata con i command nuovi (anche quella della fase 3), controlla che il
+   report mostri la riga e che `mise run workflow-metrics <progetto> --pr <N>` riempia
+   `review.rounds`. Poi chiudi ICH-616 a mano.
+2. Chiedi all'utente la decisione «Dove vive il file dei record» (sotto): la fase 3 ne dipende.
 
 ## Decisioni che servono all'utente
 
