@@ -470,7 +470,16 @@ def phase_record(seg: dict) -> dict:
     }
 
 
-def build_record(repo: str, pr: dict, project: Path, has: tuple[bool, bool], linear_nodes: dict, trinity_ref: str) -> dict:
+def tree_has(project: Path, merge_commit) -> tuple[bool, bool]:
+    """Se l'albero del merge della PR ha `memory/` e `handoff.md`: prima che esistano il dato è null."""
+    oid = merge_commit.get("oid") if isinstance(merge_commit, dict) else None
+    out = git(project, "ls-tree", "-r", "--name-only", oid) if oid else None
+    if oid and out is None:
+        ERRORS["git"] += 1
+    return memory_and_handoff(out.splitlines() if out else [])
+
+
+def build_record(repo: str, pr: dict, project: Path, linear_nodes: dict, trinity_ref: str) -> dict:
     segments = sorted(pr["segments"], key=lambda s: s["start"])
     commands = [s for s in segments if s["command"]]
     versions = [s["version"] for s in segments if s["version"]]
@@ -480,6 +489,7 @@ def build_record(repo: str, pr: dict, project: Path, has: tuple[bool, bool], lin
     files = [f.get("path", "") for f in details["files"] if isinstance(f, dict)] if isinstance(details.get("files"), list) else None
     # null quando il progetto non ha `memory/` o `handoff.md`, o gh non dà i file della PR.
     touched = memory_and_handoff(files) if files is not None else (None, None)
+    has = tree_has(project, details.get("mergeCommit"))
     memory_updated, handoff_updated = (t if h else None for t, h in zip(touched, has))
     commits = details.get("commits")
     return {
@@ -591,16 +601,12 @@ def main(argv: list[str] | None = None) -> int:
     folders = transcript_folders(args.projects_dir or default_projects_dir(), project_root)
     assign_segments(collect_segments(folders), prs)
 
-    tracked_out = git(project, "ls-tree", "-r", "--name-only", "HEAD")
-    if tracked_out is None:
-        ERRORS["git"] += 1
-    has = memory_and_handoff(tracked_out.splitlines() if tracked_out else [])
     trinity_ref = "origin/HEAD" if git(TRINITY_ROOT, "rev-parse", "--verify", "-q", "origin/HEAD") else "HEAD"
     linear_nodes = fetch_linear(sorted({i for p in selected for i in p["issues"]}))
 
     no_transcript = []
     for pr in selected:
-        print(json.dumps(build_record(repo, pr, project, has, linear_nodes, trinity_ref), ensure_ascii=False))
+        print(json.dumps(build_record(repo, pr, project, linear_nodes, trinity_ref), ensure_ascii=False))
         if not pr["segments"]:
             no_transcript.append(pr["number"])
 
