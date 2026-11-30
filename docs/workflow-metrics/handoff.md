@@ -25,17 +25,15 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Prossimo passo
 
-1. Alla prima review lanciata con i command nuovi (anche quella della fase 3), controlla che il
+1. Avvia la fase 3 (ICH-617) con il workflow (`1_create-worktree ICH-617`). Il file dei record è
+   `memory/metriche.jsonl` del progetto: decisione del 2026-11-30, in «Scelte di progetto» di
+   [piano.md](piano.md).
+2. Alla prima review lanciata con i command nuovi (anche quella della fase 3), controlla che il
    report mostri la riga e che `mise run workflow-metrics <progetto> --pr <N>` riempia
-   `review.rounds`. ICH-616 è già chiusa: se la riga manca, apri una issue nuova.
-2. Chiedi all'utente la decisione «Dove vive il file dei record» (sotto): la fase 3 ne dipende.
+   `review.rounds`. ICH-616 è già chiusa: se la riga manca, apri una issue nuova. Al 2026-11-30
+   nessuna review è ancora girata dopo il merge della PR #106.
 
 ## Decisioni che servono all'utente
-
-Prima della fase 3:
-
-- Dove vive il file dei record: nel repository del progetto (per esempio `memory/metriche.jsonl`,
-  che Git porta tra PC e VPS) oppure in una cartella centrale per macchina.
 
 Prima della fase 4:
 

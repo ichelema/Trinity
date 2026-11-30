@@ -49,6 +49,10 @@ Il sistema risponde a tre domande:
 - **Un command con una parte delle issue del branch va a quella PR**, se nessuna PR ha esattamente
   le sue issue. Caso reale: la `4_review-fix-loop` della PR #23 di notcursesruby nomina 5 delle 6
   issue del branch. Decisione dell'utente del 2026-11-30, dopo la review della fase 1.
+- **Il file dei record vive nel repository del progetto**, in `memory/metriche.jsonl`: Git lo porta
+  tra PC e VPS e ne tiene la storia. Il prezzo è un commit su `master` del progetto a ogni chiusura
+  di lotto. Scartata la cartella centrale per macchina, che divide i record tra PC e VPS e non ha
+  backup. Decisione dell'utente del 2026-11-30.
 
 ## Fatti controllati il 2026-11-29
 
@@ -284,7 +288,7 @@ progetto. Nessun command cambia.
 **Obiettivo.** Ogni lotto mergiato lascia il suo record senza che l'utente lo chieda.
 
 **Tocca.** `commands/workflow/5_remove-worktree.md`, sezione «Chiusura del lavoro nel progetto»; il
-file dei record, nel posto che l'utente sceglie.
+file dei record `memory/metriche.jsonl` del progetto.
 
 **Passi.**
 
