@@ -30,8 +30,8 @@ Il sistema risponde a tre domande:
 - **Ogni record annota la versione del workflow**: commit di Trinity, commit del `CLAUDE.md` del
   progetto, versione di Claude Code. Senza questi tre valori la domanda 3 non ha risposta.
 - **Token, non costo.** I transcript hanno il costo solo per sessione intera (riga `cost-state`),
-  non per fase né per PR. Il record tiene i token per modello e per fase. Un costo stimato è una
-  colonna calcolata da un listino, se l'utente la vuole.
+  non per fase né per PR. Il record tiene i token per modello e per fase. Il costo stimato è una
+  colonna del report, calcolata dal listino di Pi (vedi sotto).
 - **Un solo giudizio di difficoltà**: l'«Effort» che `1_create-worktree` produce già, più stima e
   priorità di Linear.
 - **Il record si salva alla chiusura del lotto**, perché Claude Code cancella i transcript (vedi
@@ -53,6 +53,17 @@ Il sistema risponde a tre domande:
   tra PC e VPS e ne tiene la storia. Il prezzo è un commit su `master` del progetto a ogni chiusura
   di lotto. Scartata la cartella centrale per macchina, che divide i record tra PC e VPS e non ha
   backup. Decisione dell'utente del 2026-11-30.
+- **Il report ha la colonna del costo stimato, con il listino di Pi Agent.** Decisione dell'utente
+  del 2026-11-30. Il listino è `~/.pi/agent/models-store.json`, il catalogo che `pi update`
+  scarica: un JSON per provider, con `cost` in USD per milione di token (`input`, `output`,
+  `cacheRead`, `cacheWrite`). I modelli personalizzati, come `deepseek-flash`, stanno in
+  `~/.pi/agent/models.json`. Controllato sulla VPS il 2026-11-30 (Pi 1.5.2, catalogo del
+  2026-11-20): copre tutti i modelli dei transcript di notcursesruby e Trinity. I nomi LiteLLM
+  vanno ricondotti all'ID di Pi: `claude-gpt-6-2-sol-high` è `gpt-6.2-sol`, e
+  `claude-gemini-4-neon` è `gemini-4-neon`. Le fasce di prezzo per contesto lungo (`tiers`:
+  `claude-haiku-5-5` sopra 100K token di input, i GPT sopra 272K) non si applicano, perché il
+  record somma i token per fase e non per richiesta: il costo è una stima per difetto. Un modello
+  senza prezzo, o una macchina senza Pi, dà costo `null`.
 
 ## Fatti controllati il 2026-11-29
 
