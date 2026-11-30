@@ -34,7 +34,9 @@ export function compactResult(result) {
     next.content = next.content.map((c) => {
       if (c?.type !== "text") return c;
       try {
-        return { ...c, text: JSON.stringify(compactRecall(JSON.parse(c.text))) };
+        const parsed = JSON.parse(c.text);
+        if (!Array.isArray(parsed?.results)) return c;
+        return { ...c, text: JSON.stringify(compactRecall(parsed)) };
       } catch {
         return c;
       }

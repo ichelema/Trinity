@@ -66,6 +66,8 @@ FAKE = textwrap.dedent("""
         result = { content: [{ type: "text", text: JSON.stringify(full) }], structuredContent: full, isError: true };
       } else if (name === "recall" && q === "testo") {
         result = { content: [{ type: "text", text: "non JSON" }], isError: false };
+      } else if (name === "recall" && q === "senza-results") {
+        result = { content: [{ type: "text", text: '{ "error": "x" }' }], isError: false };
       } else if (name === "recall") {
         result = { content: [{ type: "text", text: JSON.stringify(full) }], structuredContent: full, isError: false };
       } else {
@@ -115,10 +117,13 @@ class FilterTest(unittest.TestCase):
         self.assertFalse(res["isError"])
 
     def test_altri_tool_e_casi_limite_invariati(self):
-        _, out = self.run_filter([call(1, "get_memory"), call(2, "recall", "errore"), call(3, "recall", "testo")])
+        _, out = self.run_filter(
+            [call(1, "get_memory"), call(2, "recall", "errore"), call(3, "recall", "testo"), call(4, "recall", "senza-results")]
+        )
         self.assertEqual(out[1]["result"]["structuredContent"], FULL)
         self.assertEqual(out[2]["result"]["structuredContent"], FULL)
         self.assertEqual(out[3]["result"]["content"][0]["text"], "non JSON")
+        self.assertEqual(out[4]["result"]["content"][0]["text"], '{ "error": "x" }')
 
     def test_codice_di_uscita_del_bridge(self):
         proc, out = self.run_filter([call(7, "recall")])
