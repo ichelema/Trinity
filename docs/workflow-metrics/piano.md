@@ -154,7 +154,7 @@ title_type: perf                 # dal titolo della PR; null senza Conventional 
 title_scope: ui
 linear:                          # una voce per issue; valori null se Linear non risponde
   - {id: ICH-605, estimate: null, priority: 4, labels: [Performance]}
-effort_estimate: null            # fase 2
+effort_estimate: null            # riga workflow-metrics di 1_create-worktree; null prima della fase 2
 workflow:
   trinity_commit: 4f51cfd        # commit di Trinity all'inizio dell'ultimo command della PR
   claude_md_commit: 34f6098      # ultimo commit del CLAUDE.md prima del merge
@@ -178,7 +178,7 @@ phases:                          # una voce per tratto, in ordine di tempo; comm
         depth: 1
         tokens: {claude-sonnet-5-5: {input: 60, output: 26204, cache_read: 2429251, cache_write: 117069}}
 review:
-  rounds: null                   # fase 2, con i conteggi dei finding
+  rounds: null                   # righe workflow-metrics di 3 e 4, una per round; null prima della fase 2
   reviewers: [{type: trinity:reviewer, model: sonnet}]
 change: {files_changed: 5, additions: 216, deletions: 6, commits: 3}
 delivery:
@@ -213,6 +213,11 @@ Regole per assegnare le righe di un transcript a una PR, come le applica lo scri
   di attesa dell'utente resta fuori.
 - `review.reviewers` elenca i subagenti di primo livello con `reviewer` nel tipo, lanciati nelle
   fasi `3_independent-review` e `4_review-fix-loop`.
+- Le righe `workflow-metrics` (formato in `commands/workflow/metrics-line.md`) si leggono dal testo
+  dell'assistente. Una riga vale solo nel tratto del command che nomina nel campo `command`: una
+  riga d'esempio scritta in un altro tratto non conta. `effort_estimate` è l'ultima riga valida di
+  `1_create-worktree`; `review.rounds` ha le righe di `3_independent-review` e
+  `4_review-fix-loop` in ordine di tempo, con l'ultima riga per ogni round di un tratto.
 
 ## Fasi
 
@@ -259,8 +264,8 @@ progetto. Nessun command cambia.
 
 **Passi.**
 
-1. Fissa il formato della riga in un solo posto. Proposta: una riga che comincia con
-   `workflow-metrics:` seguita da un oggetto JSON.
+1. Fissa il formato della riga in un solo posto: `commands/workflow/metrics-line.md`, una riga che
+   comincia con `workflow-metrics:` seguita da un oggetto JSON.
 2. `1_create-worktree` scrive la riga con l'effort stimato.
 3. `3_independent-review` scrive la riga con: modello del reviewer, modo, verdetto, finding per
    severità, finding `CONFIRMED` e `PLAUSIBLE`, candidati confutati, requisiti `<n>/<tot>`.

@@ -39,6 +39,10 @@ ISSUE_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*)-(\d+)((?:-\d+(?![A-Za-z
 COMMAND_RE = re.compile(r"<command-name>/?trinity:workflow:([^<\s]+)</command-name>")
 ARGS_RE = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
+# Riga fissa dei report: commands/workflow/metrics-line.md.
+METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
+CREATE_COMMAND = "1_create-worktree"
+EFFORTS = {"Low", "Medium", "High"}
 
 ERRORS: Counter = Counter()
 
@@ -124,8 +128,25 @@ def message_text(line: dict) -> str:
     if isinstance(content, str):
         return content
     if isinstance(content, list):
-        return " ".join(b["text"] for b in content if isinstance(b, dict) and isinstance(b.get("text"), str))
+        # A capo tra i blocchi: una riga workflow-metrics resta a inizio riga.
+        return "\n".join(b["text"] for b in content if isinstance(b, dict) and isinstance(b.get("text"), str))
     return ""
+
+
+def metrics_lines(line: dict, command: str | None) -> list[dict]:
+    """Le righe workflow-metrics di una riga assistant, solo quelle del command del tratto.
+
+    Il controllo su `command` scarta le righe d'esempio scritte in un altro tratto.
+    """
+    found = []
+    for m in METRICS_RE.finditer(message_text(line)):
+        try:
+            data = json.loads(m.group(1))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict) and command and data.get("command") == command:
+            found.append(data)
+    return found
 
 
 def workflow_command(line: dict) -> tuple[str, str] | None:
@@ -187,7 +208,7 @@ def new_segment(command: str | None, issues: frozenset, branch: str | None, sess
     return {
         "command": command, "issues": issues, "branch": branch, "session": session,
         "start": None, "started_at": None, "end": None, "ended_at": None, "last": None,
-        "active": 0.0, "version": None, "tokens": {}, "subagents": [], "first_level": [],
+        "active": 0.0, "version": None, "tokens": {}, "subagents": [], "first_level": [], "metrics": [],
     }
 
 
@@ -241,6 +262,7 @@ def session_segments(path: Path, seen_lines: set, seen_requests: set) -> tuple[l
         add_line(seg, line, ts)
         count_usage(seg["tokens"], line, seen_requests)
         if line.get("type") == "assistant":
+            seg["metrics"].extend(metrics_lines(line, seg["command"]))
             content = (line.get("message") or {}).get("content")
             for block in content if isinstance(content, list) else []:
                 if (isinstance(block, dict) and block.get("type") == "tool_use"
@@ -503,6 +525,27 @@ def phase_record(seg: dict) -> dict:
     }
 
 
+def effort_estimate(segments: list[dict]) -> str | None:
+    """L'effort dell'ultima riga valida di 1_create-worktree."""
+    efforts = [m.get("effort") for s in segments if s["command"] == CREATE_COMMAND for m in s["metrics"]]
+    efforts = [e for e in efforts if e in EFFORTS]
+    return efforts[-1] if efforts else None
+
+
+def review_rounds(segments: list[dict]) -> list[dict] | None:
+    """Le righe dei command di review in ordine di tempo; in un tratto, l'ultima per ogni round,
+    nell'ordine in cui compare l'ultima volta (quello del report finale)."""
+    rounds = []
+    for seg in segments:
+        if seg["command"] in REVIEW_COMMANDS:
+            last: dict = {}
+            for m in seg["metrics"]:
+                last.pop(m.get("round"), None)
+                last[m.get("round")] = m
+            rounds.extend(last.values())
+    return rounds or None
+
+
 def tree_has(project: Path, merge_commit) -> tuple[bool, bool]:
     """Se l'albero del merge della PR ha `memory/` e `handoff.md`: prima che esistano il dato è null."""
     oid = merge_commit.get("oid") if isinstance(merge_commit, dict) else None
@@ -537,7 +580,7 @@ def build_record(repo: str, pr: dict, project: Path, linear_nodes: dict, trinity
         "title_type": title.group(1) if title else None,
         "title_scope": title.group(2) if title else None,
         "linear": [linear_entry(i, linear_nodes.get(i)) for i in pr["issues"]],
-        "effort_estimate": None,
+        "effort_estimate": effort_estimate(segments),
         "workflow": {
             "trinity_commit": trinity_commit(trinity_ref, commands[-1]["started_at"] if commands else None),
             "claude_md_commit": claude_md_commit(project, details.get("mergeCommit")),
@@ -550,7 +593,7 @@ def build_record(repo: str, pr: dict, project: Path, linear_nodes: dict, trinity
         },
         "phases": [phase_record(s) for s in segments],
         "review": {
-            "rounds": None,
+            "rounds": review_rounds(segments),
             "reviewers": [r for s in segments if s["command"] in REVIEW_COMMANDS for r in s["first_level"]
                           if "reviewer" in (r["type"] or "")],
         },

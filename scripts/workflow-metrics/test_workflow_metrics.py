@@ -291,6 +291,44 @@ class MainTests(unittest.TestCase):
         self.assertEqual([p["command"] for p in record["phases"]], ["4_review-fix-loop"])
         self.assertIn("tratti di command senza PR: 1\n    sess 2026-11-01T09:10:00Z 1_create-worktree", err)
 
+    def test_metrics_lines_fill_effort_and_review(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+        reviewer = {"type": "trinity:reviewer", "model": "sonnet", "verdict": "APPROVABILE CON RISERVE",
+                    "findings": {"BLOCKER": 0, "HIGH": 0, "MEDIUM": 1, "LOW": 2}, "confirmed": 2, "plausible": 1,
+                    "refuted": 4, "requirements": {"met": 5, "total": 6}}
+        create = {"command": "1_create-worktree", "effort": "Medium"}
+        review = {"command": "3_independent-review", "mode": "soft", "reviewers": [reviewer]}
+        loop = [{"command": "4_review-fix-loop", "round": n, "reviewers": [reviewer, reviewer],
+                 "fixed": n, "deferred": 0, "discarded": 1} for n in (1, 2)]
+
+        def text(*blocks: str) -> list[dict]:
+            return [{"type": "text", "text": b} for b in blocks]
+
+        def line(data: dict) -> str:
+            return "workflow-metrics: " + json.dumps(data)
+
+        write_jsonl(folder / "sess.jsonl", [
+            command("2026-11-01T09:00:00Z", "1_create-worktree", "master ICH-1 opus"),
+            assistant("2026-11-01T09:01:00Z", "r1", 1, content=text(f"| Effort | Medium |\n\n```text\n{line(create)}\n```")),
+            # Righe d'esempio in un altro tratto: il command non coincide.
+            command("2026-11-01T09:10:00Z", "2_work-issue", "ICH-1 opus"),
+            assistant("2026-11-01T09:11:00Z", "r2", 1, content=text(line(review), line({**create, "effort": "High"}))),
+            user("2026-11-01T09:12:00Z", line(review)),
+            command("2026-11-01T09:20:00Z", "3_independent-review", "ICH-1 opus soft"),
+            # Il secondo blocco comincia con la riga; la riga del command 1 e il JSON rotto non valgono.
+            assistant("2026-11-01T09:21:00Z", "r3", 1, content=text(
+                "**APPROVABILE CON RISERVE**", f"{line(review)}\n{line(create)}\nworkflow-metrics: {{rotto")),
+            command("2026-11-01T09:30:00Z", "4_review-fix-loop", "ICH-1 opus"),
+            # Il round 2 ripetuto: vale l'ultima riga.
+            assistant("2026-11-01T09:31:00Z", "r4", 1, content=text(line({**loop[1], "fixed": 9}))),
+            assistant("2026-11-01T09:40:00Z", "r5", 1, content=text("\n".join(line(r) for r in loop))),
+        ])
+        prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:15:00Z", "mergedAt": "2026-11-01T10:00:00Z",
+                "headRefName": "improvments/ICH-1-opus", "baseRefName": "master"}]
+        _, [record], _, _, _ = self.run_main(fake_gh(prs))
+        self.assertEqual(record["effort_estimate"], "Medium")
+        self.assertEqual(record["review"]["rounds"], [review, *loop])
+
 
 if __name__ == "__main__":
     unittest.main()
