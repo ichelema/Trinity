@@ -132,36 +132,55 @@ Il sistema risponde a tre domande:
 - L'export OpenTelemetry di Claude Code. È scartato perché chiede un servizio in più e non conosce
   la issue. La documentazione non è stata riletta il 2026-11-29.
 
-## Record (proposta)
+## Record
 
-Un record per PR, una riga JSON in un file `.jsonl`. La fase 1 fissa i nomi definitivi.
+Un record per PR, una riga JSON in un file `.jsonl`. Questo è il record che lo script della fase 1
+scrive per la PR #48 di notcursesruby, con le fasi ridotte a una e gli hash accorciati.
 
 ```yaml
 schema: 1
 repo: ichelema/notcursesruby
 pr: 48
-issues: [ICH-605]
+issues: [ICH-605]                # dal nome del branch
 branch: improvments/ICH-605-opus
+model: opus                      # dal nome del branch; null senza issue nel branch
 title_type: perf                 # dal titolo della PR; null senza Conventional Commits
 title_scope: ui
-linear: {estimate: null, priority: null, labels: []}
+linear:                          # una voce per issue; valori null se Linear non risponde
+  - {id: ICH-605, estimate: null, priority: 4, labels: [Performance]}
 effort_estimate: null            # fase 2
 workflow:
-  trinity_commit: null           # commit di Trinity quando è girato l'ultimo command
-  claude_md_commit: null         # ultimo commit del CLAUDE.md del progetto prima del merge
-  claude_code_version: null      # campo `version` dei transcript
-timeline: {first_command_at: null, pr_opened_at: null, merged_at: null}
-phases:                          # una voce per command del workflow lanciato
-  - command: 2_work-issue
-    session: null
-    started_at: null
-    ended_at: null
-    active_minutes: null
-    tokens: {}                   # per modello: input, output, cache_read, cache_write
-    subagents: []                # tipo, modello, effort, token
-review: {rounds: null, reviewers: []}   # i conteggi dei finding arrivano dalla fase 2
+  trinity_commit: 4f51cfd        # commit di Trinity all'inizio dell'ultimo command della PR
+  claude_md_commit: 34f6098      # ultimo commit del CLAUDE.md prima del merge
+  claude_code_version: 2.1.332   # campo `version` dell'ultima riga della PR
+timeline:
+  first_command_at: 2026-11-28T21:06:53.573Z
+  pr_opened_at: 2026-11-28T21:55:15Z
+  merged_at: 2026-11-28T22:42:37Z
+phases:                          # una voce per tratto, in ordine di tempo; command null per
+  - command: 3_independent-review  # le righe prima del primo command sul branch della PR
+    session: 484944b5-5ebc-467c-8884-cfa932b3fe8c
+    started_at: 2026-11-28T22:02:38.520Z
+    ended_at: 2026-11-28T22:50:01.330Z
+    active_minutes: 40.6
+    tokens:                      # per modello, un usage per requestId
+      claude-opus-5-5: {input: 88, output: 23770, cache_read: 11779085, cache_write: 59590}
+    subagents:                   # anche quelli annidati: depth 2 e oltre
+      - type: trinity:reviewer
+        model: sonnet            # dal file .meta.json; null se assente
+        effort: high
+        depth: 1
+        tokens: {claude-sonnet-5-5: {input: 60, output: 26204, cache_read: 2429251, cache_write: 117069}}
+review:
+  rounds: null                   # fase 2, con i conteggi dei finding
+  reviewers: [{type: trinity:reviewer, model: sonnet}]
 change: {files_changed: 5, additions: 216, deletions: 6, commits: 3}
-delivery: {ci_success: 12, ci_failure: 0, merged: true, memory_updated: null, handoff_updated: null}
+delivery:
+  ci_success: 12                 # null senza check
+  ci_failure: 0
+  merged: true
+  memory_updated: true           # null se l'albero del merge non ha memory/ o gh tronca i file
+  handoff_updated: false         # null se l'albero del merge non ha handoff.md
 ```
 
 Regole per assegnare le righe di un transcript a una PR, come le applica lo script della fase 1
