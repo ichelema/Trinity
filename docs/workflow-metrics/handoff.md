@@ -18,20 +18,14 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Prossimo passo
 
-1. Chiedi all'utente la decisione «Dove va la riga fissa» (sotto): la fase 2 ne dipende.
-2. Proponi il comando della fase 2, sulla VPS in `/mnt/data/AI/Claude/Trinity`. Il modello lo
-   sceglie l'utente; per la fase 1 era `opus`:
+1. Lancia la fase 2, sulla VPS in `/mnt/data/AI/Claude/Trinity`. La riga fissa va nel report del
+   command (decisione in «Scelte di progetto» di [piano.md](piano.md)); il modello scelto è `opus`:
 
    ```text
-   /trinity:workflow:1_create-worktree master ICH-616 <model>
+   /trinity:workflow:1_create-worktree master ICH-616 opus
    ```
 
 ## Decisioni che servono all'utente
-
-Prima della fase 2:
-
-- Dove va la riga fissa. Proposta: visibile nel report del command, senza chiamate a un tool.
-  Alternativa: una chiamata allo script, che la scrive in un file.
 
 Prima della fase 3:
 

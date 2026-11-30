@@ -24,6 +24,9 @@ Il sistema risponde a tre domande:
 - **Due modi di raccolta.** Lo script legge i dati che esistono già: transcript, GitHub, Git,
   Linear. I command scrivono una riga fissa solo per i dati che conosce la sola sessione: la stima
   dell'effort e i conteggi dei finding.
+- **La riga fissa sta nel report del command**, visibile all'utente, senza chiamate a un tool: lo
+  script la ritrova nel transcript. Scartata la chiamata allo script che la scrive in un file.
+  Decisione dell'utente del 2026-11-30.
 - **Ogni record annota la versione del workflow**: commit di Trinity, commit del `CLAUDE.md` del
   progetto, versione di Claude Code. Senza questi tre valori la domanda 3 non ha risposta.
 - **Token, non costo.** I transcript hanno il costo solo per sessione intera (riga `cost-state`),
