@@ -93,13 +93,18 @@ def call(i, name, query="q"):
 
 @unittest.skipUnless(NODE, "node non trovato nel PATH")
 class FilterTest(unittest.TestCase):
-    def run_filter(self, requests):
+    def run_filter(self, requests, via_symlink=False):
         with tempfile.TemporaryDirectory() as tmp:
             fake = os.path.join(tmp, "fake.mjs")
             with open(fake, "w", encoding="utf-8") as f:
                 f.write(FAKE)
+            script = FILTER
+            if via_symlink:
+                link = os.path.join(tmp, "link")
+                os.symlink(os.path.dirname(FILTER), link)
+                script = os.path.join(link, os.path.basename(FILTER))
             proc = subprocess.run(
-                [NODE, FILTER, NODE, fake],
+                [NODE, script, NODE, fake],
                 input="".join(json.dumps(r) + "\n" for r in requests),
                 capture_output=True,
                 text=True,
@@ -124,6 +129,14 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(out[2]["result"]["structuredContent"], FULL)
         self.assertEqual(out[3]["result"]["content"][0]["text"], "non JSON")
         self.assertEqual(out[4]["result"]["content"][0]["text"], '{ "error": "x" }')
+
+    @unittest.skipIf(os.name == "nt", "symlink di cartella non garantiti su Windows")
+    def test_avvio_da_un_percorso_con_symlink(self):
+        # /Dati -> /mnt/data sulla VPS: node risolve il symlink in import.meta.url ma non in
+        # argv[1]; il confronto fra i due non deve impedire l'avvio del bridge.
+        proc, out = self.run_filter([call(1, "recall")], via_symlink=True)
+        self.assertIn(1, out, proc.stderr)
+        self.assertEqual(out[1]["result"]["structuredContent"], COMPACT)
 
     def test_codice_di_uscita_del_bridge(self):
         proc, out = self.run_filter([call(7, "recall")])

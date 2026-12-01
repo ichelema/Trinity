@@ -7,6 +7,7 @@
 // `structuredContent` e nel testo, quindi il filtro riduce tutti e due. Un messaggio che non
 // riesce a ridurre passa com'è.
 import { spawn } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export function compactRecall(obj) {
@@ -102,4 +103,6 @@ function main(argv) {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
+// realpath: node risolve i symlink in import.meta.url ma non in argv[1] (sulla VPS /Dati ->
+// /mnt/data); senza, main non parte e il server MCP chiude subito la connessione.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main(process.argv.slice(2));
