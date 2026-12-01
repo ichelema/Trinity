@@ -243,9 +243,11 @@ Obiettivo: implementare tutte le issue indicate.
 
 Sei il lead.
 
-Delega il ragionamento a trinity:deep-reasoner. L'implementazione del piano che lascia aperte scelte
-locali va a trinity:implementer, lanciato senza il parametro `model`: deve ereditare il modello della
-sessione. Quella già decisa, senza scelte aperte, va a trinity:fast-worker. Se la sessione è già
+Le analisi lunghe che conviene tenere fuori dal tuo contesto vanno a trinity:deep-reasoner; le
+decisioni del piano restano tue. L'implementazione del piano che lascia aperte scelte locali va a
+trinity:implementer, lanciato senza il parametro `model`: deve ereditare il modello della sessione.
+Quella già decisa, senza scelte aperte, va a trinity:fast-worker, salvo le modifiche piccole e già
+note, che fai tu: scrivere l'handoff e controllarlo costa quanto farle. Se la sessione è già
 Sonnet, fallo tu: fast-worker è lo stesso modello, e implementer eredita il suo. Non delegare ciò
 che le istruzioni del tuo modello dicono di fare da te (concorrenza, sicurezza, migrazioni di dati,
 macchine a stati, API pubbliche).
