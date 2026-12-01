@@ -112,9 +112,11 @@ Non scrivere nel formato breve:
 Vale solo nella sessione dell'utente, con almeno un finding e un verdetto diverso da `BLOCCATO`.
 In una sessione headless non chiedere e non modificare nulla.
 
-Dopo il report chiedi all'utente, con il tool AskUserQuestion, se fixare i finding. Le opzioni sono
-«Fixa tutti i finding» (raccomandata) e «Non fixare». Con «Other» l'utente può indicare i numeri
-dei finding da fixare. Se rifiuta, fermati.
+Chiedi solo dopo aver scritto nella risposta il formato breve, con la tabella dei finding: la
+domanda non sostituisce il report. Chiedi all'utente, con il tool AskUserQuestion, se fixare i
+finding. Nella domanda cita i finding solo con i numeri della tabella (`#1`, `#2`…), senza
+descriverli. Le opzioni sono «Fixa tutti i finding» (raccomandata) e «Non fixare». Con «Other»
+l'utente può indicare i numeri dei finding da fixare. Se rifiuta, fermati.
 
 Se accetta:
 
