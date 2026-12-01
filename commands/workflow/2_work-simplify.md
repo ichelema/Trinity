@@ -180,3 +180,6 @@ In modalità manuale, a lavoro concluso senza errori, chiudi con
 `/trinity:workflow:3_independent-review <issue-id...> <model>` per una review
 singola oppure `/trinity:workflow:4_review-fix-loop <issue-id...> <model>` per
 il loop. Sostituisci gli argomenti con quelli effettivi.
+
+In modalità manuale, anche con errori, l'ultima riga del report è la riga `workflow-metrics` di
+chiusura: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`.

@@ -246,5 +246,7 @@ applica la sezione «Uscita dal worktree»: in esecuzione autonoma esci con `Exi
 Chiudi il report con la riga **Prossimo passo**: con `PASS` o `SKIP`,
 `/trinity:workflow:3_independent-review <issue-id...> <model>` oppure
 `/trinity:workflow:4_review-fix-loop <issue-id...> <model>`; con `FAIL`, correggi prima della
-review, partendo dal problema #1; con `BLOCKED`, sistema l'ambiente o la ricetta e rilancia. Se
-devi chiedere se salvare la ricetta, la domanda è l'ultima riga, dopo il prossimo passo.
+review, partendo dal problema #1; con `BLOCKED`, sistema l'ambiente o la ricetta e rilancia. Fuori
+da una catena `auto`, dopo il prossimo passo scrivi la riga `workflow-metrics` di chiusura: leggi e
+segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Se devi chiedere se salvare la
+ricetta, la domanda è l'ultima riga, dopo la riga `workflow-metrics`.

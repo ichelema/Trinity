@@ -1,6 +1,6 @@
 # Handoff — osservabilità del workflow
 
-Aggiornato il 2026-11-30, sera. Questo file dice solo cosa fare nella prossima sessione. Il progetto, i
+Aggiornato il 2026-12-01. Questo file dice solo cosa fare nella prossima sessione. Il progetto, i
 fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Stato
@@ -44,7 +44,12 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 - La chiusura di notcursesruby del 2026-11-30 alle 03:34 UTC (sessione `68da68bf`) non ha scritto
   il record: la sessione era partita alle 00:23, prima del merge della PR #107, e aveva il testo
   vecchio di `5_remove-worktree`. Non è un difetto, quindi non serve una issue.
-- L'ultima modifica ai command del workflow è il merge della PR #107 (`4061280`).
+- 2026-12-01: un tratto finisce anche al primo messaggio dell'utente dopo una riga
+  `workflow-metrics` del suo command, e `2_work-issue`, `2_work-simplify`, `2_work-verify` e
+  `5_remove-worktree` scrivono una riga di chiusura con il solo `command`. I token di un gemello
+  `gpt-bridge:*` con la riga `[gpt-model: …]` vanno all'alias della riga. Regole in
+  [piano.md](piano.md), «Record»; 16 test verdi in `test_workflow_metrics.py`. I record già salvati
+  restano con le regole vecchie.
 
 ## Prossimo passo
 
@@ -55,6 +60,9 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
    controlla che il report abbia la riga `Metriche` e che `memory/metriche.jsonl` del progetto
    riceva il record: sarà la prima chiusura con il command nuovo già caricato. Se manca, apri una
    issue nuova.
+3. Nelle prossime ~5 review controlla che ogni review lanciata abbia la sua riga nel record: le 3
+   righe perse dal 30/11 avevano il report dentro `AskUserQuestion`, corretto da `057b00f`. Se le
+   perdite continuano, valuta la riga scritta dal reviewer nel proprio report.
 
 ## Decisioni che servono all'utente
 

@@ -373,8 +373,10 @@ qui**: prosegui nella catena e uscirai alla sua conclusione, prima di qualsiasi 
 del worktree.
 
 In modo `auto` la tabella si stampa solo alla fine di «Modo auto». Alla fine stampa
-esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi; `<model>` è il
-modello ricavato in «Validazione degli argomenti»:
+esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi, seguita dalla riga
+`workflow-metrics` di chiusura: leggi e segui
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. `<model>` è il modello ricavato in
+«Validazione degli argomenti»:
 
 ```
 ┌────────────────────────┬──────────────────────────────────────────────────────────┐
@@ -429,4 +431,4 @@ solo i worktree detached della review, mai quello di implementazione.
 
 Poi stampa la tabella di «Verifica finale» senza la riga «Prossimo passo», seguita dalle sezioni
 «Cosa fai ora» e «Da sapere» e dalla riga «Dettagli» del «Report finale» di `issue-cycle`,
-costruite rileggendo il registro.
+costruite rileggendo il registro. Chiudi con la riga `workflow-metrics` di chiusura.

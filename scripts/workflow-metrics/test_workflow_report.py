@@ -133,7 +133,7 @@ class ReportTests(unittest.TestCase):
         ])])
         code, out, _ = self.run_report()
         self.assertEqual(code, 0)
-        self.assertIn("| (prima del primo command) | `claude-opus-5-5` | 1000000 | 100000 | 0 | 0 | $7.50 |", out)
+        self.assertIn("| (fuori dai command) | `claude-opus-5-5` | 1000000 | 100000 | 0 | 0 | $7.50 |", out)
         self.assertIn("| `4_review-fix-loop` | `claude-gpt-6-2-sol-high` | 1000000 | 0 | 0 | 0 | $2.00 |", out)
         self.assertIn("| `4_review-fix-loop` | `claude-deepseek-flash` | 1000000 | 0 | 0 | 0 | $0.30 |", out)
         self.assertIn("| `claude-nocost` | 5 | 0 | 0 | 0 | — |", out)

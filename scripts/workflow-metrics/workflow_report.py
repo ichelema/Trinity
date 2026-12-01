@@ -29,7 +29,7 @@ SEVERITIES = ("BLOCKER", "HIGH", "MEDIUM", "LOW")
 STORE_ORDER = ("anthropic", "openai", "google", "deepseek")
 EFFORT_SUFFIX_RE = re.compile(r"-(?:low|medium|high|xhigh|max)$")
 TRINITY_PATHS = ("commands/", "agents/", "core-behavior.md", "CLAUDE_*.md")
-NO_COMMAND = "(prima del primo command)"
+NO_COMMAND = "(fuori dai command)"
 DASH = "—"
 
 

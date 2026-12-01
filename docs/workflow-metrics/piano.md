@@ -186,7 +186,7 @@ timeline:
   pr_opened_at: 2026-11-28T21:55:15Z
   merged_at: 2026-11-28T22:42:37Z
 phases:                          # una voce per tratto, in ordine di tempo; command null per
-  - command: 3_independent-review  # le righe prima del primo command sul branch della PR
+  - command: 3_independent-review  # le righe fuori dai command sul branch della PR
     session: 484944b5-5ebc-467c-8884-cfa932b3fe8c
     started_at: 2026-11-28T22:02:38.520Z
     ended_at: 2026-11-28T22:50:01.330Z
@@ -215,7 +215,11 @@ Regole per assegnare le righe di un transcript a una PR, come le applica lo scri
 (`scripts/workflow-metrics/workflow_metrics.py`):
 
 - Ogni command del workflow apre un tratto, che dura fino al command successivo della stessa
-  sessione. Il tratto è una fase del record: lo stesso command può comparire più volte.
+  sessione o fino al primo messaggio dell'utente (`origin.kind` = `human`) dopo una riga
+  `workflow-metrics` del command: quello che l'utente chiede dopo il report non è lavoro del
+  command. Il tratto è una fase del record: lo stesso command può comparire più volte. Misura del
+  2026-12-01: senza questa regola il lavoro fatto dopo `5_remove-worktree` valeva $112 contro i
+  $64 del command.
 - Gli ID delle issue si leggono dagli argomenti, nella forma estesa (`ICH-97 ICH-98`) e compatta
   (`ICH-97-98`).
 - Il tratto va alla PR che ha le stesse issue nel branch; senza, alla PR il cui branch contiene
@@ -223,14 +227,18 @@ Regole per assegnare le righe di un transcript a una PR, come le applica lo scri
   Un tratto che nessuna PR accoglie compare nel riepilogo su stderr, con sessione, ora e command.
 - `5_remove-worktree` riceve il nome del worktree `<prefix>+<base-name>`: il suo tratto va alla PR
   del branch `<prefix>/<base-name>`, all'ultima mergiata prima dell'inizio del tratto.
-- Le righe prima del primo command restano fuori dal record, tranne quelle con `gitBranch` uguale al
-  branch di una PR: diventano una fase con `command: null`.
+- Le righe fuori dai command, prima del primo o dopo la chiusura di uno, restano fuori dal record,
+  tranne quelle con `gitBranch` uguale al branch di una PR: diventano una fase con `command: null`.
 - Una sessione ripresa in un file nuovo ricopia le righe della sessione di partenza con lo stesso
   `uuid` (PR #37 di notcursesruby: 712 righe su 716). Lo script legge le sessioni dalla più
   vecchia; una riga già vista decide solo il tratto, senza tempo né token. Un `usage` vale una volta
   per `requestId` in tutto il progetto.
 - Un subagente va al tratto del suo `toolUseId`; senza, al tratto del padre (`parentAgentId`) o a
   quello in cui comincia.
+- Un gemello `gpt-bridge:*` con la riga `[gpt-model: <alias>]` nel primo messaggio gira su quel
+  modello: la mod gpt-bridge la legge, ma il transcript e il `.meta.json` registrano il
+  `gpt-model` dell'agente. Lo script assegna token e `model` all'alias della riga (giri 2 e 3 di
+  ratacharm #26: GPT-6.2 Sol `xhigh`, registrati come Gemini 4 Neon).
 - `active_minutes` somma gli intervalli tra righe consecutive, ognuno limitato a 5 minuti: il tempo
   di attesa dell'utente resta fuori.
 - `review.reviewers` elenca i subagenti di primo livello con `reviewer` nel tipo, lanciati nelle

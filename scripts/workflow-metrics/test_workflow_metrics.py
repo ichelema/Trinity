@@ -349,6 +349,74 @@ class MainTests(unittest.TestCase):
         self.assertEqual(record["effort_estimate"], "Medium")
         self.assertEqual(record["review"]["rounds"], [review, *loop])
 
+    def test_command_ends_at_the_first_prompt_after_its_metrics_line(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+        branch = "bug/ICH-1-opus"
+
+        def human(ts: str, text: str, on: str = "master") -> dict:
+            return {**user(ts, text, on), "origin": {"kind": "human"}}
+
+        line = "workflow-metrics: " + json.dumps({"command": "3_independent-review", "mode": "soft", "reviewers": []})
+        write_jsonl(folder / "sess.jsonl", [
+            command("2026-11-01T10:00:00Z", "3_independent-review", "ICH-1 opus"),
+            # Una risposta prima della riga resta nel command.
+            human("2026-11-01T10:01:00Z", "procedi"),
+            assistant("2026-11-01T10:02:00Z", "r1", 10, content=[{"type": "text", "text": line}]),
+            # La notifica di un subagente non è un messaggio dell'utente.
+            {**user("2026-11-01T10:03:00Z", SECRET), "isMeta": True, "origin": {"kind": "peer"}},
+            assistant("2026-11-01T10:04:00Z", "r2", 20),
+            # Dopo la riga, il primo messaggio dell'utente chiude il command: il lavoro dopo va fuori
+            # dai command, alla PR solo sul suo branch.
+            human("2026-11-01T10:05:00Z", SECRET, branch),
+            {**assistant("2026-11-01T10:06:00Z", "r3", 40), "gitBranch": branch},
+            human("2026-11-01T10:07:00Z", SECRET),
+            assistant("2026-11-01T10:08:00Z", "r4", 80),
+        ])
+        prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T11:00:00Z",
+                "headRefName": branch, "baseRefName": "master"}]
+        _, [record], _, _, _ = self.run_main(fake_gh(prs))
+        self.assertEqual([(p["command"], p["tokens"]["claude-opus-5-5"]["output"]) for p in record["phases"]],
+                         [("3_independent-review", 30), (None, 40)])
+
+    def test_gpt_bridge_tokens_go_to_the_model_of_the_prompt_line(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+        launch = [{"type": "tool_use", "id": f"toolu_{k}", "name": "Agent", "input": {"subagent_type": SECRET}}
+                  for k in ("G1", "G2", "T1")]
+        write_jsonl(folder / "sess.jsonl", [
+            command("2026-11-01T10:00:00Z", "4_review-fix-loop", "ICH-1 opus"),
+            assistant("2026-11-01T10:01:00Z", "r1", 1, content=launch),
+        ])
+        subagents = folder / "sess" / "subagents"
+        override = "[gpt-model: claude-gpt-6-2-sol-xhigh]\n\nLeggi review.md"
+        # Il transcript registra il gpt-model dell'agente anche quando la mod usa la riga del prompt.
+        agents = {
+            "g1": ("gpt-bridge:reviewer", "toolu_G1", override),
+            "g2": ("gpt-bridge:reviewer", "toolu_G2", "Leggi review.md"),
+            # La riga vale solo per i gemelli gpt-bridge.
+            "t1": ("trinity:reviewer", "toolu_T1", override),
+        }
+        for agent_id, (kind, tool_use, prompt) in agents.items():
+            model = "claude-gemini-4-neon" if kind.startswith("gpt-bridge") else "claude-fable-5-2"
+            write_jsonl(subagents / f"agent-{agent_id}.jsonl", [
+                user("2026-11-01T10:01:01Z", prompt),
+                assistant("2026-11-01T10:02:00Z", f"q_{agent_id}", 7, model=model),
+                user("2026-11-01T10:03:00Z", "[gpt-model: claude-gpt-6-1-sol-high]"),
+                assistant("2026-11-01T10:04:00Z", f"q2_{agent_id}", 5, model=model),
+            ])
+            (subagents / f"agent-{agent_id}.meta.json").write_text(json.dumps(
+                {"agentType": kind, "toolUseId": tool_use, "spawnDepth": 1, "model": model}), encoding="utf-8")
+        prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T11:00:00Z",
+                "headRefName": "bug/ICH-1-opus", "baseRefName": "master"}]
+        _, [record], _, _, _ = self.run_main(fake_gh(prs))
+        [phase] = record["phases"]
+        self.assertEqual([(s["model"], {m: t["output"] for m, t in s["tokens"].items()}) for s in phase["subagents"]], [
+            ("claude-gpt-6-2-sol-xhigh", {"claude-gpt-6-2-sol-xhigh": 12}),
+            ("claude-gemini-4-neon", {"claude-gemini-4-neon": 12}),
+            ("claude-fable-5-2", {"claude-fable-5-2": 12}),
+        ])
+        self.assertEqual([r["model"] for r in record["review"]["reviewers"]],
+                         ["claude-gpt-6-2-sol-xhigh", "claude-gemini-4-neon", "claude-fable-5-2"])
+
     def test_output_replaces_the_record_of_the_same_pr(self):
         output = Path(self.tmp.name) / "memory" / "metriche.jsonl"
         output.parent.mkdir()

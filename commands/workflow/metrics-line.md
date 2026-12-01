@@ -1,16 +1,18 @@
 ---
 description:
-  Formato della riga workflow-metrics che 1_create-worktree, 3_independent-review e
-  4_review-fix-loop scrivono nel report. Non è un command da lanciare
+  Formato della riga workflow-metrics che i command del workflow scrivono alla fine del report. Non
+  è un command da lanciare
 user-invocable: false
 disable-model-invocation: true
 ---
 
 # Riga `workflow-metrics`
 
-Alcuni dati li conosce solo la sessione: la stima dell'effort e i conteggi dei finding. Il command
-li scrive nel report in una riga fissa. Lo script `scripts/workflow-metrics/workflow_metrics.py`
-la ritrova nel transcript e la copia nel record della PR, senza interpretare la prosa.
+Alcuni dati li conosce solo la sessione: la stima dell'effort, i conteggi dei finding e la fine
+del command. Il command li scrive nel report in una riga fissa. Lo script
+`scripts/workflow-metrics/workflow_metrics.py` la ritrova nel transcript e la copia nel record
+della PR, senza interpretare la prosa. Il primo messaggio dell'utente dopo la riga chiude il
+command: quello che chiede dopo non conta nel command.
 
 ## Regole
 
@@ -19,8 +21,9 @@ la ritrova nel transcript e la copia nel record della PR, senza interpretare la 
 - Il campo `command` è il nome del command che scrive la riga, senza prefisso
   (`3_independent-review`). Lo script scarta una riga il cui `command` non è il command in corso.
 - Un valore che non conosci è `null`. Non stimarlo e non omettere il campo.
-- La riga è l'ultima cosa del report, in un blocco di codice `text`. Con più righe (una per round),
-  vanno tutte nello stesso blocco, una per riga.
+- La riga chiude il report, in un blocco di codice `text`: dopo può venire solo la domanda finale,
+  se il command ne prevede una. Con più righe (una per round), vanno tutte nello stesso blocco, una
+  per riga.
 - Scrivila sia nella sessione dell'utente sia in una sessione headless. Non scriverla nei commenti
   su Linear o sulla PR.
 
@@ -32,6 +35,15 @@ la ritrova nel transcript e la copia nel record della PR, senza interpretare la 
 
 ```text
 workflow-metrics: {"command":"1_create-worktree","effort":"Medium"}
+```
+
+## Riga di chiusura
+
+`2_work-issue`, `2_work-simplify`, `2_work-verify` e `5_remove-worktree` non hanno dati da
+riportare: la riga ha solo il campo `command` e segna la fine del command.
+
+```text
+workflow-metrics: {"command":"2_work-simplify"}
 ```
 
 ## Reviewer

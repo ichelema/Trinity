@@ -42,6 +42,10 @@ ARGS_RE = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
 # Riga fissa dei report: commands/workflow/metrics-line.md.
 METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
+# Riga che la mod gpt-bridge legge nel primo messaggio del subagente per scegliere il modello
+# (~/.claude/mods/gpt-bridge/hooks/register.ts). Il transcript registra comunque il gpt-model
+# dell'agente.
+GPT_MODEL_RE = re.compile(r"^\s*\[gpt-model:\s*(claude-(?:gpt|gemini)-[\w.-]+)\s*\]", re.M)
 CREATE_COMMAND = "1_create-worktree"
 EFFORTS = {"Low", "Medium", "High"}
 # Il file dei record nel progetto, scritto da commands/workflow/5_remove-worktree.md.
@@ -166,6 +170,12 @@ def workflow_command(line: dict) -> tuple[str, str] | None:
     return m.group(1), args.group(1) if args else ""
 
 
+def human_prompt(line: dict) -> bool:
+    """Un messaggio scritto dall'utente: non una notifica, un hook o il testo di una skill."""
+    origin = line.get("origin")
+    return line.get("type") == "user" and isinstance(origin, dict) and origin.get("kind") == "human"
+
+
 def removed_branch(command: str, args: str) -> str | None:
     """5_remove-worktree riceve il worktree `<prefix>+<base-name>`: il branch è `<prefix>/<base-name>`."""
     if command != REMOVE_COMMAND:
@@ -215,6 +225,7 @@ def new_segment(command: str | None, issues: frozenset, branch: str | None, sess
         "command": command, "issues": issues, "branch": branch, "session": session,
         "start": None, "started_at": None, "end": None, "ended_at": None, "last": None,
         "active": 0.0, "version": None, "tokens": {}, "subagents": [], "first_level": [], "metrics": [],
+        "closed": False,
     }
 
 
@@ -233,7 +244,9 @@ def add_line(seg: dict, line: dict, ts: datetime) -> None:
 def session_segments(path: Path, seen_lines: set, seen_requests: set) -> tuple[list[dict], dict]:
     """Divide una sessione in tratti, uno per command del workflow.
 
-    Le righe prima del primo command formano un tratto senza command per ogni gitBranch.
+    Un tratto finisce al command successivo o al primo messaggio dell'utente dopo una riga
+    workflow-metrics del suo command, che chiude il report: quello che l'utente chiede dopo non è
+    lavoro del command. Le righe fuori dai command formano un tratto senza command per ogni gitBranch.
     Una sessione ripresa in un file nuovo ricopia le righe della sessione di partenza con lo
     stesso `uuid`: una riga già vista in `seen_lines` decide solo il tratto corrente, senza
     aggiungere tempo né token. Restituisce (tratti, mappa id del tool_use che lancia un
@@ -252,6 +265,10 @@ def session_segments(path: Path, seen_lines: set, seen_requests: set) -> tuple[l
         if command:
             current = new_segment(command[0], frozenset(issues_in(command[1])), removed_branch(*command), session)
             segments.append(current)
+        elif current is not None and current["closed"] and human_prompt(line):
+            current = None
+        if current is not None and line.get("type") == "assistant" and metrics_lines(line, current["command"]):
+            current["closed"] = True
         uuid = line.get("uuid")
         if uuid in seen_lines:
             continue
@@ -293,10 +310,19 @@ def load_subagents(directory: Path) -> dict[str, dict]:
         tokens: dict = {}
         seen: set = set()
         first = None
+        prompt = None
         for line in read_jsonl(path):
             if first is None and line.get("type") in TIMED_TYPES:
                 first = parse_ts(line.get("timestamp"))
+            if prompt is None and line.get("type") == "user":
+                prompt = message_text(line)
             count_usage(tokens, line, seen)
+        override = GPT_MODEL_RE.search(prompt or "")
+        if override and str(meta.get("agentType", "")).startswith("gpt-bridge:"):
+            model = override.group(1)
+            merged = {k: sum(t[k] for t in tokens.values()) for k in ("input", "output", "cache_read", "cache_write")}
+            tokens = {model: merged} if tokens else {}
+            meta = {**meta, "model": model}
         agents[agent_id] = {"meta": meta, "tokens": tokens, "first": first}
     return agents
 
