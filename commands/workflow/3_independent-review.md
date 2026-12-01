@@ -88,7 +88,8 @@ quest'ordine:
    Con `BLOCCATO`, scrivi cosa deve fornire l'utente.
 3. **Finding**, solo se ce ne sono: una tabella markdown con una riga per finding, ordinata per
    severità. Colonne: `#`, severità, esito (`CONFIRMED` o `PLAUSIBLE`), `file:riga`, problema →
-   effetto in una frase, fix in una frase.
+   effetto in una frase, fix in una frase. Apri la severità con la sua pallina: 🔴 `BLOCKER`,
+   🟠 `HIGH`, 🟡 `MEDIUM`, 🔵 `LOW`.
 4. **Prove**: una riga con i test e i linter eseguiti e il loro esito (es. `rspec 1057/0`,
    `standardrb pulito`), i requisiti soddisfatti `<n>/<tot>` e il numero di candidati confutati.
    Sotto, un requisito per riga, solo quelli non soddisfatti o non verificabili.
