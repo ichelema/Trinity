@@ -26,11 +26,14 @@ standalone presenti nei singoli step non si applicano mentre questo coordinatore
   `EnterWorktree` con `path: "<wt-path>"` **solo se la sessione non è già entrata** in
   quel worktree. Se il ciclo è stato avviato da `2_work-issue auto`, riutilizza
   l'ingresso attivo. Non usare `cd` come sostituto dell'ingresso di sessione.
-- Rimani nel worktree di implementazione per gli step 2, 2b, 2c e 3/4, compresi
-  i fix e i passaggi tra step. I reviewer lavorano nei propri worktree detached
+- Rimani nel worktree di implementazione per gli step 2, 2b e 2c e nei passaggi
+  tra questi step. Prima dello step 3/4 esci con `ExitWorktree(action: "keep")`:
+  una sessione entrata con `EnterWorktree` è isolata, anche per i suoi subagenti,
+  e Claude Code rifiuterebbe la creazione, la review e la rimozione dei worktree
+  di review, che stanno fuori. I reviewer lavorano nei propri worktree detached
   attraverso path assoluti; **la sessione principale non vi entra**.
 - Le operazioni di pulizia dei worktree detached dello step 5 non devono
-  rimuovere né far abbandonare il worktree di implementazione.
+  rimuovere il worktree di implementazione.
 - Alla fine di **ogni issue**, anche se interrotta, termina i processi avviati
   per quell'issue e usa `ExitWorktree` con `action: "keep"` **se la sessione ha
   un ingresso `EnterWorktree` attivo**. Conserva worktree, branch e modifiche.
@@ -249,8 +252,8 @@ Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/2_work-verify.md` con `<i
 Non salvare la ricetta: lasciala nel report e annotala come `[decisione]`. Con `BLOCKED` annota il
 verdetto come `[questione]` e prosegui: l'app non è stata provata. Con `SKIP` il verdetto va solo
 nella riga `[esito]`. Con `FAIL` interrompi il ciclo della issue (caso grave 5).
-Non eseguire l'uscita standalone di `2_work-verify`: la sessione resta nel worktree
-fino alla conclusione del ciclo della issue.
+Non eseguire l'uscita standalone di `2_work-verify`: la sessione esce dal worktree
+prima dello step 3/4, come in «Gestione della sessione e del worktree».
 
 ### Step 3 o 4 — review
 
@@ -261,12 +264,13 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
   `<issue-id> <model>`. Il subagente crea il worktree di review e lo lascia: lo rimuovi tu allo
   step 5. Sui finding del report applica le sezioni «Triage dei finding» e «Fix minimi e
   chirurgici» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`. Un solo round:
-  dopo i fix non lanciare una nuova review. I fix si applicano nel worktree di
-  implementazione già attivo, senza un nuovo `EnterWorktree` né un'uscita intermedia.
+  dopo i fix non lanciare una nuova review. Per i fix rientra nel worktree di
+  implementazione con `EnterWorktree(path: "<wt-path>")` ed esci con
+  `ExitWorktree(action: "keep")` dopo il push, prima dello step 5.
 - `loop`: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md` con
   `<issue-id> <model>`. Un finding che non si risolve con un fix minimo va annotato come
-  `[questione]`, non in una domanda. Il coordinatore mantiene attivo il worktree
-  di implementazione fino al completamento della pulizia dello step 5.
+  `[questione]`, non in una domanda. Entrate e uscite dal worktree di implementazione
+  le gestisce `4_review-fix-loop.md`: alla fine la sessione è fuori.
 
 Se un reviewer restituisce il verdetto `BLOCCATO: INFORMAZIONI INSUFFICIENTI`, quella review non
 è avvenuta: non applicare fix sul suo report e annota come `[questione]` cosa manca.
@@ -287,11 +291,9 @@ rimuovere nulla e annotalo come `[fallito]`; mai `--force`.
 
 Non chiamare `ExitWorktree` per cancellare un worktree di review: non è stato
 attivato dalla sessione principale. Usa la rimozione Git prevista dallo step 5,
-passando il path esatto. Terminata la pulizia dei review worktree, completa il
-commento Linear e il registro. L'uscita dal worktree di implementazione
-avviene **una sola volta**, nella chiusura del ciclo per issue descritta sopra,
-con `ExitWorktree(action: "keep")`. Non rimuovere mai il worktree di
-implementazione in questo ciclo.
+passando il path esatto, con la sessione fuori dal worktree di implementazione.
+Terminata la pulizia dei review worktree, completa il commento Linear e il
+registro. Non rimuovere mai il worktree di implementazione in questo ciclo.
 
 ### Commento su Linear
 

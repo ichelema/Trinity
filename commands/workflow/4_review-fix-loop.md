@@ -54,18 +54,22 @@ gh pr view "<branch>" --json url,state,title -q '.url'
 Se non esiste, fermati e chiedi all'utente di aprirla o di passarti l'URL: la review parte dalla PR,
 non da un branch orfano.
 
-## Entrata e permanenza nel worktree di implementazione
+## Sessione e worktree di implementazione
 
-Dopo le verifiche iniziali, usa `EnterWorktree` con `path: "<wt-path>"` per entrare nel worktree
-**già esistente**, senza crearne un altro. Se la sessione è già nel worktree esatto (ad esempio
-perché questo step è stato avviato dalla catena `auto`), non richiamare `EnterWorktree`.
-Verifica che la directory di lavoro della sessione sia `<wt-path>` e che il branch sia `<branch>`.
-Se lo strumento non è disponibile o l'ingresso fallisce, fermati e segnala il problema: non
-sostituirlo silenziosamente con `cd`, che non garantisce di cambiare la directory degli altri tool.
+Una sessione entrata in un worktree con `EnterWorktree` è isolata, e lo sono anche i suoi
+subagenti: Claude Code rifiuta i comandi git che scrivono fuori da quel worktree e quelli troppo
+complessi da verificare, come un `$(git …)` dentro un comando composto. Per questo la sessione
+resta nel checkout principale mentre crea i worktree di review, lancia i reviewer e li rimuove.
+Se all'avvio ha un ingresso `EnterWorktree` attivo (ad esempio perché questo step è stato avviato
+dalla catena `auto`), esci con `ExitWorktree` e `action: "keep"` prima del primo round.
 
-Rimani nel worktree di implementazione durante tutti i round, il triage, gli eventuali fix, il
-push, la gestione dei finding residui e il commento sulla PR. Un report intermedio o una domanda
-non costituiscono la fine del lavoro e non richiedono l'uscita.
+Entra nel worktree di implementazione solo quando devi modificarlo (fix, test, commit e push) ed
+esci con `ExitWorktree` e `action: "keep"` appena hai finito, prima di creare o rimuovere worktree
+di review. Per entrare usa `EnterWorktree` con `path: "<wt-path>"`, sul worktree **già
+esistente**, senza crearne un altro, e verifica che la directory di lavoro della sessione sia
+`<wt-path>` e che il branch sia `<branch>`. Se lo strumento non è disponibile o l'ingresso
+fallisce, fermati e segnala il problema: non sostituirlo silenziosamente con `cd`, che non
+garantisce di cambiare la directory degli altri tool.
 
 I due worktree detached dei reviewer sono **separati**: non usare `EnterWorktree` per entrarvi
 nella sessione principale. Ogni subagente lavora esclusivamente nel proprio `<review-wt-path>`.
@@ -169,9 +173,10 @@ Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
   se un controllo fallisce non modificare né pushare;
 - esegui una sola volta per round la suite completa e i controlli rilevanti, allo SHA recensito
   e prima di applicare fix: se sono rossi non fixare, non pushare e segnala il blocco;
-- resta nel worktree di implementazione già attivo dall'inizio del comando; non effettuare
-  ulteriori `cd`, né entrare nei worktree detached dei reviewer con la sessione principale;
-- comandi sempre con `git -C "<wt-path>"`, `mise -C "<wt-path>"` e path assoluti;
+- lavora nel worktree di implementazione, in cui entri come in «Sessione e worktree di
+  implementazione»; non usare `cd` e non entrare nei worktree detached dei reviewer;
+- comandi sempre con `git -C "<wt-path>"`, `mise -C "<wt-path>"` e path assoluti; un comando git
+  per chiamata, mai dentro `$(…)`: la sessione isolata rifiuta i comandi git composti;
 - la minima modifica che risolve il difetto;
 - nessun refactoring, nessuna riscrittura, nessun cambio di architettura;
 - ogni riga modificata è riconducibile a un finding verificato;
@@ -276,21 +281,14 @@ procedi: alla fine del loop i report dei round precedenti possono non essere pi�
 
 ## Uscita dal worktree di implementazione
 
-Prima dell'uscita assicurati che entrambi i worktree temporanei dei reviewer siano stati
-rimossi, che nessun processo avviato da questo comando sia ancora attivo e che tutte le
-operazioni previste (compresi push e commento sulla PR) siano terminate.
+Il comando finisce con la sessione fuori dal worktree di implementazione, anche nella catena
+`auto` e dopo un arresto anticipato. Se l'ingresso `EnterWorktree` è ancora attivo, prima ferma i
+processi avviati da questo comando, poi esci con `ExitWorktree` e `action: "keep"`, preservando
+worktree, branch e modifiche. Se la sessione non è entrata tramite `EnterWorktree`, non chiamare
+`ExitWorktree` alla cieca.
 
-- **Comando autonomo:** quando tutto il comando è concluso, usa `ExitWorktree` con
-  `action: "keep"` per tornare alla directory originale, preservando il worktree di
-  implementazione, il branch e le modifiche. Se la sessione non è entrata tramite
-  `EnterWorktree`, non chiamare `ExitWorktree` alla cieca.
-- **Catena `auto`:** se il comando è eseguito come step interno di `issue-cycle.md`, non uscire
-  al termine di questo step: lascia il worktree di implementazione attivo per gli eventuali
-  step successivi. Il coordinatore deve eseguire `ExitWorktree(action: "keep")` **una sola
-  volta**, al termine effettivo della catena e prima di qualunque rimozione del worktree.
-- **Arresto anticipato:** ferma i processi avviati, rimuovi in sicurezza i worktree temporanei
-  dei reviewer, se possibile, e segnala cosa resta da pulire. Fuori dalla catena `auto`, esci
-  con `ExitWorktree(action: "keep")` soltanto se eri entrato tramite `EnterWorktree`.
+In un arresto anticipato rimuovi in sicurezza i worktree temporanei dei reviewer, se possibile, e
+segnala cosa resta da pulire.
 
 Non eliminare automaticamente il worktree di implementazione: il merge e la sua rimozione
 restano operazioni distinte e spettano al workflow previsto.
