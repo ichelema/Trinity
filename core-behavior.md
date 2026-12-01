@@ -61,8 +61,13 @@ Per le attività in più fasi, associare a ogni fase un controllo di verifica.
 - Se manca un programma di sistema, verifica prima con `command -v <bin>`, poi installalo con
   `pacman -S --noconfirm <pacchetto>`.
 
-- Quando un comando richiede privilegi di root, eseguilo come `sudo <comando>` **senza** il flag `-n`
-  vale anche per i comandi concatenati (`&&`, pipe) e per gli script che generi.
+<!-- OS:linux -->
+- Quando un comando richiede privilegi di root, eseguilo come `sudo -A <comando>`, mai senza `-A`
+  e mai con `-n`. `sudo` deve comparire nel testo della chiamata Bash: solo lì la mod sudo-popup
+  chiede la password, che l'askpass di `SUDO_ASKPASS` passa a sudo. Vale anche per i comandi
+  concatenati (`&&`, pipe). Uno script che serve root lancialo intero con `sudo -A`, senza sudo
+  al suo interno.
+<!-- /OS:linux -->
 
 <!-- /MAIN:only -->
 - Quando esplori codice preferisci il tool `LSP` agli strumenti testuali. Prima di rinominare o
