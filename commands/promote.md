@@ -70,8 +70,8 @@ e imposta `PYTHONUTF8=1`; ogni blocco sotto assume `$HS_PY` già risolto così):
      ```
 
      Verifica `"success": true` nella risposta (sync: può durare fino a ~90s).
-     `context` segue la regola di `core-behavior`: una riga che descrive il
-     dominio, mai una categoria secca né il nome del bank.
+     `context` segue la regola della skill `trinity:hindsight` («Il campo `context`»):
+     una riga che descrive il dominio, mai una categoria secca né il nome del bank.
      Il `document_id` deterministico fa upsert su retry invece di duplicare;
      il suffisso `#curato` lo distingue dall'id di un eventuale `--move` dello
      stesso documento.

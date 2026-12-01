@@ -125,7 +125,7 @@ altro valore → spiega l'uso (audit / apply) e fermati.
    versioni, tool, impostazioni — conferma lo stato attuale prima di proporre
    l'azione: leggi il file di configurazione, controlla il path, lancia il
    comando read-only. Esempio: una memoria parla del sistema di reranking →
-   leggi `hindsight.config.json` e verifica il reranker davvero configurato.
+   leggi `mise.toml` (variabili `HINDSIGHT_API_RERANKER_*`) e verifica il reranker davvero configurato.
    Per capire dove verificare (quale file, config o comando) aiutati con un
    recall mirato (REST) e con le memorie stesse.
    - la verifica conferma la daily → procedi con l'azione
@@ -178,7 +178,7 @@ mm-refresh = rigenera i mental model
   - Cosa fa: <una frase semplice: di cosa parla la memoria e perché non vale più>
   - Attuale: "<claim della memoria>"
   - Motivo: daily YYYY-MM-DD §"<sezione ###>" — "<citazione breve>"
-  - Verifica: `hindsight.config.json` — reranker effettivo: voyage/rerank-3 ✓
+  - Verifica: `mise.toml` — `HINDSIGHT_API_RERANKER_LITELLM_SDK_MODEL` = voyage/rerank-3 ✓
 
 ## Da aggiornare
 
