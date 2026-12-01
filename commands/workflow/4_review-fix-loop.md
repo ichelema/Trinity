@@ -1,6 +1,6 @@
 ---
 description:
-  Due review indipendenti in parallelo (trinity:reviewer di default su Fable, gpt-bridge:reviewer
+  Due review indipendenti in parallelo (trinity:reviewer di default su Opus, gpt-bridge:reviewer
   su GPT) su worktree isolati, loop di fix minimi e report finale
 argument-hint: <issue-id...> <model>
 disable-model-invocation: true
@@ -11,7 +11,7 @@ applica i fix dei finding reali in un loop di al massimo 3 round. In uscita, smi
 residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un report sintetico.
 
 Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer`, di
-default su Fable, e `gpt-bridge:reviewer` sul modello GPT fissato da `gpt-model` in
+default su Opus, e `gpt-bridge:reviewer` sul modello GPT fissato da `gpt-model` in
 `agents/reviewer.md` (via proxy LiteLLM, servito dalla mod gpt-bridge). Se `gpt-bridge:reviewer`
 non compare tra i subagent_type disponibili e GPT è previsto per questa issue, fermati prima di
 creare i worktree.
@@ -88,23 +88,23 @@ Per ogni round:
    command -v cygpath >/dev/null && repo_root="$(cygpath -m "$repo_root")"   # solo Windows/MSYS2
    sha="$(git -C "<wt-path>" rev-parse --verify "origin/<branch>^{commit}")"
    git -C "<wt-path>" worktree add --detach "$repo_root/.claude/worktrees/review+<base-name>-gpt" "$sha"
-   git -C "<wt-path>" worktree add --detach "$repo_root/.claude/worktrees/review+<base-name>-fable" "$sha"
+   git -C "<wt-path>" worktree add --detach "$repo_root/.claude/worktrees/review+<base-name>-opus" "$sha"
    ```
    Se una delle directory esiste già (round precedente non ripulito), fermati. Non toccare il file
    `.git` dentro i worktree.
 2. Fai eseguire la review sui due worktree in parallelo, uno per reviewer, con argomenti
    `<issue-id...> <model> <review-wt-path>`. Ogni reviewer scrive i file di appoggio solo in
    `<review-wt-path>/.review-tmp/`, mai altrove.
-   - review `fable`: tool Agent con `subagent_type: trinity:reviewer`; nel prompt digli di leggere
+   - review `opus`: tool Agent con `subagent_type: trinity:reviewer`; nel prompt digli di leggere
      `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con quegli
-     argomenti. Senza `model` né `effort` valgono quelli dell'agente (Fable, effort `high`). Se il
+     argomenti. Senza `model` né `effort` valgono quelli dell'agente (Opus, effort `high`). Se il
      `CLAUDE.md` del progetto caricato in questa sessione indica un modello o un effort per
-     `trinity:reviewer`, passali al tool Agent come `model` ed `effort`: in quel caso `fable`
+     `trinity:reviewer`, passali al tool Agent come `model` ed `effort`: in quel caso `opus`
      resta solo l'etichetta di questa review e del suo worktree. Se così questo reviewer gira su
-     Sonnet, aggiungi al suo prompt «Per il verify usa `model: fable`»: il verify gira su un
+     Sonnet, aggiungi al suo prompt «Per il verify usa `model: opus`»: il verify gira su un
      modello diverso da quello del reviewer;
    - review `gpt`: tool Agent con `subagent_type: gpt-bridge:reviewer`, stesso prompt della review
-     `fable`, senza la riga sul verify. Il subagente gira su GPT via proxy LiteLLM con tool e
+     `opus`, senza la riga sul verify. Il subagente gira su GPT via proxy LiteLLM con tool e
      permessi nativi, e compare nel pannello degli agenti come l'altro.
 
    Nei prompt chiedi solo i test mirati a riprodurre i candidati, non la suite completa:
@@ -117,7 +117,7 @@ Per ogni round:
    riproponilo e spiega perché il motivo non vale più».
 
    Lancia le due Agent nello stesso messaggio, così girano in parallelo. Se `<model>` coincide con
-   il modello di una delle due review (`gpt`, oppure quello di `trinity:reviewer`: `fable` o il
+   il modello di una delle due review (`gpt`, oppure quello di `trinity:reviewer`: `opus` o il
    `model` che gli hai passato), segnalalo: quella review gira sullo stesso modello che ha scritto
    il codice ed è meno indipendente.
 

@@ -69,7 +69,7 @@ i conteggi sono `null`.
 | Campo | Valore |
 | --- | --- |
 | `mode` | `hard` o `soft` |
-| `reviewers` | una lista con il reviewer; con il ripiego su Fable, prima GPT con `verdict` e conteggi `null`, poi Fable |
+| `reviewers` | una lista con il reviewer; con il ripiego su Opus, prima GPT con `verdict` e conteggi `null`, poi Opus |
 
 ```text
 workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"gpt-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
@@ -82,7 +82,7 @@ Una riga per round, in ordine:
 | Campo | Valore |
 | --- | --- |
 | `round` | il numero del round, da 1 a 3 |
-| `reviewers` | i due reviewer del round, `fable` e `gpt` |
+| `reviewers` | i due reviewer del round, `opus` e `gpt` |
 | `fixed` | i finding corretti in questo round, compresi i `LOW` residui corretti senza nuova review |
 | `deferred` | i finding di questo round diventati una issue Linear |
 | `discarded` | i finding scartati nel triage di questo round: falsi positivi, preferenze stilistiche e finding fuori dall'uso normale |
@@ -91,5 +91,5 @@ Una riga per round, in ordine:
 due i reviewer conta una volta.
 
 ```text
-workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"gpt-bridge:reviewer","model":"claude-gemini-4-neon","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
+workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"opus","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"gpt-bridge:reviewer","model":"claude-gemini-4-neon","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
 ```

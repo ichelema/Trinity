@@ -58,9 +58,9 @@ il merge, su richiesta dell'utente.
 ## Uso
 
 ```
-/trinity:issue-cycle review master ICH-170              # una issue, review singola, modello opus
+/trinity:issue-cycle review master ICH-170              # una issue, review singola, modello fable
 /trinity:issue-cycle loop master ICH-97 ICH-98          # due issue in serie, loop review e fix
-/trinity:issue-cycle loop master ICH-97 ICH-98 fable    # modello esplicito
+/trinity:issue-cycle loop master ICH-97 ICH-98 opus     # modello esplicito
 ```
 
 ## Esecuzione senza presidio
@@ -106,7 +106,7 @@ Dividi `$ARGUMENTS` in token separati da spazi:
 - il primo token è la modalità di review: `review` (step 3) oppure `loop` (step 4);
 - il secondo token è il source branch;
 - gli issue ID sono i token successivi nella forma `<TEAM>-<numero>` (es. `ICH-97`), almeno uno;
-- un token dopo l'ultimo issue ID è il modello; se manca, usa `opus`.
+- un token dopo l'ultimo issue ID è il modello; se manca, usa `fable`.
 
 Se la modalità non è `review` o `loop`, se non c'è nessun issue ID o se resta un token non
 classificato, fermati e mostra:
@@ -168,7 +168,7 @@ branch. L'implementazione la fa questa sessione, anche quando la delega a `trini
 l'agente eredita il modello della sessione. Se il modello della sessione non corrisponde a
 `<model>`, prosegui e annotalo come `[decisione]`.
 
-Se la sessione gira sullo stesso modello di `trinity:reviewer` (Fable, se non gli passi `model`),
+Se la sessione gira sullo stesso modello di `trinity:reviewer` (Opus, se non gli passi `model`),
 annota come `[decisione]` che quella review gira sullo stesso modello che ha scritto il codice ed
 è meno indipendente: conta il modello della sessione, non `<model>`. In `loop` questo controllo
 sostituisce quello su `<model>` di `4_review-fix-loop.md`.
@@ -181,7 +181,7 @@ La review GPT dello step 4 usa il proxy LiteLLM:
 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/liveliness   # deve essere 200
 ```
 
-Se la risposta non è `200`, prosegui con la sola review Fable: per quella issue crea e rimuovi
+Se la risposta non è `200`, prosegui con la sola review Opus: per quella issue crea e rimuovi
 solo il suo worktree, lancia solo quell'agente e usa solo il suo report, senza attendere GPT.
 Annotalo come `[decisione]`. Ripeti il controllo
 all'inizio della review di ogni issue: il proxy può partire o fermarsi durante il ciclo.

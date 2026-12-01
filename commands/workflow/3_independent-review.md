@@ -43,7 +43,7 @@ Lancia il tool Agent con `subagent_type: gpt-bridge:reviewer`: il subagente gira
 LiteLLM. `<mode>` sceglie l'effort del reviewer e il modello del verify:
 
 - `hard`: aggiungi al prompt la riga `[gpt-model: claude-gpt-6-2-sol-xhigh]` e «Per il verify usa
-  `model: fable`»;
+  `model: opus`»;
 - `soft`: senza la riga `[gpt-model: …]`, così vale il `gpt-model` di `agents/reviewer.md`;
   aggiungi al prompt «Per il verify usa `model: sonnet`».
 
@@ -55,9 +55,9 @@ subagente.
 
 Se `gpt-bridge:reviewer` non è tra i subagent_type disponibili, o il subagente restituisce un
 errore del proxy (`[gpt-bridge] …`) o un testo vuoto al posto del report, rilancia una sola volta
-con `subagent_type: trinity:reviewer`, senza `model`, `effort` e riga sul verify (Fable, effort
+con `subagent_type: trinity:reviewer`, senza `model`, `effort` e riga sul verify (Opus, effort
 `high`). Prima del rilancio, se il worktree `review+<base-name>` esiste già, rimuovilo con i passi
-1 e 2 di «Dopo il report». Nel report scrivi in una riga che la review è girata su Fable perché
+1 e 2 di «Dopo il report». Nel report scrivi in una riga che la review è girata su Opus perché
 GPT non era disponibile.
 
 ## Dopo il report

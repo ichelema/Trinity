@@ -4,7 +4,7 @@ description: >-
   Review avversaria in sola lettura di un changeset rispetto ai requisiti delle issue: cerca bug,
   requisiti mancanti, regressioni e casi limite e restituisce un report con finding verificati. Non
   modifica file.
-model: fable
+model: opus
 #gpt-model: claude-gemini-4-neon
 gpt-model: claude-gpt-6-2-sol-high
 effort: high

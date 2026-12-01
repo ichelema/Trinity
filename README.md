@@ -242,12 +242,12 @@ LiteLLM (§ sotto) ogni launcher li rimappa sui propri modelli tramite
 model id completo (es. `claude-fable-5-2`) nel frontmatter: i launcher non lo rimappano e
 LiteLLM non lo conosce.
 
-Anche `agents/reviewer.md` usa `model: fable`, con `effort: high`: Fable 5.2 in sessione
-diretta, il modello Fable del launcher con LiteLLM (stesso di `deep-reasoner`, tabella sotto).
+Anche `agents/reviewer.md` usa `model: opus`, con `effort: high`: Opus 5.5 in sessione
+diretta, il modello Opus del launcher con LiteLLM (`ANTHROPIC_DEFAULT_OPUS_MODEL`).
 
 `agents/implementer.md` usa invece `model: inherit`: gira sul modello della sessione, anche con i
 launcher LiteLLM, così il codice che gli viene delegato lo scrive lo stesso modello che orchestra.
-Su questo conta il controllo di `issue-cycle` sull'indipendenza della review Fable; per questo
+Su questo conta il controllo di `issue-cycle` sull'indipendenza della review Opus; per questo
 `2_work-issue` lo lancia senza il parametro `model` del tool Agent, che avrebbe la precedenza.
 
 **Gemelli GPT (`gpt-model`).** `agents/reviewer.md` e `agents/deep-reasoner.md` hanno una seconda
@@ -322,7 +322,7 @@ collidono con i comandi locali del progetto:
 | 2b | `2_work-simplify <issue-id...> <model>` | facoltativo: semplifica il codice della PR senza cambiarne il comportamento (riuso, semplificazione, efficienza, profondità) |
 | 2c | `2_work-verify <issue-id...> <model>` | facoltativo: esegue l'app e verifica end-to-end che la modifica funzioni, senza test né typecheck; verdetto PASS/FAIL/BLOCKED/SKIP |
 | 3 | `3_independent-review <issue-id...> <model>` | review avversaria in sola lettura del codice della PR, poi chiede se fixare i finding |
-| 4 | `4_review-fix-loop <issue-id...> <model>` | due review in parallelo su worktree detached (`trinity:reviewer` su Fable, `gpt-bridge:reviewer` su GPT), fix in loop |
+| 4 | `4_review-fix-loop <issue-id...> <model>` | due review in parallelo su worktree detached (`trinity:reviewer` su Opus, `gpt-bridge:reviewer` su GPT), fix in loop |
 | 5 | `5_remove-worktree <worktree-name>` | rimuove worktree e branch dopo il merge |
 
 La procedura che il subagente reviewer segue negli step 3 e 4 sta in
