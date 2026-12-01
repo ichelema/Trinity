@@ -222,8 +222,12 @@ Se le specifiche si contraddicono o ammettono letture che porterebbero a lavori 
 diversi, chiedi all'utente prima di presentare il piano. Gli altri dubbi diventano righe
 `assunzione` del piano: l'ok al piano le approva.
 
-Mostra il piano ben definito ordinato chiaro non usare tecnicismi, se utile fai uso di bullet point
-e sottosessioni e tabelle.
+Mostra il piano ben definito, ordinato e chiaro. Non usare tecnicismi: spiega cosa cambia e perché
+con parole semplici, comprensibili anche senza aver visto il codice. Fanno eccezione solo i nomi
+di file, i comandi e le stringhe della issue, che ti servono per controllare il piano. Se utile,
+usa elenchi puntati, sottosezioni e tabelle. Quando un diagramma Mermaid (un flusso, una sequenza
+di passi) o un esempio concreto (un input e il risultato atteso, un prima e un dopo) rende il
+piano più facile da capire, aggiungilo.
 
 Attendi l'ok dell'utente sul piano prima di scrivere codice.
 
