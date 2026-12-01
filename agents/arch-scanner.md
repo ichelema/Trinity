@@ -71,10 +71,13 @@ Lancia un subagente `trinity:reviewer` che non ha visto la sintesi. Gli dai il p
 documento e il repo. Deve controllare
 almeno 15 affermazioni a campione (path esistenti, dipendenze tra componenti corrispondenti agli
 import, flussi dei sequence diagram corrispondenti al codice, tecnologie citate presenti nei
-manifest) e validare la sintassi di ogni diagramma Mermaid con `mmdc` (mermaid-cli installato con
-mise) se disponibile, altrimenti con `npx @mermaid-js/mermaid-cli`; se nessuno dei due funziona,
-revisione manuale. Restituisce un elenco di errori con evidenza. Correggi ciò che è confermato
-errato e riverifica tu le correzioni, senza un nuovo subagente.
+manifest). Restituisce un elenco di errori con evidenza. Correggi ciò che è confermato errato e
+riverifica tu le correzioni, senza un nuovo subagente.
+
+La sintassi dei diagrammi Mermaid la validi tu, non il reviewer: il reviewer non installa nulla e
+non scrive fuori dalla sua cartella di appoggio. Estrai ogni diagramma in `.arch-scan/` e validalo
+con `mmdc` (mermaid-cli, installato con mise). Se `mmdc` manca o fallisce per motivi di ambiente,
+controlla i diagrammi a mano e scrivi nel report che la validazione automatica non è stata fatta.
 
 ## Contratto del subagente
 
