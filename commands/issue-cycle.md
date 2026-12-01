@@ -168,22 +168,24 @@ branch. L'implementazione la fa questa sessione, anche quando la delega a `trini
 l'agente eredita il modello della sessione. Se il modello della sessione non corrisponde a
 `<model>`, prosegui e annotalo come `[decisione]`.
 
-Se la sessione gira sullo stesso modello di `trinity:reviewer` (Opus, se non gli passi `model`),
-annota come `[decisione]` che quella review gira sullo stesso modello che ha scritto il codice ed
-è meno indipendente: conta il modello della sessione, non `<model>`. In `loop` questo controllo
-sostituisce quello su `<model>` di `4_review-fix-loop.md`.
+Se la review gira su `trinity:reviewer` (in `loop` sempre, in `review` solo nel ripiego) e la
+sessione gira sullo stesso modello (Opus, se non gli passi `model`), annota come `[decisione]` che
+quella review gira sullo stesso modello che ha scritto il codice ed è meno indipendente: conta il
+modello della sessione, non `<model>`. In `loop` questo controllo sostituisce quello su `<model>`
+di `4_review-fix-loop.md`.
 
-### Proxy LiteLLM (solo `loop`)
+### Proxy LiteLLM
 
-La review GPT dello step 4 usa il proxy LiteLLM:
+La review GPT degli step 3 e 4 usa il proxy LiteLLM:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/liveliness   # deve essere 200
 ```
 
-Se la risposta non è `200`, prosegui con la sola review Opus: per quella issue crea e rimuovi
-solo il suo worktree, lancia solo quell'agente e usa solo il suo report, senza attendere GPT.
-Annotalo come `[decisione]`. Ripeti il controllo
+Se la risposta non è `200`, prosegui con la sola review Opus e annotalo come `[decisione]`. In
+`review` lancia subito `trinity:reviewer`, come nel ripiego dello step 3. In `loop` crea e
+rimuovi solo il worktree della review Opus, lancia solo quell'agente e usa solo il suo report,
+senza attendere GPT. Ripeti il controllo
 all'inizio della review di ogni issue: il proxy può partire o fermarsi durante il ciclo.
 
 ## Ciclo per issue
@@ -259,11 +261,14 @@ prima dello step 3/4, come in «Gestione della sessione e del worktree».
 
 Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un contesto pulito.
 
-- `review`: tool Agent con `subagent_type: trinity:reviewer`. Nel prompt digli di leggere
-  `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con gli argomenti
-  `<issue-id> <model>`. Il subagente crea il worktree di review e lo lascia: lo rimuovi tu allo
-  step 5. Sui finding del report applica le sezioni «Triage dei finding» e «Fix minimi e
-  chirurgici» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`. Un solo round:
+- `review`: lancia il reviewer come dice la sezione «Lancio del reviewer» di
+  `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`, in modo `hard` e con gli
+  argomenti `<issue-id> <model>`: `gpt-bridge:reviewer` su GPT, verify su Opus e una sola
+  ripartenza su `trinity:reviewer` se GPT non risponde. Prima della ripartenza rimuovi il worktree
+  di review con la procedura dello step 5. Annota ogni ripiego su Opus come `[decisione]`. Il
+  subagente crea il worktree di review e lo lascia: lo rimuovi tu allo step 5.
+  Sui finding del report applica le sezioni «Triage dei finding» e «Fix minimi e chirurgici» di
+  `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`. Un solo round:
   dopo i fix non lanciare una nuova review. Per i fix rientra nel worktree di
   implementazione con `EnterWorktree(path: "<wt-path>")` ed esci con
   `ExitWorktree(action: "keep")` dopo il push, prima dello step 5.
