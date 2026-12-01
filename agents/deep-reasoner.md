@@ -7,7 +7,7 @@ description: >-
 model: fable
 # gpt-model: claude-gemini-4-neon
 gpt-model: claude-gpt-6-2-sol-xhigh
-effort: xhigh
+effort: max
 disallowedTools: mcp__hindsight__*
 color: purple
 ---
