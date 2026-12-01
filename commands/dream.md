@@ -48,7 +48,7 @@ altro valore → spiega l'uso (audit / apply) e fermati.
   - `trinity:deep-reasoner` (Fable) per il lavoro di giudizio: estrazione
     dei fatti dalle daily con le priorità del passo 6, confronto semantico
     tra daily e memorie, proposte di azione con Fonte e Verifica. Lancialo
-    con `effort: high`: il suo file dice `max`, che per estrazione e
+    con `effort: high`: l'effort del suo file, più alto, per estrazione e
     confronto moltiplica tempo e token senza un guadagno misurato.
 - In AUDIT lancia gli agenti in parallelo quando indipendenti: un bulk-worker
   per bank Hindsight e uno per la memoria file-based, un deep-reasoner per

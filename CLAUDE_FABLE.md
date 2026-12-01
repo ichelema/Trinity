@@ -72,8 +72,9 @@ controllato. Delega quando isola molto contesto o lavora in parallelo; tieni
 per te sintesi e decisioni.
 
 - Analisi lunghe o ad alto ragionamento → `trinity:deep-reasoner` (anch'esso
-  Fable, ma a effort max: isola il contesto e ragiona più a fondo, con turni
-  lenti e molti più token; usalo quando l'analisi giustifica quel costo).
+  Fable, ma a effort xhigh: isola il contesto e ragiona più a fondo, con più
+  token; usalo quando l'analisi giustifica quel costo). Per un problema aperto
+  in cui tempo e token non contano, lancialo con `effort: max`.
 - Implementazione di un piano già approvato che lascia aperte scelte locali
   (logica non banale su più file, struttura interna, casi limite) →
   `trinity:implementer` (eredita il modello della sessione: serve a isolare il
