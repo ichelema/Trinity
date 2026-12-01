@@ -73,9 +73,6 @@ precede. Un «fermati» senza richiesta all'utente resta valido, con due precisa
 - le condizioni di uscita del loop dello step 4 chiudono il loop, non il ciclo: prosegui con lo
   step 5.
 
-«Fermati alla prima riga» nelle liste «Prima di scrivere il codice» non è uno stop: indica come
-leggere la lista.
-
 - Non usare `AskUserQuestion` e non chiudere il turno per aspettare una risposta.
 - Quando uno step dice di chiedere, scegli l'opzione più prudente e dentro lo scope della issue,
   annotala come `[decisione]` con il motivo e prosegui. Non sostituire mai un consenso

@@ -279,25 +279,14 @@ con i test rossi senza dirlo esplicitamente.
 
 ## Prima di scrivere il codice
 
-Scorri questa lista in ordine. Fermati alla prima riga che corrisponde alla tua situazione.
+Scrivi solo il codice che le issue richiedono. Prima di aggiungerne, riusa quello che esiste già:
+funzioni del repository, libreria standard, piattaforma, dipendenze installate. Non aggiungere
+astrazioni o dipendenze che le issue non chiedono; a parità di risultato, togliere codice è meglio
+che aggiungerne.
 
-1. È davvero necessario? Se no, non implementarlo.
-2. Questo repository lo contiene già? Riutilizza la funzione di supporto.
-3. La libreria standard lo fa? Usala.
-4. La piattaforma lo fa nativamente? Usala.
-5. Una dipendenza installata lo fa? Usala.
-6. Si può scrivere in una sola riga? Scrivi una sola riga.
-7. Altrimenti, scrivi il minimo indispensabile che funzioni.
-
-Non prendere mai una scorciatoia quando si tratta di: leggere il codice prima di modificarlo,
-convalidare gli input che superano un confine di fiducia, gestire gli errori che altrimenti
-causerebbero la perdita di dati, garantire la sicurezza, l'accessibilità o qualsiasi altra cosa io
-abbia specificato espressamente.
-
-Non aggiungere un'astrazione che non ho richiesto. Non aggiungere una dipendenza non strettamente
-necessaria.
-
-È preferibile eliminare codice piuttosto che aggiungerne.
+Il minimo non riduce mai: lettura del codice prima di modificarlo, validazione degli input che
+superano un confine di fiducia, gestione degli errori che altrimenti perdono dati, sicurezza,
+accessibilità e ciò che l'utente ha chiesto espressamente.
 
 ## Pull Request
 

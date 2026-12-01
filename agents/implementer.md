@@ -50,16 +50,9 @@ sotto la directory. Non creare worktree e non cambiare branch. I file temporanei
 
 ## Prima di scrivere il codice
 
-Per ciò che il piano lascia aperto, scorri questa lista in ordine e applica la prima riga che
-corrisponde:
-
-1. È davvero necessario? Se no, non implementarlo.
-2. Il repository lo contiene già? Riutilizza la funzione esistente.
-3. La libreria standard lo fa? Usala.
-4. La piattaforma lo fa nativamente? Usala.
-5. Una dipendenza installata lo fa? Usala.
-6. Si può scrivere in una sola riga? Scrivi una sola riga.
-7. Altrimenti, scrivi il minimo indispensabile che funzioni.
+Per ciò che il piano lascia aperto, scrivi il minimo codice che funziona. Prima di scriverne di
+nuovo, controlla se lo fanno già il repository, la libreria standard, la piattaforma o una
+dipendenza installata, e riusa quello.
 
 Non prendere mai scorciatoie su: validazione degli input ai confini di fiducia, gestione degli
 errori che eviterebbe perdita di dati, sicurezza, accessibilità, o qualsiasi cosa specificata
