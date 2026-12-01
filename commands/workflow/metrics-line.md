@@ -41,7 +41,7 @@ workflow-metrics: {"command":"1_create-worktree","effort":"Medium"}
 | Campo | Valore |
 | --- | --- |
 | `type` | il `subagent_type` lanciato: `trinity:reviewer` o `gpt-bridge:reviewer` |
-| `model` | il `model` passato al tool Agent; senza, il modello della definizione dell'agente |
+| `model` | il `model` passato al tool Agent; per `gpt-bridge:reviewer` l'alias della riga `[gpt-model: …]` del prompt o, senza, il `gpt-model` di `agents/reviewer.md`; negli altri casi il modello della definizione dell'agente |
 | `verdict` | il verdetto del report: `APPROVABILE`, `APPROVABILE CON RISERVE`, `NON APPROVABILE` o `BLOCCATO: INFORMAZIONI INSUFFICIENTI` |
 | `findings` | i finding del report per severità, con tutte e quattro le chiavi: `{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2}` |
 | `confirmed`, `plausible` | i finding con esito `CONFIRMED` e `PLAUSIBLE` |
@@ -57,10 +57,10 @@ i conteggi sono `null`.
 | Campo | Valore |
 | --- | --- |
 | `mode` | `hard` o `soft` |
-| `reviewers` | una lista con l'unico reviewer |
+| `reviewers` | una lista con il reviewer; con il ripiego su Fable, prima GPT con `verdict` e conteggi `null`, poi Fable |
 
 ```text
-workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"sonnet","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
+workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"gpt-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
 ```
 
 ## `4_review-fix-loop`
