@@ -126,7 +126,8 @@ issue, annota per ogni requisito l'issue di provenienza. Distingui chiaramente:
 
 ## 2. Prima di controllare il codice
 
-Scorri questa lista in ordine. Fermati alla prima riga che corrisponde alla tua situazione.
+Quando leggi il changeset (sezioni 3 e 4), per ogni aggiunta scorri questa lista in ordine e
+applica la prima riga che corrisponde.
 
 1. È davvero necessario? Se no, segnalalo.
 2. Questo repository lo contiene già? Segnala di utilizzare la funzione di supporto.
