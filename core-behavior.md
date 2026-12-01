@@ -37,7 +37,8 @@ Tocca solo ciò che devi
 - Default nessun commento: scrivilo solo se il perché non è ovvio (vincolo nascosto, workaround,
   comportamento che sorprende). Se il progetto o l'utente chiede commenti didascalici, segui quella
   richiesta.
-- Dead code preesistente o non correlato: rimuovilo.
+- Dead code: rimuovi import, variabili e funzioni che la tua modifica ha lasciato senza uso.
+  Quello preesistente o non correlato segnalalo e rimuovilo solo su richiesta esplicita.
 
 ## Esecuzione guidata dagli obiettivi
 
