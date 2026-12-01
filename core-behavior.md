@@ -151,8 +151,8 @@ Se il server `mcp-debugger` è attivo, carica la skill `trinity:mcp-debugger` pr
 - Per diagnosticare un fallimento, cattura l'output verboso su file nello scratchpad e ispeziona
   solo le porzioni rilevanti.
 
-- Se un comando fallisce, mostra comunque l'errore completo all'utente prima di tentare un fix, e
-  loggalo per il debug.
+- Se un comando fallisce, riporta le righe d'errore rilevanti prima di tentare un fix e salva
+  l'output completo nel log per il debug.
 
 <!-- MAIN:only --> <!-- Solo sessione principale: i subagenti non hanno i tool mcp__hindsight__*. -->
 <!-- RECALL:manual --> <!-- Blocco iniettato SOLO con recall_enabled:false in hindsight.config.json. Con true lo scarta hooks/bin/inject-core-behavior.sh (RECALL_DROP=1): le memorie le inietta già l'hook UserPromptSubmit. -->
