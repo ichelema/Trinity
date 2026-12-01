@@ -218,9 +218,9 @@ schermo per l'utente, non contenuto destinato a Linear o al repository. Messaggi
 e descrizione della PR seguono la lingua di Git del progetto Linear (label `git:<xx>`, sezione
 "Lingua" della skill `linear`). Cita pure i termini tecnici e le stringhe della issue nella loro forma originale.
 
-Se trovi specifiche contrastanti o hai dei dubbi che potrebbero compromettere la implementazione
-fermati e chiedi maggiori dettagli all'utente, solo quando le specifiche sono completamente chiare
-passa alla implementazione.
+Se le specifiche si contraddicono o ammettono letture che porterebbero a lavori sostanzialmente
+diversi, chiedi all'utente prima di presentare il piano. Gli altri dubbi diventano righe
+`assunzione` del piano: l'ok al piano le approva.
 
 Mostra il piano ben definito ordinato chiaro non usare tecnicismi, se utile fai uso di bullet point
 e sottosessioni e tabelle.
