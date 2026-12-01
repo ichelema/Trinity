@@ -111,8 +111,9 @@ includendo:
 - collegamenti a issue correlate;
 - decisioni emerse durante lo sviluppo.
 
-Se non puoi accedere alla issue, dichiaralo immediatamente e chiedimi di fornirne il contenuto. Non
-tentare di dedurre i requisiti dal solo codice.
+Se non puoi accedere alla issue, chiudi subito il report con verdetto
+`BLOCCATO: INFORMAZIONI INSUFFICIENTI` e indica quale issue non riesci a leggere. Non tentare di
+dedurre i requisiti dal solo codice.
 
 Trasforma poi le issue in una checklist verificabile di requisiti espliciti e impliciti; con più
 issue, annota per ogni requisito l'issue di provenienza. Distingui chiaramente:
@@ -159,7 +160,8 @@ Nel report indica:
 - file inclusi;
 - eventuali modifiche presenti ma non chiaramente attribuibili alle issue.
 
-Se il changeset rimane ambiguo, fermati e chiedi chiarimenti invece di recensire un diff arbitrario.
+Se il changeset rimane ambiguo, chiudi il report con verdetto `BLOCCATO: INFORMAZIONI INSUFFICIENTI`
+e spiega l'ambiguità, invece di recensire un diff arbitrario.
 
 ## 4. Esegui una review avversaria
 
@@ -263,8 +265,9 @@ mancati. Un sospetto senza scenario, invece, non è un candidato.
 
 Leggi i file modificati e il codice circostante che serve a capirne il comportamento; per i file ad
 alto rischio (hook, config, script di installazione, helper condivisi, codice che tocca segreti o
-file dell'utente) non fermarti al diff. Oltre 100 file, fermati e chiedi di restringere il perimetro
-a un modulo o a un'area di rischio.
+file dell'utente) non fermarti al diff. Oltre 100 file, chiudi il report con verdetto
+`BLOCCATO: INFORMAZIONI INSUFFICIENTI` e proponi un modulo o un'area di rischio su cui
+restringere il perimetro.
 
 ## 5. Valuta i test in modo indipendente
 
