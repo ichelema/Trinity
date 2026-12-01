@@ -182,7 +182,8 @@ La review GPT degli step 3 e 4 usa il proxy LiteLLM:
 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/liveliness   # deve essere 200
 ```
 
-Se la risposta non è `200`, prosegui con la sola review Opus e annotalo come `[decisione]`. In
+Se la risposta non è `200`, o se `gpt-bridge:reviewer` non è tra i subagent_type disponibili,
+prosegui con la sola review Opus e annotalo come `[decisione]`. In
 `review` lancia subito `trinity:reviewer`, come nel ripiego dello step 3. In `loop` crea e
 rimuovi solo il worktree della review Opus, lancia solo quell'agente e usa solo il suo report,
 senza attendere GPT. Ripeti il controllo

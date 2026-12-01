@@ -13,8 +13,10 @@ residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un rep
 Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer`, di
 default su Opus, e `gpt-bridge:reviewer` sul modello GPT fissato da `gpt-model` in
 `agents/reviewer.md` (via proxy LiteLLM, servito dalla mod gpt-bridge). Se `gpt-bridge:reviewer`
-non compare tra i subagent_type disponibili e GPT è previsto per questa issue, fermati prima di
-creare i worktree.
+non compare tra i subagent_type disponibili, la mod non è caricata: fermati prima di creare i
+worktree e dillo all'utente. Fa eccezione un command che ti fa seguire questo file e chiede la sola
+review `opus`, come `/trinity:issue-cycle` quando GPT non è raggiungibile: crea, lancia e
+rimuovi solo il worktree `review+<base-name>-opus` e usa solo il suo report.
 
 L'ultimo argomento è il modello: identifica il worktree di implementazione creato da
 `/1_create-worktree` (e quindi il branch della PR). Non sceglie il modello di esecuzione.
