@@ -92,7 +92,9 @@ quest'ordine:
 4. **Prove**: una riga con i test e i linter eseguiti e il loro esito (es. `rspec 1057/0`,
    `standardrb pulito`), i requisiti soddisfatti `<n>/<tot>` e il numero di candidati confutati.
    Sotto, un requisito per riga, solo quelli non soddisfatti o non verificabili.
-5. **Non verificato**: una riga, solo con i limiti che possono cambiare la decisione. Senza
+5. **Fuori dall'uso normale**, solo se il report ha candidati `UNREALISTIC`: una riga per
+   candidato, con `file:riga` e l'innesco che richiede.
+6. **Non verificato**: una riga, solo con i limiti che possono cambiare la decisione. Senza
    limiti di questo tipo, ometti la riga.
 
 Non scrivere nel formato breve:

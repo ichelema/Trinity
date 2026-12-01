@@ -308,10 +308,11 @@ configurazione invertiti. Aggiungi alla lista i candidati nuovi; se non ne trovi
 Togli i duplicati (stesso difetto, stesso punto, stesso motivo): tieni quello con lo scenario più
 concreto. Se la lista è vuota, salta questa sezione.
 
-Ogni candidato riceve uno di tre esiti:
+Ogni candidato riceve uno di quattro esiti:
 
 - `CONFIRMED`: puoi nominare l'input o lo stato che lo innesca e il risultato sbagliato;
 - `PLAUSIBLE`: il meccanismo è reale, ma l'innesco è incerto (tempistica, ambiente, dati rari);
+- `UNREALISTIC`: il meccanismo è reale, ma l'innesco esce dall'uso normale del progetto;
 - `REFUTED`: il candidato è falso o il problema è già gestito.
 
 `PLAUSIBLE` è il default. Non confutare un candidato perché «speculativo» o perché «dipende dallo
@@ -322,6 +323,15 @@ regex o allowlist troppo larghe o troppo strette. `REFUTED` vale solo con una pr
 codice non dice quello che il candidato afferma (cita la riga), il caso è impossibile per tipo,
 costante o invariante (mostralo), il changeset lo gestisce già (cita la guard), oppure è solo
 stile senza effetto osservabile.
+
+Anche `UNREALISTIC` vale solo con una prova dal codice: mostra chi produce l'input o lo stato che
+innesca il candidato e perché nell'uso normale non succede. Per esempio: nessun caller del
+repository passa quel valore (cita i caller) e il codice non è un'API usata da fuori; lo stato si
+raggiunge solo modificando a mano file o configurazione; serve un'esecuzione concorrente che il
+progetto non fa mai. Un percorso raro che il programma raggiunge da solo (handler d'errore, cache
+fredda, campo opzionale assente, primo avvio) è uso normale: resta `PLAUSIBLE`. Non usare
+`UNREALISTIC` per i candidati di sicurezza, per quelli che causano perdita di dati e per i casi
+che la issue chiede di gestire.
 
 Alcuni candidati non hanno un innesco: riuso e semplificazione della sezione 2, convenzioni,
 profondità del fix. Per questi l'esito dipende dal costo dichiarato: `CONFIRMED` se il costo è
@@ -334,7 +344,7 @@ cambi il comportamento.
 Per decidere l'esito di ogni candidato:
 
 1. individua il percorso di esecuzione concreto;
-2. verifica che sia raggiungibile;
+2. verifica che sia raggiungibile e che l'innesco rientri nell'uso normale del progetto;
 3. confrontalo con il requisito o l'invariante violato;
 4. controlla che non esista già una protezione altrove;
 5. prova a costruire un input, uno stato o una sequenza che riproduca il problema;
@@ -351,22 +361,24 @@ Passagli tutti i candidati insieme. Nel prompt metti:
   `git -C "<rev-path>" diff <baseline>...HEAD`;
 - i requisiti a cui si riferiscono i candidati;
 - i candidati numerati, con `file:riga`, sintesi e scenario o costo;
-- i tre esiti, le regole su `PLAUSIBLE` e `REFUTED`, la regola per i candidati senza innesco e i
-  sei passi qui sopra, copiati alla lettera;
+- i quattro esiti, le regole su `PLAUSIBLE`, `UNREALISTIC` e `REFUTED`, la regola per i candidati
+  senza innesco e i sei passi qui sopra, copiati alla lettera;
 - i vincoli della sezione «Vincolo assoluto: modalità read-only», con i file di appoggio solo in
   `<rev-path>/.review-tmp/verify/`, senza cancellarli;
 - il formato della risposta: una riga per candidato, `<n> | <esito> | <prova con file:riga>`.
 
-La risposta è valida se ha una riga per ogni candidato e ogni `REFUTED` cita `file:riga`. Se manca
-la riga di un candidato, o un `REFUTED` non ha la prova, fai tu il verify di quel candidato. Fai
-tu il verify anche di ogni `REFUTED` di un candidato che, se reale, sarebbe `HIGH` o `BLOCKER`:
+La risposta è valida se ha una riga per ogni candidato e ogni `REFUTED` o `UNREALISTIC` cita
+`file:riga`. Se manca la riga di un candidato, o un `REFUTED` o `UNREALISTIC` non ha la prova, fai
+tu il verify di quel candidato. Fai tu il verify anche di ogni `REFUTED` o `UNREALISTIC` di un
+candidato che, se reale, sarebbe `HIGH` o `BLOCKER`:
 controlla nel codice che la riga citata dica davvero ciò che la prova afferma. Se
 manca il tool Agent o il subagente fallisce (per esempio perché il limite di profondità dei
 subagenti non permette un altro livello), fai tu il verify di tutti i candidati. In entrambi i casi usa le stesse regole e riprendi ogni candidato da zero, come se
 l'avesse scritto un altro.
 
-I candidati `CONFIRMED` e `PLAUSIBLE` diventano i finding del report; scarta i `REFUTED`. Non
-presentare preferenze stilistiche come bug.
+I candidati `CONFIRMED` e `PLAUSIBLE` diventano i finding del report; gli `UNREALISTIC` vanno in
+«Rischi residui e punti da verificare»; scarta i `REFUTED`. Non presentare preferenze stilistiche
+come bug.
 
 ## Pulizia
 
@@ -396,8 +408,8 @@ Aggiungi una motivazione sintetica e concreta.
 - branch, baseline e commit;
 - file esaminati;
 - comandi e test eseguiti;
-- candidati per esito del verify (`CONFIRMED`, `PLAUSIBLE`, `REFUTED`) e chi l'ha fatto
-  (subagente o tu, inline);
+- candidati per esito del verify (`CONFIRMED`, `PLAUSIBLE`, `UNREALISTIC`, `REFUTED`) e chi l'ha
+  fatto (subagente o tu, inline);
 - limiti dell'analisi.
 
 ### Copertura dei requisiti
@@ -448,7 +460,8 @@ Elenca esclusivamente i casi che migliorerebbero materialmente la capacità di r
 ### Rischi residui e punti da verificare
 
 Separa chiaramente i rischi dimostrati dalle ipotesi ancora non verificabili. I sospetti senza uno
-scenario vanno qui, non tra i finding.
+scenario vanno qui, non tra i finding. Anche i candidati `UNREALISTIC` vanno qui, uno per riga:
+`file:riga`, l'innesco che richiedono e la prova che esce dall'uso normale.
 
 ### Aspetti verificati senza anomalie
 

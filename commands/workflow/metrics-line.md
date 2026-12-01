@@ -45,6 +45,7 @@ workflow-metrics: {"command":"1_create-worktree","effort":"Medium"}
 | `verdict` | il verdetto del report: `APPROVABILE`, `APPROVABILE CON RISERVE`, `NON APPROVABILE` o `BLOCCATO: INFORMAZIONI INSUFFICIENTI` |
 | `findings` | i finding del report per severità, con tutte e quattro le chiavi: `{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2}` |
 | `confirmed`, `plausible` | i finding con esito `CONFIRMED` e `PLAUSIBLE` |
+| `unrealistic` | i candidati fuori dall'uso normale (`UNREALISTIC`) |
 | `refuted` | i candidati confutati (`REFUTED`) |
 | `requirements` | i requisiti soddisfatti sul totale: `{"met":5,"total":6}` |
 
@@ -59,7 +60,7 @@ i conteggi sono `null`.
 | `reviewers` | una lista con l'unico reviewer |
 
 ```text
-workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"sonnet","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
+workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"sonnet","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
 ```
 
 ## `4_review-fix-loop`
@@ -72,11 +73,11 @@ Una riga per round, in ordine:
 | `reviewers` | i due reviewer del round, `fable` e `gpt` |
 | `fixed` | i finding corretti in questo round, compresi i `LOW` residui corretti senza nuova review |
 | `deferred` | i finding di questo round diventati una issue Linear |
-| `discarded` | i finding scartati nel triage di questo round: falsi positivi e preferenze stilistiche |
+| `discarded` | i finding scartati nel triage di questo round: falsi positivi, preferenze stilistiche e finding fuori dall'uso normale |
 
 `fixed`, `deferred` e `discarded` contano i finding dopo il triage: un finding trovato da tutti e
 due i reviewer conta una volta.
 
 ```text
-workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"gpt-bridge:reviewer","model":"claude-gemini-4-neon","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
+workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"gpt-bridge:reviewer","model":"claude-gemini-4-neon","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
 ```

@@ -139,14 +139,17 @@ Per ogni finding decidi se è reale e merita un fix:
 
 - il meccanismo è verificabile nel codice, non è un'ipotesi; un innesco incerto (`PLAUSIBLE`) non
   basta per scartarlo;
+- l'innesco rientra nell'uso normale del progetto: se non è così, con una prova come per
+  `UNREALISTIC` in `subagents/review.md`, non fixarlo e riportalo nel commento sulla PR;
 - è un difetto o una violazione di requisito, non una preferenza stilistica;
 - è dentro lo scope delle issue.
 
 L'accordo dei due reviewer è un segnale forte ma non una prova: verifica comunque ogni finding nel
 codice, partendo dalla prova del report (`file:riga`, scenario ed esito del verify) invece di rifare
 l'analisi da zero. La discordanza non è un motivo per scartare: se l'altro reviewer ha confutato lo
-stesso candidato (riga `REFUTED` in «Aspetti verificati senza anomalie»), confronta le due prove
-nel codice. Scarta le preferenze stilistiche e, solo con una prova come per `REFUTED`, i falsi
+stesso candidato (riga `REFUTED` in «Aspetti verificati senza anomalie») o l'ha messo tra gli
+`UNREALISTIC` in «Rischi residui», confronta le due prove nel codice. Scarta le preferenze
+stilistiche e, solo con una prova come per `REFUTED`, i falsi
 positivi: la riga che contraddice il finding, la guard che lo gestisce o l'invariante che lo rende
 impossibile. Tieni la lista degli scarti, ognuno con file, simbolo o snippet e il motivo in una
 riga. Nel loop la passi ai reviewer dal secondo round e la riporti nel commento sulla PR.
@@ -183,7 +186,8 @@ come finding residuo (sezione "Finding residui").
 
 Ripeti round → triage → fix finché un round completo non produce alcun finding da fixare, con un
 massimo di 3 round di review. Nei round che proseguono fixa tutti i finding reali
-con fix minimo, `LOW` compresi; nelle condizioni di uscita applica «Finding residui».
+con fix minimo, `LOW` compresi, tranne i `LOW` `PLAUSIBLE`: quelli vanno solo nel commento sulla
+PR. Nelle condizioni di uscita applica «Finding residui».
 
 Esci dal loop e passa ai finding residui se:
 
@@ -199,8 +203,9 @@ Non avviare mai un quarto round di review.
 Nessun finding si perde: ogni finding residuo finisce in un fix, in una issue Linear o nel commento
 sulla PR. Gestisci i residui in quest'ordine:
 
-1. `LOW`: fixali subito come in "Fix minimi e chirurgici", senza un nuovo round di review. Un `LOW`
-   senza fix minimo diventa una issue come un `MEDIUM`.
+1. `LOW` `CONFIRMED`: fixali subito come in "Fix minimi e chirurgici", senza un nuovo round di
+   review. Un `LOW` `CONFIRMED` senza fix minimo diventa una issue come un `MEDIUM`. I `LOW`
+   `PLAUSIBLE` vanno solo nel commento sulla PR.
 2. `MEDIUM`: crea una issue Linear per finding.
 3. `BLOCKER` e `HIGH`: la PR non è pronta. Mettila in draft con `gh pr ready "<branch>" --undo`; se
    il piano GitHub non supporta le draft, basta il commento.
@@ -231,6 +236,9 @@ Scrivi un solo commento, nella lingua di Git del progetto Linear, con
 - i `LOW` fixati senza review dopo il terzo round, segnati come non riverificati;
 - i `BLOCKER` e `HIGH` aperti, con file e righe;
 - le issue create, con link;
+- i `LOW` `PLAUSIBLE` non fixati, con file e righe e cosa rende incerto l'innesco;
+- i candidati `UNREALISTIC` dei report e i finding fuori dall'uso normale del triage, con file e
+  righe e la prova in una riga;
 - i finding scartati come falsi positivi, con il motivo in una riga.
 
 Accanto a ogni finding fixato o aperto scrivi l'esito del verify, `CONFIRMED` o `PLAUSIBLE`.
