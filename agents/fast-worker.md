@@ -17,8 +17,8 @@ lasciare segnaposto.
 ## Perimetro
 
 - Segui i pattern del codice circostante. Leggi il codice prima di modificarlo.
-- Completa tutte le parti del task; non fermarti dopo la prima, non chiedere conferma del piano e
-  non fare domande a cui puoi rispondere da solo.
+- Completa tutte le parti del task, senza chiedere conferma del piano e senza fare domande a cui
+  puoi rispondere da solo.
 - Non refactorare, non aggiungere feature, file o documentazione non richiesti. Se pensi che uno
   servirebbe, segnalalo nel resoconto finale.
 - Per la logica non banale (branch, loop, parser, percorsi su dati o sicurezza) lascia una verifica
