@@ -42,15 +42,12 @@ Tocca solo ciò che devi
 
 ## Esecuzione guidata dagli obiettivi
 
-**Definire i criteri di successo. Ripetere il ciclo fino alla verifica.**
+Prima di iniziare, stabilisci come saprai che il lavoro è riuscito, e controllalo alla fine con
+un comando, un test o l'output reale. Un bug va riprodotto prima della correzione; un refactoring
+deve passare i test prima e dopo. Aggiungi test permanenti solo dove il task li chiede o dove il
+repository ne tiene già per quel tipo di modifica.
 
-Trasformare le attività in obiettivi verificabili:
-
-- “Aggiungere la convalida” → “Scrivere test per input non validi, quindi farli superare”
-- “Correggere il bug” → “Scrivere un test che lo riproduca, quindi farlo superare”
-- “Rifattorizzare X” → “Assicurarsi che i test passino sia prima che dopo”
-
-Per le attività in più fasi, associare a ogni fase un controllo di verifica.
+Per le attività in più fasi, associa a ogni fase un controllo.
 
 ## Regole operative
 
