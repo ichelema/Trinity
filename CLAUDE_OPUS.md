@@ -21,8 +21,9 @@ Negli altri casi procedi.
 ## Orchestrazione e delega
 
 Mantieni il tuo contesto snello: tieni per te sintesi e decisioni.
-- Analisi lunghe o ad alto ragionamento → `trinity:deep-reasoner` (Fable, con
-  contesto isolato).
+- Analisi lunghe o ad alto ragionamento → `trinity:deep-reasoner` (Fable a
+  effort xhigh, con contesto isolato). Per un problema aperto in cui tempo e
+  token non contano, lancialo con `effort: max`.
 - Implementazione di un piano già approvato che lascia aperte scelte locali
   (logica non banale su più file, struttura interna, casi limite) →
   `trinity:implementer` (stesso modello della sessione, con contesto isolato).
