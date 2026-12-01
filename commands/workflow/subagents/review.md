@@ -400,7 +400,8 @@ Uno tra:
 - `NON APPROVABILE`
 - `BLOCCATO: INFORMAZIONI INSUFFICIENTI`
 
-Aggiungi una motivazione sintetica e concreta.
+Aggiungi una motivazione sintetica e concreta e il livello di confidenza della review (alto, medio
+o basso), con il limite che lo abbassa.
 
 ### Perimetro analizzato
 
@@ -467,15 +468,6 @@ scenario vanno qui, non tra i finding. Anche i candidati `UNREALISTIC` vanno qui
 
 Elenca brevemente le aree effettivamente controllate nelle quali non hai trovato problemi. Non usare
 formule generiche. Per ogni candidato `REFUTED` basta una riga con la prova che lo confuta.
-
-### Conclusione operativa
-
-Indica:
-
-- se il lavoro può essere considerato concluso;
-- quali finding devono essere risolti prima dell'approvazione;
-- quali aspetti possono essere gestiti successivamente;
-- il livello complessivo di confidenza della review.
 
 ## Regole di qualità
 

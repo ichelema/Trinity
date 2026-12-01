@@ -116,8 +116,7 @@ Non scrivere nel formato breve:
 - spiegazioni sul perché qualcosa non è un difetto;
 - i passi che un altro command fa già: la chiusura del lavoro dopo il merge (note di ripresa, SHA
   nei file di memoria) e la rimozione dei worktree, che `5_remove-worktree` di «Cosa fai ora»
-  esegue da solo, e la rigenerazione di file ignorati da Git;
-- la conclusione operativa: il verdetto e «Cosa fai ora» la sostituiscono.
+  esegue da solo, e la rigenerazione di file ignorati da Git.
 
 ## Fix dei finding
 
