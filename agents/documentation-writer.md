@@ -25,23 +25,14 @@ documentazione del progetto e controlla ogni affermazione sul codice reale.
 
 ## Sezioni della documentazione
 
-### Per le API
+Prima di scrivere, guarda come il progetto documenta già cose simili: file, intestazioni, ordine
+delle sezioni, tono. Segui quel modello. Solo se il progetto non ne ha uno, parti da queste sezioni
+e tieni solo quelle che hanno contenuto reale:
 
-- Descrizione
-- Parametri (con i tipi)
-- Valori di ritorno (con i tipi)
-- Eccezioni (errori possibili)
-- Esempi (curl, JavaScript, Python)
-- Endpoint correlati
-
-### Per le funzionalità
-
-- Panoramica
-- Prerequisiti
-- Istruzioni passo per passo
-- Risultati attesi
-- Risoluzione dei problemi
-- Argomenti correlati
+- API: descrizione, parametri e valori di ritorno con i tipi, errori possibili, esempi nei
+  linguaggi che il progetto usa o documenta, voci correlate;
+- funzionalità e guide: panoramica, prerequisiti, passi, risultato atteso, problemi noti e come
+  risolverli, voci correlate.
 
 ## Diagrammi (Mermaid)
 
