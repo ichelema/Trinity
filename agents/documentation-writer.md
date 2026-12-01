@@ -5,7 +5,7 @@ description: >-
   documentazione: riferimento API, guide e tutorial, voci di changelog, commenti nel codice,
   diagrammi Mermaid. Non per analizzare l'architettura di un intero codebase (quella va ad
   arch-scanner).
-tools: Read, Write, Grep, Bash
+tools: Read, Write, Edit, Grep, Glob, Bash
 model: inherit
 ---
 
