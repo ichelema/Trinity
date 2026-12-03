@@ -210,7 +210,7 @@ output di `pwd` come prova dell'uscita di sessione.
 Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/1_create-worktree.md` con
 `<source-branch> <issue-id> <model>`. Se il prefisso è ambiguo, usa `improvments` e annotalo come
 `[decisione]`.
-Mostra la tabella finale senza la riga «Prossimo passo».
+Mostra la tabella finale senza il blocco «Prossimo passo».
 
 Dopo la creazione verifica che il nuovo worktree sia registrato da Git; poi, dopo le
 verifiche richieste dallo step 2, entra con `EnterWorktree(path: "<wt-path>")` come

@@ -216,7 +216,7 @@ Se lo scoper fallisce non fermarti: il worktree è già pronto. Stima dal solo t
 scrivi `(solo dalla issue)` nel motivo.
 
 Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi,
-seguita dalla riga `workflow-metrics` con l'effort: leggi e segui
+seguita dal prossimo passo e dalla riga `workflow-metrics` con l'effort: leggi e segui
 `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`.
 
 ```
@@ -228,8 +228,6 @@ seguita dalla riga `workflow-metrics` con l'effort: leggi e segui
 │ Branch                 │ <branch> (da origin/<source-branch>)                     │
 ├────────────────────────┼──────────────────────────────────────────────────────────┤
 │ Effort                 │ <Low|Medium|High> — <motivo in poche parole>             │
-├────────────────────────┼──────────────────────────────────────────────────────────┤
-│ Prossimo passo         │ /trinity:workflow:2_work-issue <issue-id...> <model>    │
 └────────────────────────┴──────────────────────────────────────────────────────────┘
 ```
 
@@ -241,3 +239,13 @@ Nell'output scrivila come tabella markdown a due colonne (`| Campo | Valore |`),
 di disegno del riquadro: fuori da un blocco di codice il renderer unisce le righe `│` in un
 paragrafo e le manda a capo. Il riquadro sopra indica solo campi e ordine. Con più issue, la cella
 «Issue Linear» diventa una riga della tabella per ogni issue.
+
+Dopo la tabella scrivi il prossimo passo in un blocco di codice `text` a sé, con gli argomenti
+effettivi: solo un blocco di codice ha il pulsante per copiare il comando, una cella della tabella
+no.
+
+Prossimo passo:
+
+```text
+/trinity:workflow:2_work-issue <issue-id...> <model>
+```
