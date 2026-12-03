@@ -243,10 +243,24 @@ Dopo la decisione sulla ricetta e ogni eventuale commit/push, verifica di nuovo 
 applica la sezione «Uscita dal worktree»: in esecuzione autonoma esci con `ExitWorktree` e
 `action: "keep"`; in una catena `auto` rimani nel worktree per lo step successivo.
 
-Chiudi il report con la riga **Prossimo passo**: con `PASS` o `SKIP`,
-`/trinity:workflow:3_independent-review <issue-id...> <model>` oppure
-`/trinity:workflow:4_review-fix-loop <issue-id...> <model>`; con `FAIL`, correggi prima della
-review, partendo dal problema #1; con `BLOCKED`, sistema l'ambiente o la ricetta e rilancia. Fuori
-da una catena `auto`, dopo il prossimo passo scrivi la riga `workflow-metrics` di chiusura: leggi e
-segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Se devi chiedere se salvare la
-ricetta, la domanda è l'ultima riga, dopo la riga `workflow-metrics`.
+Chiudi il report con il **Prossimo passo**: con `PASS` o `SKIP`, i due comandi di review qui sotto;
+con `FAIL`, correggi prima della review, partendo dal problema #1; con `BLOCKED`, sistema
+l'ambiente o la ricetta e rilancia. Scrivi ogni comando in un blocco di codice `text` a sé, con gli
+argomenti effettivi: solo un blocco di codice ha il pulsante per copiare, e un blocco con più
+comandi li copierebbe tutti insieme.
+
+Review singola:
+
+```text
+/trinity:workflow:3_independent-review <issue-id...> <model>
+```
+
+oppure in loop:
+
+```text
+/trinity:workflow:4_review-fix-loop <issue-id...> <model>
+```
+
+Fuori da una catena `auto`, dopo il prossimo passo scrivi la riga `workflow-metrics` di chiusura:
+leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Se devi chiedere se salvare
+la ricetta, la domanda è l'ultima riga, dopo la riga `workflow-metrics`.

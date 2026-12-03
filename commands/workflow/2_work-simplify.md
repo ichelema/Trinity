@@ -174,12 +174,28 @@ scrivi «Nessuna semplificazione necessaria». Per ogni proposta saltata indica
 in una riga il file, il simbolo se presente e il motivo; se non ce ne sono,
 ometti la sezione.
 
-In modalità manuale, a lavoro concluso senza errori, chiudi con
-**Prossimo passo:** `/trinity:workflow:2_work-verify <issue-id...> <model>`
-(facoltativo, se vuoi provare l'app in esecuzione), poi la review:
-`/trinity:workflow:3_independent-review <issue-id...> <model>` per una review
-singola oppure `/trinity:workflow:4_review-fix-loop <issue-id...> <model>` per
-il loop. Sostituisci gli argomenti con quelli effettivi.
+In modalità manuale, a lavoro concluso senza errori, chiudi con il **Prossimo passo**. Scrivi ogni
+comando in un blocco di codice `text` a sé, con gli argomenti effettivi e preceduto da una riga che
+dice quando usarlo: solo un blocco di codice ha il pulsante per copiare, e un blocco con più
+comandi li copierebbe tutti insieme.
+
+Facoltativo, per provare l'app in esecuzione:
+
+```text
+/trinity:workflow:2_work-verify <issue-id...> <model>
+```
+
+Poi la review, singola:
+
+```text
+/trinity:workflow:3_independent-review <issue-id...> <model>
+```
+
+oppure in loop:
+
+```text
+/trinity:workflow:4_review-fix-loop <issue-id...> <model>
+```
 
 In modalità manuale, anche con errori, l'ultima riga del report è la riga `workflow-metrics` di
 chiusura: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`.

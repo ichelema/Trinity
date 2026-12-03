@@ -368,8 +368,8 @@ qui**: prosegui nella catena e uscirai alla sua conclusione, prima di qualsiasi 
 del worktree.
 
 In modo `auto` la tabella si stampa solo alla fine di «Modo auto». Alla fine stampa
-esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi, seguita dalla riga
-`workflow-metrics` di chiusura: leggi e segui
+esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi, seguita dal
+prossimo passo e dalla riga `workflow-metrics` di chiusura: leggi e segui
 `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. `<model>` è il modello ricavato in
 «Validazione degli argomenti»:
 
@@ -382,12 +382,10 @@ esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi, 
 │ Pull Request           │ [#<numero>](<url>)                                       │
 ├────────────────────────┼──────────────────────────────────────────────────────────┤
 │ Test                   │ <comando> — <esito>                                      │
-├────────────────────────┼──────────────────────────────────────────────────────────┤
-│ Prossimo passo         │ /trinity:workflow:2_work-simplify <issue-id...> <model>  │
 └────────────────────────┴──────────────────────────────────────────────────────────┘
 ```
 
-Aggiungi una riga, prima di «Prossimo passo», solo per queste anomalie:
+Aggiungi una riga in fondo alla tabella solo per queste anomalie:
 
 - `Stato Linear`: lo stato è rimasto invariato, con il motivo;
 - `Requisiti coperti`: non tutti, con `<n>/<tot>` e i requisiti scoperti;
@@ -402,6 +400,16 @@ di disegno del riquadro: fuori da un blocco di codice il renderer unisce le righ
 paragrafo e le manda a capo. Il riquadro sopra indica solo campi e ordine. Con più issue, la cella
 «Issue Linear» diventa una riga della tabella per ogni issue, e così la riga «Stato Linear» quando
 c'è.
+
+Dopo la tabella scrivi il prossimo passo in un blocco di codice `text` a sé, con gli argomenti
+effettivi: solo un blocco di codice ha il pulsante per copiare il comando, una cella della tabella
+no.
+
+Prossimo passo:
+
+```text
+/trinity:workflow:2_work-simplify <issue-id...> <model>
+```
 
 ## Modo auto
 
@@ -424,6 +432,6 @@ con `ExitWorktree(action: "keep")` se l'ingresso è attivo; se la sessione è ne
 ingresso, esci con il `cd` verso `<repo-root>` di «Permanenza e uscita». Qui lo step 5 rimuove
 solo i worktree detached della review, mai quello di implementazione.
 
-Poi stampa la tabella di «Verifica finale» senza la riga «Prossimo passo», seguita dalle sezioni
+Poi stampa la tabella di «Verifica finale» senza il blocco «Prossimo passo», seguita dalle sezioni
 «Cosa fai ora» e «Da sapere» e dalla riga «Dettagli» del «Report finale» di `issue-cycle`,
 costruite rileggendo il registro. Chiudi con la riga `workflow-metrics` di chiusura.

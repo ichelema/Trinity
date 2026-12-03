@@ -191,7 +191,8 @@ da Linear non produce sempre un errore: può semplicemente restare vuoto. Per le
 `inverseRelations`: ogni issue bloccante compare lì, nel campo `issue` di una relazione con `type`
 `blocks`.
 
-Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi:
+Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi,
+seguita dal prossimo passo:
 
 ```
 ┌────────────────────────┬──────────────────────────────────────────────────────────┐
@@ -214,11 +215,19 @@ Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i v
 │ Labels                 │ <label o "nessuna">                                      │
 ├────────────────────────┼──────────────────────────────────────────────────────────┤
 │ Blocked by             │ <issue bloccanti o "nessuna">                            │
-├────────────────────────┼──────────────────────────────────────────────────────────┤
-│ Prossimo passo         │ /trinity:workflow:1_create-worktree <default-branch> <issue-id...> <model> │
 └────────────────────────┴──────────────────────────────────────────────────────────┘
 ```
 
 Nell'output scrivila come tabella markdown a due colonne (`| Campo | Valore |`), non con i caratteri
 di disegno del riquadro: fuori da un blocco di codice il renderer unisce le righe `│` in un
 paragrafo e le manda a capo. Il riquadro sopra indica solo campi e ordine.
+
+Dopo la tabella scrivi il prossimo passo in un blocco di codice `text` a sé, con gli argomenti
+effettivi: solo un blocco di codice ha il pulsante per copiare il comando, una cella della tabella
+no.
+
+Prossimo passo:
+
+```text
+/trinity:workflow:1_create-worktree <default-branch> <issue-id...> <model>
+```

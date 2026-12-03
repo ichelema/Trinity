@@ -237,7 +237,7 @@ Con le regole senza presidio:
 Della sezione «Non fare il merge» resta il divieto di merge, non lo stop standalone: si prosegue da qui
 con gli step 2b e 2c, poi con la review eseguita da reviewer in contesti separati.
 **Non eseguire l'uscita standalone di `2_work-issue`** alla fine di questo step.
-Mostra la tabella finale senza la riga «Prossimo passo».
+Mostra la tabella finale senza il blocco «Prossimo passo».
 
 ### Step 2b — semplificazione
 
