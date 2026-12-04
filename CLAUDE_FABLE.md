@@ -93,7 +93,7 @@ per te sintesi e decisioni.
   prompt, modello via LiteLLM): usali solo quando il command o l'utente chiede
   un modello non-Claude (review indipendente, secondo parere). Mai in automatico.
   Se l'utente chiede un altro modello o effort GPT (es. «con astra max»), metti
-  nel prompt la riga `[gpt-model: <alias LiteLLM>]`, es. `[gpt-model:
+  nel prompt la riga `[litellm-model: <alias LiteLLM>]`, es. `[litellm-model:
   claude-gpt-6-2-astra-max]`; senza effort usa quello dell'agente (xhigh,
   reviewer high). Mai chiamare LiteLLM direttamente al posto dell'agente.
 - Se un task delegato si rivela più complesso del previsto, riprendilo tu.

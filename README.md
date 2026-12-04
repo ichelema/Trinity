@@ -250,8 +250,8 @@ launcher LiteLLM, così il codice che gli viene delegato lo scrive lo stesso mod
 Su questo conta il controllo di `issue-cycle` sull'indipendenza della review Opus; per questo
 `2_work-issue` lo lancia senza il parametro `model` del tool Agent, che avrebbe la precedenza.
 
-**Gemelli GPT (`gpt-model`).** `agents/reviewer.md` e `agents/deep-reasoner.md` hanno una seconda
-chiave, `gpt-model` (`claude-gpt-6-2-sol-high` per il reviewer, `claude-gpt-6-2-sol-xhigh` per
+**Gemelli GPT (`litellm-model`).** `agents/reviewer.md` e `agents/deep-reasoner.md` hanno una seconda
+chiave, `litellm-model` (`claude-gpt-6-2-sol-high` per il reviewer, `claude-gpt-6-2-sol-xhigh` per
 deep-reasoner), che Claude Code ignora. La legge la mod
 `gpt-bridge` (`~/.claude/mods/gpt-bridge`, fuori da questo repo, distribuita via chezmoi): a inizio
 sessione registra `gpt-bridge:<nome>` con lo stesso prompt, descrizione e tool dell'agente, ma con
@@ -259,16 +259,17 @@ quel modello via proxy LiteLLM. Il subagente compare nel pannello agenti ed eseg
 nativi; la sessione principale resta in OAuth Anthropic, senza launcher. Il valore è un alias
 LiteLLM qualsiasi (`claude-gpt-6-2-sol-high`, `-xhigh`, `-max`…): l'effort viene dal suffisso.
 Il parametro `model` del tool Agent accetta solo gli alias Claude: il file fissa il modello
-predefinito e la riga `[gpt-model: <alias>]` nel prompt del subagente lo cambia per quella sola
-chiamata (es. `[gpt-model: claude-gpt-6-2-astra-max]`, anche solo per cambiare effort; per Gemini
-4 Neon `[gpt-model: claude-gemini-4-neon]` e per DeepSeek Flash `[gpt-model: claude-deepseek-flash]`,
+predefinito e la riga `[litellm-model: <alias>]` nel prompt del subagente lo cambia per quella sola
+chiamata (es. `[litellm-model: claude-gpt-6-2-astra-max]`, anche solo per cambiare effort; per Gemini
+4 Neon `[litellm-model: claude-gemini-4-neon]` e per DeepSeek Flash `[litellm-model: claude-deepseek-flash]`,
 che senza livello nell'alias non mandano `thinking`). La mod legge gli alias validi a inizio sessione
 da `GET /v1/models` del proxy, tolti gli alias Claude (`claude-opus`, `claude-sonnet`, `claude-haiku`,
 `claude-fable` e varianti) che i launcher usano per rimappare i modelli: un modello aggiunto a
 LiteLLM vale per l'override senza toccare la mod. Un alias non valido ferma il passo con un errore
 `[gpt-bridge]` che elenca gli alias disponibili, senza chiamare LiteLLM. Se il proxy non risponde a
 inizio sessione vale ogni alias `claude-*` non Claude, e un alias assente dal proxy dà un errore
-LiteLLM visibile. La mod unisce
+LiteLLM visibile. La riga e la chiave si chiamavano `gpt-model` fino al 2026-12-04: una riga
+`[gpt-model: …]` ferma il passo con un errore che indica il nuovo nome. La mod unisce
 i messaggi assistant consecutivi del transcript: DeepSeek, con il reasoning sempre attivo, risponde
 400 (`content[].thinking … must be passed back`) se testo e `tool_use` dello stesso passo arrivano separati. Se la mod non è caricata, i gemelli non esistono e i
 command che li usano si fermano.
@@ -330,7 +331,7 @@ collidono con i comandi locali del progetto:
 | 2 | `2_work-issue <issue-id...> <model> [auto [review\|loop]]` | piano, implementazione, push e PR (senza merge); con `auto`, dopo l'ok al piano prosegue da solo con 2b, 2c, review o loop (default) e pulizia dei worktree di review |
 | 2b | `2_work-simplify <issue-id...> <model>` | facoltativo: semplifica il codice della PR senza cambiarne il comportamento (riuso, semplificazione, efficienza, profondità) |
 | 2c | `2_work-verify <issue-id...> <model>` | facoltativo: esegue l'app e verifica end-to-end che la modifica funzioni, senza test né typecheck; verdetto PASS/FAIL/BLOCKED/SKIP |
-| 3 | `3_independent-review <issue-id...> <model> [hard\|soft]` | review avversaria in sola lettura del codice della PR su GPT (`gpt-bridge:reviewer`; `hard`, default: effort xhigh e verify su Opus; `soft`: `gpt-model` dell'agente e verify su Sonnet), con ripiego su `trinity:reviewer` (Opus) se GPT non risponde; poi chiede se fixare i finding |
+| 3 | `3_independent-review <issue-id...> <model> [hard\|soft]` | review avversaria in sola lettura del codice della PR su GPT (`gpt-bridge:reviewer`; `hard`, default: effort xhigh e verify su Opus; `soft`: `litellm-model` dell'agente e verify su Sonnet), con ripiego su `trinity:reviewer` (Opus) se GPT non risponde; poi chiede se fixare i finding |
 | 4 | `4_review-fix-loop <issue-id...> <model>` | due review in parallelo su worktree detached (`trinity:reviewer` su Opus, `gpt-bridge:reviewer` su GPT), fix in loop |
 | 5 | `5_remove-worktree <worktree-name>` | rimuove worktree e branch dopo il merge |
 
@@ -1288,7 +1289,7 @@ launcher per mappare i tier di Claude Code ai modelli giusti (`switchModelsOnFla
 | `litellm-kimi.sh` | `claude-kimi-k3-max` |
 
 I launcher rimappano l'intera sessione. Per un solo subagente su GPT dentro una sessione
-Anthropic nativa c'è la mod `gpt-bridge` (chiave `gpt-model` nel frontmatter degli agenti, § 4):
+Anthropic nativa c'è la mod `gpt-bridge` (chiave `litellm-model` nel frontmatter degli agenti, § 4):
 manda al proxy `litellm_session_id` per l'affinità di cache del backend ChatGPT, lo stesso
 meccanismo che il proxy applica da solo alle sessioni dei launcher leggendo `metadata.user_id`.
 

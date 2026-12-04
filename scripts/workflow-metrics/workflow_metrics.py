@@ -43,9 +43,9 @@ TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
 # Riga fissa dei report: commands/workflow/metrics-line.md.
 METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
 # Riga che la mod gpt-bridge legge nel primo messaggio del subagente per scegliere il modello
-# (~/.claude/mods/gpt-bridge/hooks/register.ts). Il transcript registra comunque il gpt-model
-# dell'agente.
-GPT_MODEL_RE = re.compile(r"^\s*\[gpt-model:\s*(claude-(?:gpt|gemini)-[\w.-]+)\s*\]", re.M)
+# (~/.claude/mods/gpt-bridge/hooks/register.ts). Il transcript registra comunque il litellm-model
+# dell'agente. [gpt-model: …] è il nome della riga fino al 2026-12-04: resta per i transcript storici.
+GPT_MODEL_RE = re.compile(r"^\s*\[(?:litellm|gpt)-model:\s*(claude-[\w.-]+)\s*\]", re.M)
 CREATE_COMMAND = "1_create-worktree"
 EFFORTS = {"Low", "Medium", "High"}
 # Il file dei record nel progetto, scritto da commands/workflow/5_remove-worktree.md.

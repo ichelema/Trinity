@@ -381,26 +381,28 @@ class MainTests(unittest.TestCase):
     def test_gpt_bridge_tokens_go_to_the_model_of_the_prompt_line(self):
         folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
         launch = [{"type": "tool_use", "id": f"toolu_{k}", "name": "Agent", "input": {"subagent_type": SECRET}}
-                  for k in ("G1", "G2", "T1")]
+                  for k in ("G1", "G2", "T1", "G3")]
         write_jsonl(folder / "sess.jsonl", [
             command("2026-11-01T10:00:00Z", "4_review-fix-loop", "ICH-1 opus"),
             assistant("2026-11-01T10:01:00Z", "r1", 1, content=launch),
         ])
         subagents = folder / "sess" / "subagents"
-        override = "[gpt-model: claude-gpt-6-2-sol-xhigh]\n\nLeggi review.md"
-        # Il transcript registra il gpt-model dell'agente anche quando la mod usa la riga del prompt.
+        override = "[litellm-model: claude-deepseek-flash]\n\nLeggi review.md"
+        # Il transcript registra il litellm-model dell'agente anche quando la mod usa la riga del prompt.
         agents = {
             "g1": ("gpt-bridge:reviewer", "toolu_G1", override),
             "g2": ("gpt-bridge:reviewer", "toolu_G2", "Leggi review.md"),
             # La riga vale solo per i gemelli gpt-bridge.
             "t1": ("trinity:reviewer", "toolu_T1", override),
+            # Nome della riga nei transcript storici.
+            "g3": ("gpt-bridge:reviewer", "toolu_G3", "[gpt-model: claude-gpt-6-2-sol-xhigh]\n\nLeggi review.md"),
         }
         for agent_id, (kind, tool_use, prompt) in agents.items():
             model = "claude-gemini-4-neon" if kind.startswith("gpt-bridge") else "claude-fable-5-2"
             write_jsonl(subagents / f"agent-{agent_id}.jsonl", [
                 user("2026-11-01T10:01:01Z", prompt),
                 assistant("2026-11-01T10:02:00Z", f"q_{agent_id}", 7, model=model),
-                user("2026-11-01T10:03:00Z", "[gpt-model: claude-gpt-6-1-sol-high]"),
+                user("2026-11-01T10:03:00Z", "[litellm-model: claude-gpt-6-1-sol-high]"),
                 assistant("2026-11-01T10:04:00Z", f"q2_{agent_id}", 5, model=model),
             ])
             (subagents / f"agent-{agent_id}.meta.json").write_text(json.dumps(
@@ -410,12 +412,13 @@ class MainTests(unittest.TestCase):
         _, [record], _, _, _ = self.run_main(fake_gh(prs))
         [phase] = record["phases"]
         self.assertEqual([(s["model"], {m: t["output"] for m, t in s["tokens"].items()}) for s in phase["subagents"]], [
-            ("claude-gpt-6-2-sol-xhigh", {"claude-gpt-6-2-sol-xhigh": 12}),
+            ("claude-deepseek-flash", {"claude-deepseek-flash": 12}),
             ("claude-gemini-4-neon", {"claude-gemini-4-neon": 12}),
+            ("claude-gpt-6-2-sol-xhigh", {"claude-gpt-6-2-sol-xhigh": 12}),
             ("claude-fable-5-2", {"claude-fable-5-2": 12}),
         ])
         self.assertEqual([r["model"] for r in record["review"]["reviewers"]],
-                         ["claude-gpt-6-2-sol-xhigh", "claude-gemini-4-neon", "claude-fable-5-2"])
+                         ["claude-deepseek-flash", "claude-gemini-4-neon", "claude-gpt-6-2-sol-xhigh", "claude-fable-5-2"])
 
     def test_output_replaces_the_record_of_the_same_pr(self):
         output = Path(self.tmp.name) / "memory" / "metriche.jsonl"

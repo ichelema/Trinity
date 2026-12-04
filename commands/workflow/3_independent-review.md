@@ -42,9 +42,9 @@ Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 Lancia il tool Agent con `subagent_type: gpt-bridge:reviewer`: il subagente gira su GPT via proxy
 LiteLLM. `<mode>` sceglie l'effort del reviewer e il modello del verify:
 
-- `hard`: aggiungi al prompt la riga `[gpt-model: claude-gpt-6-2-sol-xhigh]` e «Per il verify usa
+- `hard`: aggiungi al prompt la riga `[litellm-model: claude-gpt-6-2-sol-xhigh]` e «Per il verify usa
   `model: opus`»;
-- `soft`: senza la riga `[gpt-model: …]`, così vale il `gpt-model` di `agents/reviewer.md`;
+- `soft`: senza la riga `[litellm-model: …]`, così vale il `litellm-model` di `agents/reviewer.md`;
   aggiungi al prompt «Per il verify usa `model: sonnet`».
 
 In tutti e due i modi il verify gira su un modello diverso da quello del reviewer.

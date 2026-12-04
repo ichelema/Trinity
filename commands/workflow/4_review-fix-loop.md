@@ -11,7 +11,7 @@ applica i fix dei finding reali in un loop di al massimo 3 round. In uscita, smi
 residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un report sintetico.
 
 Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer`, di
-default su Opus, e `gpt-bridge:reviewer` sul modello GPT fissato da `gpt-model` in
+default su Opus, e `gpt-bridge:reviewer` sul modello GPT fissato da `litellm-model` in
 `agents/reviewer.md` (via proxy LiteLLM, servito dalla mod gpt-bridge). Se `gpt-bridge:reviewer`
 non compare tra i subagent_type disponibili, la mod non è caricata: fermati prima di creare i
 worktree e dillo all'utente. Fa eccezione un command che ti fa seguire questo file e chiede la sola

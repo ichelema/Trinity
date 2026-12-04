@@ -53,7 +53,7 @@ workflow-metrics: {"command":"2_work-simplify"}
 | Campo | Valore |
 | --- | --- |
 | `type` | il `subagent_type` lanciato: `trinity:reviewer` o `gpt-bridge:reviewer` |
-| `model` | il `model` passato al tool Agent; per `gpt-bridge:reviewer` l'alias della riga `[gpt-model: …]` del prompt o, senza, il `gpt-model` di `agents/reviewer.md`; negli altri casi il modello della definizione dell'agente |
+| `model` | il `model` passato al tool Agent; per `gpt-bridge:reviewer` l'alias della riga `[litellm-model: …]` del prompt o, senza, il `litellm-model` di `agents/reviewer.md`; negli altri casi il modello della definizione dell'agente |
 | `verdict` | il verdetto del report: `APPROVABILE`, `APPROVABILE CON RISERVE`, `NON APPROVABILE` o `BLOCCATO: INFORMAZIONI INSUFFICIENTI` |
 | `findings` | i finding del report per severità, con tutte e quattro le chiavi: `{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2}` |
 | `confirmed`, `plausible` | i finding con esito `CONFIRMED` e `PLAUSIBLE` |

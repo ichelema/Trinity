@@ -5,8 +5,8 @@ description: >-
   trade-off. Restituisce una conclusione concisa su cui l'orchestratore può agire; implementa solo
   se il task lo chiede esplicitamente.
 model: fable
-# gpt-model: claude-gemini-4-neon
-gpt-model: claude-gpt-6-2-sol-xhigh
+# litellm-model: claude-gemini-4-neon
+litellm-model: claude-gpt-6-2-sol-xhigh
 effort: xhigh
 disallowedTools: mcp__hindsight__*
 color: purple
