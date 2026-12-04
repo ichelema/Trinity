@@ -20,17 +20,14 @@ manca.
 ## Argomenti
 
 Il prompt che ti ha lanciato contiene gli argomenti, separati da spazi:
-`<issue-id...> <model> [<review-path>]`.
+`<issue-id...> [<review-path>]`.
 
 Se l'ultimo token è un path assoluto (inizia con `/` o `<LETTERA>:`), è `<review-path>`: toglilo
-dalla lista. Dei token restanti:
+dalla lista. I token restanti sono gli issue ID (almeno uno), nella forma `<TEAM>-<numero>` (es.
+`ICH-72`).
 
-- l'ultimo è `<model>`: l'etichetta del modello nel nome del worktree e del branch (es. `fable`),
-  non il modello che esegue la review;
-- i precedenti sono gli issue ID (almeno uno).
-
-Se restano meno di 2 token, fermati. Non tentare di dedurre la issue dal branch corrente o dalla
-cronologia Git.
+Se non resta nessun token o un token non ha quella forma, fermati. Non tentare di dedurre la issue
+dal branch corrente o dalla cronologia Git.
 
 `<plugin-root>` è la cartella del plugin Trinity: il path con cui hai letto questo file, senza
 `/commands/workflow/subagents/review.md`.
@@ -41,7 +38,7 @@ Prima di tutto aggiorna i ref remoti con `git fetch origin`.
 
 Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 (`git worktree list --porcelain`, branch che termina esattamente con `/<base-name>`, con
-`<base-name>` ricavato dagli issue ID e da `<model>`): ne ottieni
+`<base-name>` ricavato dagli issue ID): ne ottieni
 `<wt-path>` e `<branch>`. Se non esiste, fermati.
 
 La directory da recensire `<rev-path>` è `<review-path>` se è stato passato (worktree detached

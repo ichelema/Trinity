@@ -2,7 +2,7 @@
 description:
   Semplifica il codice della PR di una o più issue Linear (riuso, semplificazione, efficienza,
   profondità) senza cambiarne il comportamento; da usare prima della review
-argument-hint: <issue-id...> <model>
+argument-hint: <issue-id...>
 disable-model-invocation: true
 ---
 
@@ -12,19 +12,13 @@ comportamento. Non cercare bug di correttezza: è il compito di `/3_independent-
 
 Usalo dopo `/2_work-issue` e prima della review, così la review controlla anche le semplificazioni.
 
-Il modello qui serve solo a identificare il worktree corretto, non a scegliere il modello di
-esecuzione.
-
 ## Validazione degli argomenti
 
-Dividi `$ARGUMENTS` in token separati da spazi:
+Dividi `$ARGUMENTS` in token separati da spazi: sono gli issue ID (almeno uno), nella forma
+`<TEAM>-<numero>` (es. `ICH-72`). Se non c'è nessun token o un token non ha quella forma, fermati e
+mostra:
 
-- l'ultimo token è il modello;
-- i token precedenti sono gli issue ID (almeno uno).
-
-Se i token sono meno di 2, fermati e mostra:
-
-`/trinity:workflow:2_work-simplify <issue-id...> <model>`
+`/trinity:workflow:2_work-simplify <issue-id...>`
 
 ## Localizzazione del worktree e della PR
 
@@ -182,19 +176,19 @@ comandi li copierebbe tutti insieme.
 Facoltativo, per provare l'app in esecuzione:
 
 ```text
-/trinity:workflow:2_work-verify <issue-id...> <model>
+/trinity:workflow:2_work-verify <issue-id...>
 ```
 
 Poi la review, singola:
 
 ```text
-/trinity:workflow:3_independent-review <issue-id...> <model>
+/trinity:workflow:3_independent-review <issue-id...>
 ```
 
 oppure in loop:
 
 ```text
-/trinity:workflow:4_review-fix-loop <issue-id...> <model>
+/trinity:workflow:4_review-fix-loop <issue-id...>
 ```
 
 In modalità manuale, anche con errori, l'ultima riga del report è la riga `workflow-metrics` di

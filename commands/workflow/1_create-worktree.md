@@ -1,6 +1,6 @@
 ---
 description: Crea un branch e un worktree pulito per implementare una o più issue Linear
-argument-hint: <source-branch> <issue-id...> <model>
+argument-hint: <source-branch> <issue-id...>
 disable-model-invocation: true
 ---
 
@@ -11,12 +11,11 @@ Crea un branch e un worktree separato del branch remoto indicato, relativo a una
 Dividi `$ARGUMENTS` in token separati da spazi:
 
 - il primo token è il source branch;
-- l'ultimo token è il modello;
-- i token intermedi sono gli issue ID (almeno uno).
+- i token successivi sono gli issue ID (almeno uno), nella forma `<TEAM>-<numero>` (es. `ICH-72`).
 
-Se i token sono meno di 3, fermati e mostra:
+Se i token sono meno di 2 o un issue ID non ha quella forma, fermati e mostra:
 
-`/trinity:workflow:1_create-worktree <source-branch> <issue-id...> <model>`
+`/trinity:workflow:1_create-worktree <source-branch> <issue-id...>`
 
 ## Determinazione del tipo dalle issue
 
@@ -51,9 +50,9 @@ Non modificare la issue, i commenti, lo stato o altri dati Linear.
 
 Costruisci il nome base:
 
-- una sola issue: `<issue-id>-<model>` (es. `ICH-72-fable`);
+- una sola issue: `<issue-id>` (es. `ICH-72`);
 - più issue con lo stesso prefisso team: prefisso una sola volta, poi i numeri delle successive in
-  ordine (`ICH-97` + `ICH-98` → `ICH-97-98`), infine il modello: `ICH-97-98-fable`;
+  ordine (`ICH-97` + `ICH-98` → `ICH-97-98`);
 - issue con prefissi team diversi: fermati e chiedi come nominare.
 
 Nel resto del comando questo valore è `<base-name>`.
@@ -64,15 +63,15 @@ Costruisci il branch di implementazione:
 
 Esempi:
 
-- `bug/ICH-72-gpt-5.6-sol`
-- `improvments/ICH-97-98-fable`
+- `bug/ICH-72`
+- `improvments/ICH-97-98`
 
 La directory del worktree deve chiamarsi:
 
 `<prefix>+<base-name>`
 
 Il `+` sostituisce il `/` del branch (che non è valido nei nomi di directory) e mantiene il
-raggruppamento visivo coerente con gli altri worktree (es. `improvments+ICH-97-98-fable`).
+raggruppamento visivo coerente con gli altri worktree (es. `improvments+ICH-97-98`).
 
 Verifica il nome del branch con:
 
@@ -247,5 +246,5 @@ no.
 Prossimo passo:
 
 ```text
-/trinity:workflow:2_work-issue <issue-id...> <model>
+/trinity:workflow:2_work-issue <issue-id...>
 ```

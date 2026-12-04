@@ -2,7 +2,7 @@
 description: >-
   Facoltativo: verifica end-to-end che il codice della PR di una o più issue Linear funzioni,
   eseguendo l'app e osservandone il comportamento; da usare prima della review
-argument-hint: <issue-id...> <model>
+argument-hint: <issue-id...>
 disable-model-invocation: true
 ---
 
@@ -19,19 +19,13 @@ corregge niente: osserva e riporta.
   un test unitario scritto da te, e l'app non ha mai girato. Chi chiama quella funzione finisce in
   una CLI, in un socket o in una finestra: vai lì.
 
-Il modello qui serve solo a identificare il worktree corretto, non a scegliere il modello di
-esecuzione.
-
 ## Validazione degli argomenti
 
-Dividi `$ARGUMENTS` in token separati da spazi:
+Dividi `$ARGUMENTS` in token separati da spazi: sono gli issue ID (almeno uno), nella forma
+`<TEAM>-<numero>` (es. `ICH-72`). Se non c'è nessun token o un token non ha quella forma, fermati e
+mostra:
 
-- l'ultimo token è il modello;
-- i token precedenti sono gli issue ID (almeno uno).
-
-Se i token sono meno di 2, fermati e mostra:
-
-`/trinity:workflow:2_work-verify <issue-id...> <model>`
+`/trinity:workflow:2_work-verify <issue-id...>`
 
 ## Localizzazione del worktree e della PR
 
@@ -252,13 +246,13 @@ comandi li copierebbe tutti insieme.
 Review singola:
 
 ```text
-/trinity:workflow:3_independent-review <issue-id...> <model>
+/trinity:workflow:3_independent-review <issue-id...>
 ```
 
 oppure in loop:
 
 ```text
-/trinity:workflow:4_review-fix-loop <issue-id...> <model>
+/trinity:workflow:4_review-fix-loop <issue-id...>
 ```
 
 Fuori da una catena `auto`, dopo il prossimo passo scrivi la riga `workflow-metrics` di chiusura:

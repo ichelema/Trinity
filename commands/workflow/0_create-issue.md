@@ -229,5 +229,5 @@ no.
 Prossimo passo:
 
 ```text
-/trinity:workflow:1_create-worktree <default-branch> <issue-id...> <model>
+/trinity:workflow:1_create-worktree <default-branch> <issue-id...>
 ```

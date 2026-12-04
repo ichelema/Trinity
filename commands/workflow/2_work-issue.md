@@ -2,7 +2,7 @@
 description:
   Prende in carico una o più issue Linear e le implementa nel worktree creato allo step 1, fino alla
   PR (senza merge); con auto, dopo l'ok al piano prosegue da solo fino alla review
-argument-hint: <issue-id...> <model> [auto [review|loop]]
+argument-hint: <issue-id...> [auto [review|loop]]
 disable-model-invocation: true
 ---
 
@@ -11,9 +11,6 @@ Prendi in carico le issue Linear indicate e implementale nel worktree già creat
 
 Il worktree e il branch esistono già: **non crearli, non ricrearli, non fare checkout nel repository
 principale**.
-
-Il modello qui serve solo a identificare il worktree corretto, non a scegliere il modello di
-esecuzione.
 
 ## Validazione degli argomenti
 
@@ -25,10 +22,10 @@ chiave):
 - altrimenti, se l'ultimo token è `auto`, toglilo: `<mode>` è `auto` e `<review-mode>` è `loop`;
 - senza queste parole chiave `<mode>` è manuale.
 
-Dei token restanti l'ultimo è il modello e i precedenti sono gli issue ID (almeno uno). Se restano
-meno di 2 token, fermati e mostra:
+I token restanti sono gli issue ID (almeno uno), nella forma `<TEAM>-<numero>` (es. `ICH-72`). Se
+non resta nessun token o un token non ha quella forma, fermati e mostra:
 
-`/trinity:workflow:2_work-issue <issue-id...> <model> [auto [review|loop]]`
+`/trinity:workflow:2_work-issue <issue-id...> [auto [review|loop]]`
 
 ## Localizzazione del worktree
 
@@ -40,9 +37,9 @@ git worktree list --porcelain
 ```
 
 Cerca l'entry il cui branch termina esattamente con `/<base-name>`, dove `<base-name>` segue la
-regola dello step 1: una sola issue → `<issue-id>-<model>` (es. `improvments/ICH-72-fable`); più
-issue → prefisso team una sola volta, poi i numeri delle successive, infine il modello (es.
-`ICH-97` + `ICH-98` + `fable` → `improvments/ICH-97-98-fable`). Il match sul branch esclude da solo
+regola dello step 1: una sola issue → `<issue-id>` (es. `improvments/ICH-72`); più issue →
+prefisso team una sola volta, poi i numeri delle successive (es. `ICH-97` + `ICH-98` →
+`improvments/ICH-97-98`). Il match sul branch esclude da solo
 i worktree di review di `/4_review-fix-loop`: sono detached e non hanno una riga `branch`.
 
 Da quella entry ricava:
@@ -52,7 +49,7 @@ Da quella entry ricava:
 
 Se non esiste nessuna entry corrispondente, fermati e mostra:
 
-`/trinity:workflow:1_create-worktree <source-branch> <issue-id...> <model>`
+`/trinity:workflow:1_create-worktree <source-branch> <issue-id...>`
 
 Non cercare worktree simili, non riutilizzare un worktree di review, non lavorare nel repository
 principale.
@@ -346,7 +343,7 @@ diversa, l'attachment resta nella lingua di Git.
 
 ## Non fare il merge
 
-Fermati qui. Il passo successivo è `/trinity:workflow:2_work-simplify <issue-id...> <model>`: ogni
+Fermati qui. Il passo successivo è `/trinity:workflow:2_work-simplify <issue-id...>`: ogni
 command della catena indica il proprio passo successivo, fino alla review
 (`/trinity:workflow:3_independent-review` oppure `/trinity:workflow:4_review-fix-loop`). Il merge
 resta all'utente.
@@ -370,8 +367,7 @@ del worktree.
 In modo `auto` la tabella si stampa solo alla fine di «Modo auto». Alla fine stampa
 esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi, seguita dal
 prossimo passo e dalla riga `workflow-metrics` di chiusura: leggi e segui
-`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. `<model>` è il modello ricavato in
-«Validazione degli argomenti»:
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`:
 
 ```
 ┌────────────────────────┬──────────────────────────────────────────────────────────┐
@@ -408,7 +404,7 @@ no.
 Prossimo passo:
 
 ```text
-/trinity:workflow:2_work-simplify <issue-id...> <model>
+/trinity:workflow:2_work-simplify <issue-id...>
 ```
 
 ## Modo auto
@@ -417,7 +413,7 @@ Solo con `<mode>` = `auto`. Dopo l'ok al piano l'utente non è più davanti al P
 domande. Da lì in poi segui `${CLAUDE_PLUGIN_ROOT}/commands/issue-cycle.md`:
 
 - le regole di «Esecuzione senza presidio» e del «Registro»: crea il registro subito dopo l'ok al
-  piano, con intestazione `# 2_work-issue auto <review-mode> <model>`; «il ciclo della issue
+  piano, con intestazione `# 2_work-issue auto <review-mode>`; «il ciclo della issue
   corrente» è questa catena;
 - prima della review, «Proxy LiteLLM (solo `loop`)» e l'ultimo paragrafo di «Modello di
   implementazione»;

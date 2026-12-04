@@ -3,7 +3,7 @@ description:
   Ciclo completo e senza presidio di una o più issue Linear, una dopo l'altra; per ogni issue
   worktree, implementazione fino alla PR, semplificazione, verifica, review singola o loop di review
   e fix, pulizia dei worktree di review e commento su Linear; alla fine report. Non fa il merge.
-argument-hint: <review|loop> <source-branch> <issue-id...> [<model>]
+argument-hint: <review|loop> <source-branch> <issue-id...>
 disable-model-invocation: true
 ---
 
@@ -58,9 +58,8 @@ il merge, su richiesta dell'utente.
 ## Uso
 
 ```
-/trinity:issue-cycle review master ICH-170              # una issue, review singola, modello fable
+/trinity:issue-cycle review master ICH-170              # una issue, review singola
 /trinity:issue-cycle loop master ICH-97 ICH-98          # due issue in serie, loop review e fix
-/trinity:issue-cycle loop master ICH-97 ICH-98 opus     # modello esplicito
 ```
 
 ## Esecuzione senza presidio
@@ -102,13 +101,12 @@ Dividi `$ARGUMENTS` in token separati da spazi:
 
 - il primo token è la modalità di review: `review` (step 3) oppure `loop` (step 4);
 - il secondo token è il source branch;
-- gli issue ID sono i token successivi nella forma `<TEAM>-<numero>` (es. `ICH-97`), almeno uno;
-- un token dopo l'ultimo issue ID è il modello; se manca, usa `fable`.
+- gli issue ID sono i token successivi nella forma `<TEAM>-<numero>` (es. `ICH-97`), almeno uno.
 
 Se la modalità non è `review` o `loop`, se non c'è nessun issue ID o se resta un token non
 classificato, fermati e mostra:
 
-`/trinity:issue-cycle <review|loop> <source-branch> <issue-id...> [<model>]`
+`/trinity:issue-cycle <review|loop> <source-branch> <issue-id...>`
 
 ## Registro
 
@@ -118,7 +116,7 @@ compatta la conversazione. Crealo subito dopo la validazione degli argomenti:
 ```bash
 log_dir="$HOME/.claude/tmp/issue-cycle"; mkdir -p "$log_dir"
 log="$(mktemp "$log_dir/$(date +%Y%m%d-%H%M)-<issue-id...>-XXXXXX.md")" || exit 1
-printf '# issue-cycle %s %s %s\n' "<review|loop>" "<source-branch>" "<model>" > "$log"
+printf '# issue-cycle %s %s\n' "<review|loop>" "<source-branch>" > "$log"
 ```
 
 Ogni «annota» di questo command significa: aggiungi subito una riga al registro, nel momento in cui
@@ -160,16 +158,13 @@ fermati.
 
 ### Modello di implementazione
 
-`<model>` non sceglie il modello di esecuzione: come negli step, è l'etichetta del worktree e del
-branch. L'implementazione la fa questa sessione, anche quando la delega a `trinity:implementer`:
-l'agente eredita il modello della sessione. Se il modello della sessione non corrisponde a
-`<model>`, prosegui e annotalo come `[decisione]`.
+L'implementazione la fa questa sessione, anche quando la delega a `trinity:implementer`: l'agente
+eredita il modello della sessione.
 
 Se la review gira su `trinity:reviewer` (in `loop` sempre, in `review` solo nel ripiego) e la
 sessione gira sullo stesso modello (Opus, se non gli passi `model`), annota come `[decisione]` che
-quella review gira sullo stesso modello che ha scritto il codice ed è meno indipendente: conta il
-modello della sessione, non `<model>`. In `loop` questo controllo sostituisce quello su `<model>`
-di `4_review-fix-loop.md`.
+quella review gira sullo stesso modello che ha scritto il codice ed è meno indipendente. In `loop`
+questo controllo sostituisce quello di `4_review-fix-loop.md`.
 
 ### Proxy LiteLLM
 
@@ -208,7 +203,7 @@ output di `pwd` come prova dell'uscita di sessione.
 ### Step 1 — worktree
 
 Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/1_create-worktree.md` con
-`<source-branch> <issue-id> <model>`. Se il prefisso è ambiguo, usa `improvments` e annotalo come
+`<source-branch> <issue-id>`. Se il prefisso è ambiguo, usa `improvments` e annotalo come
 `[decisione]`.
 Mostra la tabella finale senza il blocco «Prossimo passo».
 
@@ -219,7 +214,7 @@ con un semplice `cd`.
 
 ### Step 2 — implementazione e PR
 
-Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/2_work-issue.md` con `<issue-id> <model>`.
+Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/2_work-issue.md` con `<issue-id>`.
 Con le regole senza presidio:
 
 - mostra il piano e prosegui senza attendere l'ok;
@@ -242,13 +237,13 @@ Mostra la tabella finale senza il blocco «Prossimo passo».
 ### Step 2b — semplificazione
 
 Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/2_work-simplify.md` con
-`<issue-id> <model>`. Se i test sono rossi già prima di iniziare, salta lo step e annotalo come
+`<issue-id>`. Se i test sono rossi già prima di iniziare, salta lo step e annotalo come
 `[questione]`: non è un'interruzione. Non uscire dal worktree al termine dello
 step, anche se il file dello step prevede un'uscita standalone.
 
 ### Step 2c — verifica
 
-Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/2_work-verify.md` con `<issue-id> <model>`.
+Leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/2_work-verify.md` con `<issue-id>`.
 Non salvare la ricetta: lasciala nel report e annotala come `[decisione]`. Con `BLOCKED` annota il
 verdetto come `[questione]` e prosegui: l'app non è stata provata. Con `SKIP` il verdetto va solo
 nella riga `[esito]`. Con `FAIL` interrompi il ciclo della issue (caso grave 5).
@@ -261,7 +256,7 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
 
 - `review`: lancia il reviewer come dice la sezione «Lancio del reviewer» di
   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`, in modo `hard` e con gli
-  argomenti `<issue-id> <model>`: `litellm-bridge:reviewer` su GPT, verify su Opus e una sola
+  argomenti `<issue-id>`: `litellm-bridge:reviewer` su GPT, verify su Opus e una sola
   ripartenza su `trinity:reviewer` se GPT non risponde. Prima della ripartenza rimuovi il worktree
   di review con la procedura dello step 5. Annota ogni ripiego su Opus come `[decisione]`. Il
   subagente crea il worktree di review e lo lascia: lo rimuovi tu allo step 5.
@@ -271,7 +266,7 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
   implementazione con `EnterWorktree(path: "<wt-path>")` ed esci con
   `ExitWorktree(action: "keep")` dopo il push, prima dello step 5.
 - `loop`: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md` con
-  `<issue-id> <model>`. Un finding che non si risolve con un fix minimo va annotato come
+  `<issue-id>`. Un finding che non si risolve con un fix minimo va annotato come
   `[questione]`, non in una domanda. Entrate e uscite dal worktree di implementazione
   le gestisce `4_review-fix-loop.md`: alla fine la sessione è fuori.
 

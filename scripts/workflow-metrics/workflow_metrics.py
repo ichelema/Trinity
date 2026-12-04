@@ -47,6 +47,7 @@ METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
 # dell'agente. [gpt-model: …] è il nome della riga fino al 2026-12-04: resta per i transcript storici.
 GPT_MODEL_RE = re.compile(r"^\s*\[(?:litellm|gpt)-model:\s*(claude-[\w.-]+)\s*\]", re.M)
 CREATE_COMMAND = "1_create-worktree"
+WORK_COMMAND = "2_work-issue"
 EFFORTS = {"Low", "Medium", "High"}
 # Il file dei record nel progetto, scritto da commands/workflow/5_remove-worktree.md.
 RECORDS_FILE = "memory/metriche.jsonl"
@@ -122,12 +123,10 @@ def issues_in(text: str) -> list[str]:
     return found
 
 
-def parse_branch(branch: str) -> tuple[list[str], str | None]:
-    """`<prefix>/<ISSUES>-<model>` -> (issue, modello)."""
+def parse_branch(branch: str) -> list[str]:
+    """`<prefix>/<ISSUES>` -> issue. Nei branch storici segue l'etichetta del modello (`…-opus`)."""
     m = ISSUE_RE.search(branch)
-    if not m:
-        return [], None
-    return issues_in(m.group(0)), branch[m.end():].lstrip("-") or None
+    return issues_in(m.group(0)) if m else []
 
 
 def message_text(line: dict) -> str:
@@ -562,6 +561,17 @@ def phase_record(seg: dict) -> dict:
     }
 
 
+def work_model(segments: list[dict]) -> str | None:
+    """Il modello che ha scritto il codice: quello della sessione con più token di output in
+    2_work-issue. I subagenti non contano: trinity:implementer eredita il modello della sessione."""
+    output: Counter = Counter()
+    for seg in segments:
+        if seg["command"] == WORK_COMMAND:
+            for model, counts in seg["tokens"].items():
+                output[model] += counts["output"]
+    return output.most_common(1)[0][0] if output else None
+
+
 def effort_estimate(segments: list[dict]) -> str | None:
     """L'effort dell'ultima riga valida di 1_create-worktree."""
     efforts = [m.get("effort") for s in segments if s["command"] == CREATE_COMMAND for m in s["metrics"]]
@@ -613,7 +623,7 @@ def build_record(repo: str, pr: dict, project: Path, linear_nodes: dict, trinity
         "pr": pr["number"],
         "issues": pr["issues"],
         "branch": pr["branch"],
-        "model": pr["model"],
+        "model": work_model(segments),
         "title_type": title.group(1) if title else None,
         "title_scope": title.group(2) if title else None,
         "linear": [linear_entry(i, linear_nodes.get(i)) for i in pr["issues"]],
@@ -673,10 +683,9 @@ def list_prs(repo: str) -> list[dict] | None:
         if merged is None:
             continue
         branch = item.get("headRefName") or ""
-        issues, model = parse_branch(branch)
         prs.append({
             "number": item["number"], "title": item.get("title"), "branch": branch,
-            "issues": issues, "model": model, "created_at": item.get("createdAt"),
+            "issues": parse_branch(branch), "created_at": item.get("createdAt"),
             "merged_at": item.get("mergedAt"), "merged": merged, "segments": [],
         })
     return sorted(prs, key=lambda p: p["number"])

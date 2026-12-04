@@ -2,7 +2,7 @@
 description:
   Review avversaria indipendente e read-only dell'implementazione di una o più issue Linear, poi
   chiede se fixare i finding
-argument-hint: <issue-id...> <model> [hard|soft]
+argument-hint: <issue-id...> [hard|soft]
 disable-model-invocation: true
 ---
 
@@ -17,16 +17,12 @@ segue è `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md`: tu non d
 ## Validazione degli argomenti
 
 Dividi `$ARGUMENTS` in token separati da spazi. Se l'ultimo token è `hard` o `soft` (maiuscole o
-minuscole), è `<mode>`: toglilo dalla lista. Senza questo token `<mode>` è `hard`. Dei token
-restanti:
+minuscole), è `<mode>`: toglilo dalla lista. Senza questo token `<mode>` è `hard`. I token
+restanti sono gli issue ID (almeno uno), nella forma `<TEAM>-<numero>` (es. `ICH-72`).
 
-- l'ultimo è `<model>`: l'etichetta del modello nel nome del worktree e del branch (es. `fable`),
-  non il modello che esegue la review;
-- i precedenti sono gli issue ID (almeno uno).
+Se non resta nessun token o un token non ha quella forma, fermati e mostra:
 
-Se restano meno di 2 token, fermati e mostra:
-
-`/trinity:workflow:3_independent-review <issue-id...> <model> [hard|soft]`
+`/trinity:workflow:3_independent-review <issue-id...> [hard|soft]`
 
 Non tentare di dedurre la issue dal branch corrente o dalla cronologia Git.
 
@@ -34,7 +30,7 @@ Non tentare di dedurre la issue dal branch corrente o dalla cronologia Git.
 
 Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 (`git worktree list --porcelain`, branch che termina esattamente con `/<base-name>`, con
-`<base-name>` ricavato dagli issue ID e da `<model>`): ne ottieni `<wt-path>` e `<branch>`.
+`<base-name>` ricavato dagli issue ID): ne ottieni `<wt-path>` e `<branch>`.
 `<wt-name>` è l'ultima parte di `<wt-path>`. Se il worktree non esiste, fermati.
 
 ## Lancio del reviewer
@@ -50,7 +46,7 @@ LiteLLM. `<mode>` sceglie l'effort del reviewer e il modello del verify:
 In tutti e due i modi il verify gira su un modello diverso da quello del reviewer.
 
 Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di
-seguirlo con gli argomenti `<issue-id...> <model>`. Non creare tu il worktree di review: lo crea il
+seguirlo con gli argomenti `<issue-id...>`. Non creare tu il worktree di review: lo crea il
 subagente.
 
 Se `litellm-bridge:reviewer` non è tra i subagent_type disponibili, o il subagente restituisce un

@@ -65,10 +65,22 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(wm.issues_in("master ICH-72 gpt-5.6-sol auto loop"), ["ICH-72"])
 
     def test_branch(self):
-        self.assertEqual(wm.parse_branch("improvments/ICH-605-opus"), (["ICH-605"], "opus"))
-        self.assertEqual(wm.parse_branch("improvments/ICH-97-98-fable"), (["ICH-97", "ICH-98"], "fable"))
-        self.assertEqual(wm.parse_branch("bug/ICH-72-gpt-5.6-sol"), (["ICH-72"], "gpt-5.6-sol"))
-        self.assertEqual(wm.parse_branch("feature/x"), ([], None))
+        self.assertEqual(wm.parse_branch("improvments/ICH-605"), ["ICH-605"])
+        self.assertEqual(wm.parse_branch("improvments/ICH-97-98"), ["ICH-97", "ICH-98"])
+        # Branch storici, con l'etichetta del modello in fondo.
+        self.assertEqual(wm.parse_branch("improvments/ICH-97-98-fable"), ["ICH-97", "ICH-98"])
+        self.assertEqual(wm.parse_branch("bug/ICH-72-gpt-5.6-sol"), ["ICH-72"])
+        self.assertEqual(wm.parse_branch("feature/x"), [])
+
+    def test_work_model_is_the_session_model_with_most_output_in_2_work_issue(self):
+        def seg(command: str, output: dict) -> dict:
+            return {"command": command, "tokens": {m: {"output": n} for m, n in output.items()}}
+        segments = [seg("1_create-worktree", {"claude-opus-5-5": 500}),
+                    seg("2_work-issue", {"claude-fable-5-2": 30, "claude-opus-5-5": 20}),
+                    seg("2_work-issue", {"claude-fable-5-2": 10}),
+                    seg("4_review-fix-loop", {"claude-opus-5-5": 900})]
+        self.assertEqual(wm.work_model(segments), "claude-fable-5-2")
+        self.assertIsNone(wm.work_model(segments[:1]))
 
     def test_save_records_keeps_other_lines_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -166,7 +178,7 @@ class MainTests(unittest.TestCase):
             command("2026-11-01T10:00:00Z", "3_independent-review", f"ICH-1 opus soft {SECRET}"),
             assistant("2026-11-01T10:01:00Z", "r1", 10, content=launch),
             assistant("2026-11-01T10:30:00Z", "r2", 20),
-            command("2026-11-01T11:00:00Z", "2_work-issue", "ICH-2-3 opus"),
+            command("2026-11-01T11:00:00Z", "2_work-issue", "ICH-2-3"),
             assistant("2026-11-01T11:02:00Z", "r3", 40),
         ])
         subagents = folder / "sess" / "subagents"
@@ -190,7 +202,7 @@ class MainTests(unittest.TestCase):
             {"number": 1, "title": "fix(ui): a", "createdAt": "2026-11-01T09:30:00Z", "mergedAt": "2026-11-01T10:50:00Z",
              "headRefName": "bug/ICH-1-opus", "baseRefName": "master"},
             {"number": 2, "title": "feat: b", "createdAt": "2026-11-01T11:10:00Z", "mergedAt": "2026-11-01T12:00:00Z",
-             "headRefName": "improvments/ICH-2-3-opus", "baseRefName": "master"},
+             "headRefName": "improvments/ICH-2-3", "baseRefName": "master"},
         ]
         details = {"additions": 5, "deletions": 1, "changedFiles": 2, "commits": [{}, {}],
                    "statusCheckRollup": [{"__typename": "CheckRun", "conclusion": "SUCCESS"},
@@ -205,6 +217,7 @@ class MainTests(unittest.TestCase):
         self.assertNotIn(SECRET, err)
         first, second = records
 
+        self.assertIsNone(first["model"])  # nessuna fase 2_work-issue: l'etichetta `opus` del branch non conta
         self.assertEqual(first["title_type"], "fix")
         self.assertEqual(first["title_scope"], "ui")
         self.assertEqual(first["linear"], [{"id": "ICH-1", "estimate": 2, "priority": 3, "labels": ["Bug"]}])
@@ -220,6 +233,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(first["workflow"]["claude_code_version"], "2.1.0")
 
         self.assertEqual(second["issues"], ["ICH-2", "ICH-3"])
+        self.assertEqual(second["model"], "claude-opus-5-5")  # la sessione, non il subagente su Sonnet
         [phase] = second["phases"]
         self.assertEqual(phase["command"], "2_work-issue")
         self.assertEqual(phase["tokens"]["claude-opus-5-5"]["output"], 40)

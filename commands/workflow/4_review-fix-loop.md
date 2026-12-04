@@ -2,7 +2,7 @@
 description:
   Due review indipendenti in parallelo (trinity:reviewer di default su Opus, litellm-bridge:reviewer
   su GPT) su worktree isolati, loop di fix minimi e report finale
-argument-hint: <issue-id...> <model>
+argument-hint: <issue-id...>
 disable-model-invocation: true
 ---
 
@@ -18,19 +18,13 @@ worktree e dillo all'utente. Fa eccezione un command che ti fa seguire questo fi
 review `opus`, come `/trinity:issue-cycle` quando GPT non è raggiungibile: crea, lancia e
 rimuovi solo il worktree `review+<base-name>-opus` e usa solo il suo report.
 
-L'ultimo argomento è il modello: identifica il worktree di implementazione creato da
-`/1_create-worktree` (e quindi il branch della PR). Non sceglie il modello di esecuzione.
-
 ## Validazione degli argomenti
 
-Dividi `$ARGUMENTS` in token separati da spazi:
+Dividi `$ARGUMENTS` in token separati da spazi: sono gli issue ID (almeno uno), nella forma
+`<TEAM>-<numero>` (es. `ICH-72`). Se non c'è nessun token o un token non ha quella forma, fermati e
+mostra:
 
-- l'ultimo token è il modello di implementazione;
-- i token precedenti sono gli issue ID (almeno uno).
-
-Se i token sono meno di 2, fermati e mostra:
-
-`/trinity:workflow:4_review-fix-loop <issue-id...> <model>`
+`/trinity:workflow:4_review-fix-loop <issue-id...>`
 
 ## Localizzazione del worktree e della PR
 
@@ -41,9 +35,9 @@ git worktree list --porcelain
 ```
 
 Cerca l'entry il cui branch termina esattamente con `/<base-name>`, dove `<base-name>` segue la
-regola dello step 1: una sola issue → `<issue-id>-<model>` (es. `improvments/ICH-84-fable`); più
-issue → prefisso team una sola volta, poi i numeri delle successive, infine il modello (es.
-`improvments/ICH-97-98-fable`). Da quella entry ricava `<wt-path>` e `<branch>`.
+regola dello step 1: una sola issue → `<issue-id>` (es. `improvments/ICH-84`); più issue →
+prefisso team una sola volta, poi i numeri delle successive (es. `improvments/ICH-97-98`). Da quella
+entry ricava `<wt-path>` e `<branch>`.
 
 Se non esiste, fermati: il worktree di implementazione va creato prima con `/1_create-worktree`.
 
@@ -95,7 +89,7 @@ Per ogni round:
    Se una delle directory esiste già (round precedente non ripulito), fermati. Non toccare il file
    `.git` dentro i worktree.
 2. Fai eseguire la review sui due worktree in parallelo, uno per reviewer, con argomenti
-   `<issue-id...> <model> <review-wt-path>`. Ogni reviewer scrive i file di appoggio solo in
+   `<issue-id...> <review-wt-path>`. Ogni reviewer scrive i file di appoggio solo in
    `<review-wt-path>/.review-tmp/`, mai altrove.
    - review `opus`: tool Agent con `subagent_type: trinity:reviewer`; nel prompt digli di leggere
      `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con quegli
@@ -118,10 +112,11 @@ Per ogni round:
    se regge, metti il candidato in `REFUTED` citando la riga che lo prova; se non regge,
    riproponilo e spiega perché il motivo non vale più».
 
-   Lancia le due Agent nello stesso messaggio, così girano in parallelo. Se `<model>` coincide con
-   il modello di una delle due review (`gpt`, oppure quello di `trinity:reviewer`: `opus` o il
-   `model` che gli hai passato), segnalalo: quella review gira sullo stesso modello che ha scritto
-   il codice ed è meno indipendente.
+   Lancia le due Agent nello stesso messaggio, così girano in parallelo. Se il modello di questa
+   sessione coincide con il modello di una delle due review (`gpt`, oppure quello di
+   `trinity:reviewer`: `opus` o il `model` che gli hai passato), segnalalo: quella review gira
+   sullo stesso modello che scrive i fix, e di solito anche il codice dello step 2, ed è meno
+   indipendente.
 
 3. Raccogli i due report. I reviewer scrivono il report descritto in `subagents/review.md`,
    con le prove che servono al triage. Se manca un report

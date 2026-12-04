@@ -127,8 +127,10 @@ Il sistema risponde a tre domande:
 ### Command di Trinity
 
 - `1_create-worktree` crea il branch `<prefix>/<base-name>` e il worktree
-  `.claude/worktrees/<prefix>+<base-name>`. `<base-name>` è `<issue-id>-<model>`, oppure
-  `ICH-97-98-<model>` per più issue. Il nome del branch di una PR contiene quindi issue e modello.
+  `.claude/worktrees/<prefix>+<base-name>`. `<base-name>` è `<issue-id>`, oppure `ICH-97-98` per
+  più issue. Fino al 2026-12-04 finiva con un'etichetta del modello scritta dall'utente
+  (`ICH-605-opus`), che in 3 PR su 25 non corrispondeva al modello reale: lo script legge le issue
+  da tutti e due i formati e non usa l'etichetta.
 - `1_create-worktree` stima l'effort (`Low`, `Medium`, `High`, con il motivo) e lo stampa nella
   tabella finale. Il valore oggi esiste solo come testo nella sessione.
 - `3_independent-review`, «Formato breve»: la tabella dei finding ha severità ed esito
@@ -171,7 +173,7 @@ repo: ichelema/notcursesruby
 pr: 48
 issues: [ICH-605]                # dal nome del branch
 branch: improvments/ICH-605-opus
-model: opus                      # dal nome del branch; null senza issue nel branch
+model: claude-opus-5-5           # più token di output in 2_work-issue; null senza quella fase
 title_type: perf                 # dal titolo della PR; null senza Conventional Commits
 title_scope: ui
 linear:                          # una voce per issue; valori null se Linear non risponde
@@ -265,11 +267,12 @@ progetto. Nessun command cambia.
 **Passi.**
 
 1. Leggi da GitHub le PR mergiate e, per ogni PR, dimensioni, commit ed esito della CI.
-2. Ricava issue e modello dal nome del branch.
+2. Ricava le issue dal nome del branch.
 3. Leggi da Linear stima, priorità e label di ogni issue.
 4. Trova le sessioni della PR nei transcript, con le regole di «Record».
 5. Somma i token per fase e per modello, un `usage` per `requestId`, con i transcript dei
-   subagenti.
+   subagenti. Il `model` del record è il modello della sessione con più token di output in
+   `2_work-issue`.
 6. Annota le tre versioni del workflow.
 7. Scrivi un record per riga. Per i dati assenti scrivi `null`.
 
