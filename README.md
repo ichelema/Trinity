@@ -262,9 +262,13 @@ Il parametro `model` del tool Agent accetta solo gli alias Claude: il file fissa
 predefinito e la riga `[gpt-model: <alias>]` nel prompt del subagente lo cambia per quella sola
 chiamata (es. `[gpt-model: claude-gpt-6-2-astra-max]`, anche solo per cambiare effort; per Gemini
 4 Neon `[gpt-model: claude-gemini-4-neon]` e per DeepSeek Flash `[gpt-model: claude-deepseek-flash]`,
-che senza livello nell'alias non mandano `thinking`). La mod accetta solo alias `claude-gpt-*`,
-`claude-gemini-*` e `claude-deepseek-*`; un alias assente dal proxy dà un errore LiteLLM visibile.
-Un alias con altro prefisso viene ignorato in silenzio e resta il modello predefinito. La mod unisce
+che senza livello nell'alias non mandano `thinking`). La mod legge gli alias validi a inizio sessione
+da `GET /v1/models` del proxy, tolti gli alias Claude (`claude-opus`, `claude-sonnet`, `claude-haiku`,
+`claude-fable` e varianti) che i launcher usano per rimappare i modelli: un modello aggiunto a
+LiteLLM vale per l'override senza toccare la mod. Un alias non valido ferma il passo con un errore
+`[gpt-bridge]` che elenca gli alias disponibili, senza chiamare LiteLLM. Se il proxy non risponde a
+inizio sessione vale ogni alias `claude-*` non Claude, e un alias assente dal proxy dà un errore
+LiteLLM visibile. La mod unisce
 i messaggi assistant consecutivi del transcript: DeepSeek, con il reasoning sempre attivo, risponde
 400 (`content[].thinking … must be passed back`) se testo e `tool_use` dello stesso passo arrivano separati. Se la mod non è caricata, i gemelli non esistono e i
 command che li usano si fermano.
