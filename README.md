@@ -261,8 +261,12 @@ LiteLLM qualsiasi (`claude-gpt-6-2-sol-high`, `-xhigh`, `-max`…): l'effort vie
 Il parametro `model` del tool Agent accetta solo gli alias Claude: il file fissa il modello
 predefinito e la riga `[gpt-model: <alias>]` nel prompt del subagente lo cambia per quella sola
 chiamata (es. `[gpt-model: claude-gpt-6-2-astra-max]`, anche solo per cambiare effort; per Gemini
-4 Neon `[gpt-model: claude-gemini-4-neon]`, che senza livello nell'alias non manda `thinking`). La mod
-accetta solo alias `claude-gpt-*` e `claude-gemini-*`; un alias assente dal proxy dà un errore LiteLLM visibile. Se la mod non è caricata, i gemelli non esistono e i
+4 Neon `[gpt-model: claude-gemini-4-neon]` e per DeepSeek Flash `[gpt-model: claude-deepseek-flash]`,
+che senza livello nell'alias non mandano `thinking`). La mod accetta solo alias `claude-gpt-*`,
+`claude-gemini-*` e `claude-deepseek-*`; un alias assente dal proxy dà un errore LiteLLM visibile.
+Un alias con altro prefisso viene ignorato in silenzio e resta il modello predefinito. La mod unisce
+i messaggi assistant consecutivi del transcript: DeepSeek, con il reasoning sempre attivo, risponde
+400 (`content[].thinking … must be passed back`) se testo e `tool_use` dello stesso passo arrivano separati. Se la mod non è caricata, i gemelli non esistono e i
 command che li usano si fermano.
 
 Il nome è **derivato dall'id** del modello, non confrontato con una lista: per aggiungere un
