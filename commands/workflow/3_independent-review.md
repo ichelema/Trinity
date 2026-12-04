@@ -39,7 +39,7 @@ Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 
 ## Lancio del reviewer
 
-Lancia il tool Agent con `subagent_type: gpt-bridge:reviewer`: il subagente gira su GPT via proxy
+Lancia il tool Agent con `subagent_type: litellm-bridge:reviewer`: il subagente gira su GPT via proxy
 LiteLLM. `<mode>` sceglie l'effort del reviewer e il modello del verify:
 
 - `hard`: aggiungi al prompt la riga `[litellm-model: claude-gpt-6-2-sol-xhigh]` e «Per il verify usa
@@ -53,8 +53,8 @@ Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/r
 seguirlo con gli argomenti `<issue-id...> <model>`. Non creare tu il worktree di review: lo crea il
 subagente.
 
-Se `gpt-bridge:reviewer` non è tra i subagent_type disponibili, o il subagente restituisce un
-errore del proxy (`[gpt-bridge] …`) o un testo vuoto al posto del report, rilancia una sola volta
+Se `litellm-bridge:reviewer` non è tra i subagent_type disponibili, o il subagente restituisce un
+errore del proxy (`[litellm-bridge] …`) o un testo vuoto al posto del report, rilancia una sola volta
 con `subagent_type: trinity:reviewer`, senza `model`, `effort` e riga sul verify (Opus, effort
 `high`). Prima del rilancio, se il worktree `review+<base-name>` esiste già, rimuovilo con i passi
 1 e 2 di «Dopo il report». Nel report scrivi in una riga che la review è girata su Opus perché

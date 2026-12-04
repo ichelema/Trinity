@@ -1,6 +1,6 @@
 ---
 description:
-  Due review indipendenti in parallelo (trinity:reviewer di default su Opus, gpt-bridge:reviewer
+  Due review indipendenti in parallelo (trinity:reviewer di default su Opus, litellm-bridge:reviewer
   su GPT) su worktree isolati, loop di fix minimi e report finale
 argument-hint: <issue-id...> <model>
 disable-model-invocation: true
@@ -11,8 +11,8 @@ applica i fix dei finding reali in un loop di al massimo 3 round. In uscita, smi
 residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un report sintetico.
 
 Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer`, di
-default su Opus, e `gpt-bridge:reviewer` sul modello GPT fissato da `litellm-model` in
-`agents/reviewer.md` (via proxy LiteLLM, servito dalla mod gpt-bridge). Se `gpt-bridge:reviewer`
+default su Opus, e `litellm-bridge:reviewer` sul modello GPT fissato da `litellm-model` in
+`agents/reviewer.md` (via proxy LiteLLM, servito dalla mod litellm-bridge). Se `litellm-bridge:reviewer`
 non compare tra i subagent_type disponibili, la mod non è caricata: fermati prima di creare i
 worktree e dillo all'utente. Fa eccezione un command che ti fa seguire questo file e chiede la sola
 review `opus`, come `/trinity:issue-cycle` quando GPT non è raggiungibile: crea, lancia e
@@ -105,7 +105,7 @@ Per ogni round:
      resta solo l'etichetta di questa review e del suo worktree. Se così questo reviewer gira su
      Sonnet, aggiungi al suo prompt «Per il verify usa `model: opus`»: il verify gira su un
      modello diverso da quello del reviewer;
-   - review `gpt`: tool Agent con `subagent_type: gpt-bridge:reviewer`, stesso prompt della review
+   - review `gpt`: tool Agent con `subagent_type: litellm-bridge:reviewer`, stesso prompt della review
      `opus`, senza la riga sul verify. Il subagente gira su GPT via proxy LiteLLM con tool e
      permessi nativi, e compare nel pannello degli agenti come l'altro.
 

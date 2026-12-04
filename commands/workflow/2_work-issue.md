@@ -256,7 +256,7 @@ Sonnet, fallo tu: fast-worker è lo stesso modello, e implementer eredita il suo
 che le istruzioni del tuo modello dicono di fare da te (concorrenza, sicurezza, migrazioni di dati,
 macchine a stati, API pubbliche).
 Il lavoro ripetitivo in volume con una regola esatta va a trinity:bulk-worker.
-Per una decisione di design con trade-off reali, chiedi lo stesso quesito anche a gpt-bridge:deep-reasoner
+Per una decisione di design con trade-off reali, chiedi lo stesso quesito anche a litellm-bridge:deep-reasoner
 (GPT via LiteLLM, se disponibile) e confronta le due conclusioni prima di scegliere.
 
 Mantieni tutte le modifiche entro lo scope delle issue. Ogni riga modificata deve essere

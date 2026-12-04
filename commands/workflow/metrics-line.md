@@ -52,8 +52,8 @@ workflow-metrics: {"command":"2_work-simplify"}
 
 | Campo | Valore |
 | --- | --- |
-| `type` | il `subagent_type` lanciato: `trinity:reviewer` o `gpt-bridge:reviewer` |
-| `model` | il `model` passato al tool Agent; per `gpt-bridge:reviewer` l'alias della riga `[litellm-model: …]` del prompt o, senza, il `litellm-model` di `agents/reviewer.md`; negli altri casi il modello della definizione dell'agente |
+| `type` | il `subagent_type` lanciato: `trinity:reviewer` o `litellm-bridge:reviewer` |
+| `model` | il `model` passato al tool Agent; per `litellm-bridge:reviewer` l'alias della riga `[litellm-model: …]` del prompt o, senza, il `litellm-model` di `agents/reviewer.md`; negli altri casi il modello della definizione dell'agente |
 | `verdict` | il verdetto del report: `APPROVABILE`, `APPROVABILE CON RISERVE`, `NON APPROVABILE` o `BLOCCATO: INFORMAZIONI INSUFFICIENTI` |
 | `findings` | i finding del report per severità, con tutte e quattro le chiavi: `{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2}` |
 | `confirmed`, `plausible` | i finding con esito `CONFIRMED` e `PLAUSIBLE` |
@@ -72,7 +72,7 @@ i conteggi sono `null`.
 | `reviewers` | una lista con il reviewer; con il ripiego su Opus, prima GPT con `verdict` e conteggi `null`, poi Opus |
 
 ```text
-workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"gpt-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
+workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
 ```
 
 ## `4_review-fix-loop`
@@ -91,5 +91,5 @@ Una riga per round, in ordine:
 due i reviewer conta una volta.
 
 ```text
-workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"opus","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"gpt-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
+workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"opus","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
 ```

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SessionStart hook — apre il tunnel SSH verso LiteLLM sulla VPS, usato dalla mod
-# gpt-bridge su 127.0.0.1:4000. Sui PC LITELLM_SSH_TUNNEL=<host ssh>; sulla VPS la
+# litellm-bridge su 127.0.0.1:4000. Sui PC LITELLM_SSH_TUNNEL=<host ssh>; sulla VPS la
 # variabile non c'e' e LiteLLM risponde gia' in locale.
 # La chiave dell'host e' limitata sulla VPS a permitopen="127.0.0.1:4000".
 # Esce SEMPRE 0: non deve mai bloccare/fallire la sessione.
@@ -40,5 +40,5 @@ while [ "$SECONDS" -lt "$DEADLINE_SECS" ]; do
     ready && exit 0
 done
 
-echo "LiteLLM non raggiungibile (tunnel: $LITELLM_SSH_TUNNEL): agenti gpt-bridge non disponibili in questa sessione. Se la porta 4000 e' occupata da un altro processo, chiudilo."
+echo "LiteLLM non raggiungibile (tunnel: $LITELLM_SSH_TUNNEL): agenti litellm-bridge non disponibili in questa sessione. Se la porta 4000 e' occupata da un altro processo, chiudilo."
 exit 0

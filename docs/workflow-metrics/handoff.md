@@ -47,7 +47,7 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 - 2026-12-01: un tratto finisce anche al primo messaggio dell'utente dopo una riga
   `workflow-metrics` del suo command, e `2_work-issue`, `2_work-simplify`, `2_work-verify` e
   `5_remove-worktree` scrivono una riga di chiusura con il solo `command`. I token di un gemello
-  `gpt-bridge:*` con la riga `[litellm-model: …]` vanno all'alias della riga. Regole in
+  `litellm-bridge:*` con la riga `[litellm-model: …]` vanno all'alias della riga. Regole in
   [piano.md](piano.md), «Record»; 16 test verdi in `test_workflow_metrics.py`. I record già salvati
   restano con le regole vecchie.
 

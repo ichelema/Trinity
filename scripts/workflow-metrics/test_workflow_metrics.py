@@ -390,15 +390,15 @@ class MainTests(unittest.TestCase):
         override = "[litellm-model: claude-deepseek-flash]\n\nLeggi review.md"
         # Il transcript registra il litellm-model dell'agente anche quando la mod usa la riga del prompt.
         agents = {
-            "g1": ("gpt-bridge:reviewer", "toolu_G1", override),
-            "g2": ("gpt-bridge:reviewer", "toolu_G2", "Leggi review.md"),
-            # La riga vale solo per i gemelli gpt-bridge.
+            "g1": ("litellm-bridge:reviewer", "toolu_G1", override),
+            "g2": ("litellm-bridge:reviewer", "toolu_G2", "Leggi review.md"),
+            # La riga vale solo per i gemelli litellm-bridge.
             "t1": ("trinity:reviewer", "toolu_T1", override),
-            # Nome della riga nei transcript storici.
+            # Nomi della mod e della riga nei transcript storici.
             "g3": ("gpt-bridge:reviewer", "toolu_G3", "[gpt-model: claude-gpt-6-2-sol-xhigh]\n\nLeggi review.md"),
         }
         for agent_id, (kind, tool_use, prompt) in agents.items():
-            model = "claude-gemini-4-neon" if kind.startswith("gpt-bridge") else "claude-fable-5-2"
+            model = "claude-gemini-4-neon" if kind.startswith(("litellm-bridge", "gpt-bridge")) else "claude-fable-5-2"
             write_jsonl(subagents / f"agent-{agent_id}.jsonl", [
                 user("2026-11-01T10:01:01Z", prompt),
                 assistant("2026-11-01T10:02:00Z", f"q_{agent_id}", 7, model=model),

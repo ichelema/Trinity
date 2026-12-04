@@ -235,8 +235,8 @@ Regole per assegnare le righe di un transcript a una PR, come le applica lo scri
   per `requestId` in tutto il progetto.
 - Un subagente va al tratto del suo `toolUseId`; senza, al tratto del padre (`parentAgentId`) o a
   quello in cui comincia.
-- Un gemello `gpt-bridge:*` con la riga `[litellm-model: <alias>]` nel primo messaggio gira su quel
-  modello: la mod gpt-bridge la legge, ma il transcript e il `.meta.json` registrano il
+- Un gemello `litellm-bridge:*` con la riga `[litellm-model: <alias>]` nel primo messaggio gira su quel
+  modello: la mod litellm-bridge la legge, ma il transcript e il `.meta.json` registrano il
   `litellm-model` dell'agente. Lo script assegna token e `model` all'alias della riga (giri 2 e 3 di
   ratacharm #26: GPT-6.2 Sol `xhigh`, registrati come Gemini 4 Neon).
 - `active_minutes` somma gli intervalli tra righe consecutive, ognuno limitato a 5 minuti: il tempo

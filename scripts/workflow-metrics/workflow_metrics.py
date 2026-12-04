@@ -42,8 +42,8 @@ ARGS_RE = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
 # Riga fissa dei report: commands/workflow/metrics-line.md.
 METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
-# Riga che la mod gpt-bridge legge nel primo messaggio del subagente per scegliere il modello
-# (~/.claude/mods/gpt-bridge/hooks/register.ts). Il transcript registra comunque il litellm-model
+# Riga che la mod litellm-bridge legge nel primo messaggio del subagente per scegliere il modello
+# (~/.claude/mods/litellm-bridge/hooks/register.ts). Il transcript registra comunque il litellm-model
 # dell'agente. [gpt-model: …] è il nome della riga fino al 2026-12-04: resta per i transcript storici.
 GPT_MODEL_RE = re.compile(r"^\s*\[(?:litellm|gpt)-model:\s*(claude-[\w.-]+)\s*\]", re.M)
 CREATE_COMMAND = "1_create-worktree"
@@ -318,7 +318,8 @@ def load_subagents(directory: Path) -> dict[str, dict]:
                 prompt = message_text(line)
             count_usage(tokens, line, seen)
         override = GPT_MODEL_RE.search(prompt or "")
-        if override and str(meta.get("agentType", "")).startswith("gpt-bridge:"):
+        # gpt-bridge: nome della mod fino al 2026-12-04, per i transcript storici.
+        if override and str(meta.get("agentType", "")).startswith(("litellm-bridge:", "gpt-bridge:")):
             model = override.group(1)
             merged = {k: sum(t[k] for t in tokens.values()) for k in ("input", "output", "cache_read", "cache_write")}
             tokens = {model: merged} if tokens else {}

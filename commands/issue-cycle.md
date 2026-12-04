@@ -179,7 +179,7 @@ La review GPT degli step 3 e 4 usa il proxy LiteLLM:
 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/liveliness   # deve essere 200
 ```
 
-Se la risposta non è `200`, o se `gpt-bridge:reviewer` non è tra i subagent_type disponibili,
+Se la risposta non è `200`, o se `litellm-bridge:reviewer` non è tra i subagent_type disponibili,
 prosegui con la sola review Opus e annotalo come `[decisione]`. In
 `review` lancia subito `trinity:reviewer`, come nel ripiego dello step 3. In `loop` crea e
 rimuovi solo il worktree della review Opus, lancia solo quell'agente e usa solo il suo report,
@@ -261,7 +261,7 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
 
 - `review`: lancia il reviewer come dice la sezione «Lancio del reviewer» di
   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`, in modo `hard` e con gli
-  argomenti `<issue-id> <model>`: `gpt-bridge:reviewer` su GPT, verify su Opus e una sola
+  argomenti `<issue-id> <model>`: `litellm-bridge:reviewer` su GPT, verify su Opus e una sola
   ripartenza su `trinity:reviewer` se GPT non risponde. Prima della ripartenza rimuovi il worktree
   di review con la procedura dello step 5. Annota ogni ripiego su Opus come `[decisione]`. Il
   subagente crea il worktree di review e lo lascia: lo rimuovi tu allo step 5.
