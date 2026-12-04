@@ -154,7 +154,7 @@ visibile nel contesto della sessione prima che il modello risponda.
 
 `core-behavior.md` (root del plugin) contiene il **comportamento universale** dell'agente: principi, 
 "prima la semplicità", modifiche chirurgiche, esecuzione guidata dagli obiettivi, ambiente di lavoro, 
-regole operative shell/path, navigazione codice via LSP, Nushell, struttura directory dei progetti, linguaggi. 
+regole operative shell/path, Nushell, struttura directory dei progetti, linguaggi. 
 Non è un file di sistema speciale: viene iniettato come **contesto** a ogni sessione da un hook 
 `SessionStart`, e il suo stdout entra nel contesto del modello.
 

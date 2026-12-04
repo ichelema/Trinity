@@ -8,7 +8,7 @@ model: opus
 #litellm-model: claude-gemini-4-neon
 litellm-model: claude-gpt-6-2-sol-high
 effort: high
-tools: Read, Grep, Glob, LSP, Bash, Skill, Agent, mcp__context7__resolve-library-id, mcp__context7__query-docs
+tools: Read, Grep, Glob, Bash, Skill, Agent, mcp__context7__resolve-library-id, mcp__context7__query-docs
 color: red
 ---
 # reviewer

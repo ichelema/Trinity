@@ -67,9 +67,6 @@ Per le attività in più fasi, associa a ogni fase un controllo.
 <!-- /OS:linux -->
 
 <!-- /MAIN:only -->
-- Quando esplori codice preferisci il tool `LSP` agli strumenti testuali. Prima di rinominare o
-  rifattorizzare un simbolo, cerca tutti i suoi usi con `findReferences`.
-
 - Non usare `--force` o operazioni distruttive senza conferma esplicita.
 
 <!-- MAIN:only --> <!-- Solo sessione principale: i subagenti committano solo se l'orchestratore lo chiede. -->
