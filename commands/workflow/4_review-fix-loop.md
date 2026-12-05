@@ -1,6 +1,6 @@
 ---
 description:
-  Due review indipendenti in parallelo (trinity:reviewer di default su Opus, litellm-bridge:reviewer
+  Due review indipendenti in parallelo (trinity:reviewer di default su Fable, litellm-bridge:reviewer
   su GPT) su worktree isolati, loop di fix minimi e report finale
 argument-hint: <issue-id...>
 disable-model-invocation: true
@@ -11,7 +11,7 @@ applica i fix dei finding reali in un loop di al massimo 3 round. In uscita, smi
 residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un report sintetico.
 
 Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer`, di
-default su Opus, e `litellm-bridge:reviewer` sul modello GPT fissato da `litellm-model` in
+default su Fable, e `litellm-bridge:reviewer` sul modello GPT fissato da `litellm-model` in
 `agents/reviewer.md` (via proxy LiteLLM, servito dalla mod litellm-bridge). Se `litellm-bridge:reviewer`
 non compare tra i subagent_type disponibili, la mod non è caricata: fermati prima di creare i
 worktree e dillo all'utente. Fa eccezione un command che ti fa seguire questo file e chiede la sola
@@ -93,11 +93,11 @@ Per ogni round:
    `<review-wt-path>/.review-tmp/`, mai altrove.
    - review `opus`: tool Agent con `subagent_type: trinity:reviewer`; nel prompt digli di leggere
      `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con quegli
-     argomenti. Senza `model` né `effort` valgono quelli dell'agente (Opus, effort `high`). Se il
-     `CLAUDE.md` del progetto caricato in questa sessione indica un modello o un effort per
-     `trinity:reviewer`, passali al tool Agent come `model` ed `effort`: in quel caso `opus`
-     resta solo l'etichetta di questa review e del suo worktree. Se così questo reviewer gira su
-     Sonnet, aggiungi al suo prompt «Per il verify usa `model: opus`»: il verify gira su un
+     argomenti. Passa `model: fable` ed `effort: xhigh`, come la modalità `hard` di
+     `/3_independent-review`. Se il `CLAUDE.md` del progetto caricato in questa sessione indica
+     un modello o un effort per `trinity:reviewer`, passa quelli al posto di questi. In ogni caso
+     `opus` resta solo l'etichetta di questa review e del suo worktree. Se così questo reviewer
+     gira su Sonnet, aggiungi al suo prompt «Per il verify usa `model: opus`»: il verify gira su un
      modello diverso da quello del reviewer;
    - review `gpt`: tool Agent con `subagent_type: litellm-bridge:reviewer`, stesso prompt della review
      `opus`, senza la riga sul verify. Il subagente gira su GPT via proxy LiteLLM con tool e
@@ -114,9 +114,9 @@ Per ogni round:
 
    Lancia le due Agent nello stesso messaggio, così girano in parallelo. Se il modello di questa
    sessione coincide con il modello di una delle due review (`gpt`, oppure quello di
-   `trinity:reviewer`: `opus` o il `model` che gli hai passato), segnalalo: quella review gira
-   sullo stesso modello che scrive i fix, e di solito anche il codice dello step 2, ed è meno
-   indipendente.
+   `trinity:reviewer`: `fable` o il `model` indicato dal `CLAUDE.md` del progetto), segnalalo:
+   quella review gira sullo stesso modello che scrive i fix, e di solito anche il codice dello
+   step 2, ed è meno indipendente.
 
 3. Raccogli i due report. I reviewer scrivono il report descritto in `subagents/review.md`,
    con le prove che servono al triage. Se manca un report

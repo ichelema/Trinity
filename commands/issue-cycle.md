@@ -161,8 +161,8 @@ fermati.
 L'implementazione la fa questa sessione, anche quando la delega a `trinity:implementer`: l'agente
 eredita il modello della sessione.
 
-Se la review gira su `trinity:reviewer` e la sessione gira sullo stesso modello (in `loop` Opus,
-se non gli passi `model`; in `review` Fable), annota come `[decisione]` che
+Se la review gira su `trinity:reviewer` e la sessione gira sullo stesso modello (Fable in `review`;
+in `loop` Fable o il modello indicato dal `CLAUDE.md` del progetto), annota come `[decisione]` che
 quella review gira sullo stesso modello che ha scritto il codice ed è meno indipendente. In `loop`
 questo controllo sostituisce quello di `4_review-fix-loop.md`.
 

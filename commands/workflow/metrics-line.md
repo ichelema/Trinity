@@ -91,5 +91,5 @@ Una riga per round, in ordine:
 due i reviewer conta una volta.
 
 ```text
-workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"opus","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
+workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
 ```
