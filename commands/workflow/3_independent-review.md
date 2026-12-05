@@ -37,7 +37,7 @@ Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 
 `<mode>` sceglie il reviewer e il verify:
 
-- `hard`: tool Agent con `subagent_type: trinity:reviewer`, `model: fable` ed `effort: xhigh`;
+- `hard`: tool Agent con `subagent_type: trinity:reviewer`, `model: fable` ed `effort: high`;
   aggiungi al prompt «Per il verify usa `subagent_type: litellm-bridge:reviewer` con la riga
   `[litellm-model: claude-gpt-6-2-sol-high]`» (verify su GPT via proxy LiteLLM);
 - `soft`: tool Agent con `subagent_type: litellm-bridge:reviewer`, senza la riga
