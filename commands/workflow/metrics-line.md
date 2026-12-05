@@ -69,10 +69,10 @@ i conteggi sono `null`.
 | Campo | Valore |
 | --- | --- |
 | `mode` | `hard` o `soft` |
-| `reviewers` | una lista con il reviewer; con il ripiego su Opus, prima GPT con `verdict` e conteggi `null`, poi Opus |
+| `reviewers` | una lista con il reviewer |
 
 ```text
-workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
+workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
 ```
 
 ## `4_review-fix-loop`
