@@ -161,25 +161,26 @@ fermati.
 L'implementazione la fa questa sessione, anche quando la delega a `trinity:implementer`: l'agente
 eredita il modello della sessione.
 
-Se la review gira su `trinity:reviewer` (in `loop` sempre, in `review` solo nel ripiego) e la
-sessione gira sullo stesso modello (Opus, se non gli passi `model`), annota come `[decisione]` che
+Se la review gira su `trinity:reviewer` e la sessione gira sullo stesso modello (in `loop` Opus,
+se non gli passi `model`; in `review` Fable), annota come `[decisione]` che
 quella review gira sullo stesso modello che ha scritto il codice ed è meno indipendente. In `loop`
 questo controllo sostituisce quello di `4_review-fix-loop.md`.
 
 ### Proxy LiteLLM
 
-La review GPT degli step 3 e 4 usa il proxy LiteLLM:
+La parte GPT degli step 3 e 4 (il verify in `review`, la review GPT in `loop`) usa il proxy
+LiteLLM:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/liveliness   # deve essere 200
 ```
 
 Se la risposta non è `200`, o se `litellm-bridge:reviewer` non è tra i subagent_type disponibili,
-prosegui con la sola review Opus e annotalo come `[decisione]`. In
-`review` lancia subito `trinity:reviewer`, come nel ripiego dello step 3. In `loop` crea e
-rimuovi solo il worktree della review Opus, lancia solo quell'agente e usa solo il suo report,
-senza attendere GPT. Ripeti il controllo
-all'inizio della review di ogni issue: il proxy può partire o fermarsi durante il ciclo.
+annotalo come `[decisione]`. In `review` lancia comunque il reviewer Fable dello step 3, ma
+senza la riga sul verify: il verify gira su Sonnet. In `loop` prosegui con la sola review Opus:
+crea e rimuovi solo il worktree della review Opus, lancia solo quell'agente e usa solo il suo
+report, senza attendere GPT. Ripeti il controllo all'inizio della review di ogni issue: il proxy
+può partire o fermarsi durante il ciclo.
 
 ## Ciclo per issue
 
@@ -256,9 +257,7 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
 
 - `review`: lancia il reviewer come dice la sezione «Lancio del reviewer» di
   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`, in modo `hard` e con gli
-  argomenti `<issue-id>`: `litellm-bridge:reviewer` su GPT, verify su Opus e una sola
-  ripartenza su `trinity:reviewer` se GPT non risponde. Prima della ripartenza rimuovi il worktree
-  di review con la procedura dello step 5. Annota ogni ripiego su Opus come `[decisione]`. Il
+  argomenti `<issue-id>`: `trinity:reviewer` su Fable, verify su GPT. Il
   subagente crea il worktree di review e lo lascia: lo rimuovi tu allo step 5.
   Sui finding del report applica le sezioni «Triage dei finding» e «Fix minimi e chirurgici» di
   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`. Un solo round:

@@ -35,13 +35,14 @@ Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 
 ## Lancio del reviewer
 
-Lancia il tool Agent con `subagent_type: litellm-bridge:reviewer`: il subagente gira su GPT via proxy
-LiteLLM. `<mode>` sceglie l'effort del reviewer e il modello del verify:
+`<mode>` sceglie il reviewer e il verify:
 
-- `hard`: aggiungi al prompt la riga `[litellm-model: claude-gpt-6-2-sol-xhigh]` e «Per il verify usa
-  `model: opus`»;
-- `soft`: senza la riga `[litellm-model: …]`, così vale il `litellm-model` di `agents/reviewer.md`;
-  aggiungi al prompt «Per il verify usa `model: sonnet`».
+- `hard`: tool Agent con `subagent_type: trinity:reviewer`, `model: fable` ed `effort: xhigh`;
+  aggiungi al prompt «Per il verify usa `subagent_type: litellm-bridge:reviewer` con la riga
+  `[litellm-model: claude-gpt-6-2-sol-high]`» (verify su GPT via proxy LiteLLM);
+- `soft`: tool Agent con `subagent_type: litellm-bridge:reviewer`, senza la riga
+  `[litellm-model: …]`, così vale il `litellm-model` di `agents/reviewer.md` (GPT via proxy
+  LiteLLM); aggiungi al prompt «Per il verify usa `model: sonnet`».
 
 In tutti e due i modi il verify gira su un modello diverso da quello del reviewer.
 
@@ -49,12 +50,12 @@ Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/r
 seguirlo con gli argomenti `<issue-id...>`. Non creare tu il worktree di review: lo crea il
 subagente.
 
-Se `litellm-bridge:reviewer` non è tra i subagent_type disponibili, o il subagente restituisce un
-errore del proxy (`[litellm-bridge] …`) o un testo vuoto al posto del report, rilancia una sola volta
-con `subagent_type: trinity:reviewer`, senza `model`, `effort` e riga sul verify (Opus, effort
-`high`). Prima del rilancio, se il worktree `review+<base-name>` esiste già, rimuovilo con i passi
-1 e 2 di «Dopo il report». Nel report scrivi in una riga che la review è girata su Opus perché
-GPT non era disponibile.
+Solo in `soft`: se `litellm-bridge:reviewer` non è tra i subagent_type disponibili, o il subagente
+restituisce un errore del proxy (`[litellm-bridge] …`) o un testo vuoto al posto del report,
+rilancia una sola volta con `subagent_type: trinity:reviewer`, senza `model`, `effort` e riga sul
+verify (Opus, effort `high`). Prima del rilancio, se il worktree `review+<base-name>` esiste già,
+rimuovilo con i passi 1 e 2 di «Dopo il report». Nel report scrivi in una riga che la review è
+girata su Opus perché GPT non era disponibile.
 
 ## Dopo il report
 
