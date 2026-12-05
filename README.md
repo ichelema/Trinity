@@ -332,7 +332,7 @@ collidono con i comandi locali del progetto:
 | 2b | `2_work-simplify <issue-id...>` | facoltativo: semplifica il codice della PR senza cambiarne il comportamento (riuso, semplificazione, efficienza, profondità) |
 | 2c | `2_work-verify <issue-id...>` | facoltativo: esegue l'app e verifica end-to-end che la modifica funzioni, senza test né typecheck; verdetto PASS/FAIL/BLOCKED/SKIP |
 | 3 | `3_independent-review <issue-id...> [hard\|soft]` | review avversaria in sola lettura del codice della PR su `trinity:reviewer` (Fable), con verify su `litellm-bridge:reviewer` (`hard`, default: Fable effort xhigh e verify su GPT-6.2 Sol high; `soft`: Fable effort high e verify su DeepSeek Flash); poi chiede se fixare i finding |
-| 4 | `4_review-fix-loop <issue-id...>` | due review in parallelo su worktree detached (`trinity:reviewer` su Fable effort xhigh, `litellm-bridge:reviewer` su GPT), fix in loop |
+| 4 | `4_review-fix-loop <issue-id...>` | due review in parallelo su worktree detached (`trinity:reviewer` su Fable effort xhigh con verify su DeepSeek Flash, `litellm-bridge:reviewer` su GPT), fix in loop |
 | 5 | `5_remove-worktree <worktree-name>` | rimuove worktree e branch dopo il merge |
 
 La procedura che il subagente reviewer segue negli step 3 e 4 sta in

@@ -96,9 +96,12 @@ Per ogni round:
      argomenti. Passa `model: fable` ed `effort: xhigh`, come la modalità `hard` di
      `/3_independent-review`. Se il `CLAUDE.md` del progetto caricato in questa sessione indica
      un modello o un effort per `trinity:reviewer`, passa quelli al posto di questi. In ogni caso
-     `opus` resta solo l'etichetta di questa review e del suo worktree. Se così questo reviewer
-     gira su Sonnet, aggiungi al suo prompt «Per il verify usa `model: opus`»: il verify gira su un
-     modello diverso da quello del reviewer;
+     `opus` resta solo l'etichetta di questa review e del suo worktree. Aggiungi al suo prompt
+     «Per il verify usa `subagent_type: litellm-bridge:reviewer` con la riga
+     `[litellm-model: claude-deepseek-flash]`», come la modalità `soft` di
+     `/3_independent-review`. Nella sola review `opus` chiesta perché GPT non è raggiungibile il
+     proxy non risponde neanche per DeepSeek: ometti quella riga e il verify gira sul default di
+     `subagents/review.md`;
    - review `gpt`: tool Agent con `subagent_type: litellm-bridge:reviewer`, stesso prompt della review
      `opus`, senza la riga sul verify. Il subagente gira su GPT via proxy LiteLLM con tool e
      permessi nativi, e compare nel pannello degli agenti come l'altro.
