@@ -176,6 +176,34 @@ accanto al finding.
 
 ## Fix minimi e chirurgici
 
+### Causa prima del fix
+
+Prima di scrivere codice, scrivi per ogni finding reale il meccanismo, in una riga: quale codice
+produce il difetto e perché, non dove appare. Poi raggruppa i finding con lo stesso meccanismo.
+
+Ogni gruppo ha un punto della causa: il metodo o la riga in cui il difetto nasce per tutti i
+finding del gruppo. Il fix va lì, anche quando il `file:riga` dei finding indica altri punti.
+
+Tratta come gruppo anche un finding singolo quando:
+
+- il suo `file:riga` o il suo scenario passano per codice scritto o cambiato da un fix di una
+  review precedente (`git log` sul file, commit successivi alla prima review): quel fix ha
+  probabilmente spostato il difetto, e il punto della causa è il fix, non il punto del finding;
+- la sua direzione di fix aggiunge codice in un modulo diverso da quello in cui la PR introduce
+  il comportamento, per compensarlo (per esempio un ripristino in un componente per un metodo
+  che scrive stato a ogni chiamata).
+
+Se il punto della causa si corregge con una modifica piccola, quella è il fix minimo del gruppo,
+anche se tocca righe che nessun finding cita. Togliere il codice di un fix di review precedente
+non è un refactoring. Se il punto della causa non si corregge con una modifica piccola, non
+applicare fix nei punti dei sintomi: tratta il gruppo come finding residuo e scrivi il
+meccanismo.
+
+Nel report dei fix scrivi, prima della tabella dei finding, una riga per gruppo: meccanismo,
+punto della causa e finding coperti.
+
+### Regole dei fix
+
 Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
 
 - prima della serie di fix verifica branch attivo, `status --short` vuoto e,
@@ -187,10 +215,11 @@ Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
   implementazione»; non usare `cd` e non entrare nei worktree detached dei reviewer;
 - comandi sempre con `git -C "<wt-path>"`, `mise -C "<wt-path>"` e path assoluti; un comando git
   per chiamata, mai dentro `$(…)`: la sessione isolata rifiuta i comandi git composti;
-- la minima modifica che risolve il difetto per tutta la sua classe (gli input che seguono la
-  stessa regola del caso del report), non solo per l'esempio del report;
+- la minima modifica nel punto della causa che risolve il difetto per tutta la sua classe (gli
+  input che seguono la stessa regola del caso del report), non solo per l'esempio del report;
 - nessun refactoring, nessuna riscrittura, nessun cambio di architettura;
-- ogni riga modificata è riconducibile a un finding verificato;
+- ogni riga modificata è riconducibile a un finding verificato o al punto della causa del suo
+  gruppo;
 - commit nella lingua di Git del progetto Linear, uno per fix logico;
 - prima del push rilancia test e controlli pertinenti; se falliscono non pushare
   né avviare un round sul vecchio SHA, e segnala il blocco. Se passano, pusha i fix.

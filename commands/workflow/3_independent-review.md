@@ -145,8 +145,9 @@ Se accetta:
   silenziosamente con `cd`;
 - applica sul worktree di implementazione `<wt-path>` solo i finding scelti, leggendo e seguendo la
   sezione «Fix minimi e chirurgici» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`,
-  **esclusivamente per le regole sui fix, test, commit e push**. Parti dal `file:riga` e dalla
-  direzione di fix del finding, senza rifare la review;
+  **esclusivamente per le regole sui fix, test, commit e push**, compresa «Causa prima del
+  fix». Parti dal `file:riga` e dalla direzione di fix del finding per trovare il punto della
+  causa, senza rifare la review;
 - prima del push rilancia i test e i linter della riga «Prove»; se falliscono, non pushare e
   mostra l'errore;
 - se un finding non si risolve con un fix minimo, non improvvisare una soluzione più ampia:
