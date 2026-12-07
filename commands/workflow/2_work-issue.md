@@ -208,6 +208,11 @@ Prima di modificare qualsiasi file mostra:
   `assunzione` con effetto funzionale (comportamento visibile, API, errori, dati) è una scelta
   dell'utente: l'ok al piano la approva. Le scelte tecniche ordinarie restano nel piano;
 - breve piano di implementazione (file coinvolti e modifiche previste);
+- se il piano cambia un metodo con effetti collaterali chiamato da altri punti (override di un
+  metodo di una libreria, hook o callback, lettura che scrive stato), la mappa dei chiamanti:
+  una riga per chiamante, nel repository e nelle dipendenze, compresi quelli indiretti (lambda,
+  `send`, reader generati), con il momento della chiamata, lo stato in quel momento e il test che
+  lo percorre, oppure il motivo per cui la modifica non lo tocca;
 - comandi di test che intendi eseguire.
 
 Mostra il piano **in italiano**, anche quando la issue è scritta in inglese: il piano è output a
@@ -268,7 +273,8 @@ Quando l'implementazione è terminata:
 
 1. Esegui i test e i controlli rilevanti sul worktree: `mise -C "<wt-path>" run <task>`
    se il progetto li definisce, altrimenti il comando di test con path assoluti sotto `<wt-path>`.
-2. Verifica che ogni requisito della checklist sia coperto.
+2. Verifica che ogni requisito della checklist e ogni riga della mappa dei chiamanti siano
+   coperti.
 3. Controlla `git -C "<wt-path>" status --short --untracked-files=all`: se ci sono file non
    correlati alle issue, fermati e segnalali. Poi crea i commit mancanti aggiungendo i file per
    nome, mai con `git add -A` o `git add .`: `git -C "<wt-path>" add <file>...` e

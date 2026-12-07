@@ -220,6 +220,10 @@ Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
 - nessun refactoring, nessuna riscrittura, nessun cambio di architettura;
 - ogni riga modificata è riconducibile a un finding verificato o al punto della causa del suo
   gruppo;
+- se il fix cambia un metodo con effetti collaterali chiamato da altri punti (criterio della
+  mappa dei chiamanti in `2_work-issue.md`), rifai la mappa per il codice nuovo prima del
+  commit e scrivila nel corpo del commit: ogni chiamante ha un test che lo percorre o il motivo
+  per cui il fix non lo tocca;
 - commit nella lingua di Git del progetto Linear, uno per fix logico;
 - prima del push rilancia test e controlli pertinenti; se falliscono non pushare
   né avviare un round sul vecchio SHA, e segnala il blocco. Se passano, pusha i fix.
