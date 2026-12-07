@@ -185,7 +185,8 @@ Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
   implementazione»; non usare `cd` e non entrare nei worktree detached dei reviewer;
 - comandi sempre con `git -C "<wt-path>"`, `mise -C "<wt-path>"` e path assoluti; un comando git
   per chiamata, mai dentro `$(…)`: la sessione isolata rifiuta i comandi git composti;
-- la minima modifica che risolve il difetto;
+- la minima modifica che risolve il difetto per tutta la sua classe (gli input che seguono la
+  stessa regola del caso del report), non solo per l'esempio del report;
 - nessun refactoring, nessuna riscrittura, nessun cambio di architettura;
 - ogni riga modificata è riconducibile a un finding verificato;
 - commit nella lingua di Git del progetto Linear, uno per fix logico;
