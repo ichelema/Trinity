@@ -82,7 +82,7 @@ Una riga per round, in ordine:
 | Campo | Valore |
 | --- | --- |
 | `round` | il numero del round, da 1 a 3 |
-| `reviewers` | i due reviewer del round, `opus` e `gpt` |
+| `reviewers` | i reviewer del round: `opus` e `gpt`, oppure il solo reviewer del round di verifica |
 | `fixed` | i finding corretti in questo round, compresi i `LOW` residui corretti senza nuova review |
 | `deferred` | i finding di questo round diventati una issue Linear |
 | `discarded` | i finding scartati nel triage di questo round: falsi positivi, preferenze stilistiche e finding fuori dall'uso normale |

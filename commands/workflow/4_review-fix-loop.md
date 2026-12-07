@@ -199,18 +199,30 @@ come finding residuo (sezione "Finding residui").
 ## Loop
 
 Ripeti round → triage → fix finché un round completo non produce alcun finding da fixare, con un
-massimo di 3 round di review. Nei round che proseguono fixa tutti i finding reali
-con fix minimo, `LOW` compresi, tranne i `LOW` `PLAUSIBLE`: quelli vanno solo nel commento sulla
-PR. Nelle condizioni di uscita applica «Finding residui».
+massimo di 3 round di review, compreso il round di verifica. Nei round che proseguono fixa tutti
+i finding reali con fix minimo, `LOW` compresi, tranne i `LOW` `PLAUSIBLE`: quelli vanno solo nel
+commento sulla PR. Nelle condizioni di uscita applica «Finding residui».
 
 Esci dal loop e passa ai finding residui se:
 
+- il round ha solo finding reali `LOW` (severità del triage): fixali, poi al posto di un nuovo
+  round completo esegui il round di verifica (sezione «Round di verifica»), se resta un round;
 - hai completato la review del terzo round: i suoi finding sono finding residui;
 - due round consecutivi ripropongono lo stesso finding già scartato come falso positivo (i due
   reviewer non convergono: disaccordo di fondo);
 - un fix ne introduce un altro a valanga (il fix non era minimo).
 
 Non avviare mai un quarto round di review.
+
+## Round di verifica
+
+Un solo reviewer: `litellm-bridge:reviewer`, oppure `trinity:reviewer` se GPT non è raggiungibile.
+Crea il worktree `review+<base-name>-verify` come nel passo 1 di «Round di review parallela», allo
+SHA dei fix pushati. Nel prompt passa i finding fixati, con il loro commit, e lo SHA recensito dal
+round precedente. Chiedi di leggere solo `<SHA recensito>..<SHA dei fix>`: per ogni fix, se
+risolve il suo finding per tutta la classe e se introduce un difetto. Nessuna ricerca di nuovi
+finding fuori da quel diff. I suoi finding sono finding residui. Pulisci e rimuovi il worktree
+come nel passo 4.
 
 ## Finding residui
 
