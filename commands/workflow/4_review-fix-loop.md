@@ -61,7 +61,9 @@ dalla catena `auto`), esci con `ExitWorktree` e `action: "keep"` prima del primo
 
 Entra nel worktree di implementazione solo quando devi modificarlo (fix, test, commit e push) ed
 esci con `ExitWorktree` e `action: "keep"` appena hai finito, prima di creare o rimuovere worktree
-di review. Per entrare usa `EnterWorktree` con `path: "<wt-path>"`, sul worktree **già
+di review. Non entrare finché non sono arrivati tutti i report del round: l'isolamento vale anche
+per i subagenti già lanciati, e la shell dei reviewer rifiuta ogni comando. Per entrare usa
+`EnterWorktree` con `path: "<wt-path>"`, sul worktree **già
 esistente**, senza crearne un altro, e verifica che la directory di lavoro della sessione sia
 `<wt-path>` e che il branch sia `<branch>`. Se lo strumento non è disponibile o l'ingresso
 fallisce, fermati e segnala il problema: non sostituirlo silenziosamente con `cd`, che non
