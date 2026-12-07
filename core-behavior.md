@@ -150,6 +150,11 @@ Se il server `mcp-debugger` è attivo, carica la skill `trinity:mcp-debugger` pr
 - Se un comando fallisce, riporta le righe d'errore rilevanti prima di tentare un fix e salva
   l'output completo nel log per il debug.
 
+- Per mostrare un diff di un file esistente usa un blocco ```diff unificato, con le righe
+  `--- a/<percorso>` e `+++ b/<percorso>` e gli hunk `@@ -N,M +N,M @@` con i numeri di riga reali.
+  Se non conosci i numeri esatti, salva la versione nuova nello scratchpad e genera gli hunk con
+  `diff -U3 <file> <copia>`, invece di scriverli a mano.
+
 <!-- MAIN:only --> <!-- Solo sessione principale: i subagenti non hanno i tool mcp__hindsight__*. -->
 <!-- RECALL:manual --> <!-- Blocco iniettato SOLO con recall_enabled:false in hindsight.config.json. Con true lo scarta hooks/bin/inject-core-behavior.sh (RECALL_DROP=1): le memorie le inietta già l'hook UserPromptSubmit. -->
 
