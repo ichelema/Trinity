@@ -388,6 +388,16 @@ progetto (sono file del plugin, non del singolo progetto):
 | `neovim` | stdio (node, exe-free) | pair-debugging sulla sessione **nvim-dap dell'utente** (fork `ichelema/mcp-neovim-server`): 21 tool `dap_*` + 18 `vim_*` |
 | `linear` | http (remoto, `mcp.linear.app/mcp`) | issue, progetti e cicli di Linear: 53 tool `mcp__linear__*` sul workspace `Ichelema` |
 
+`playwright` gira dal pacchetto `@playwright/mcp` installato da mise
+(`"npm:@playwright/mcp" = "latest"` in `~/.config/mise/config.toml`, gestito da
+chezmoi): `scripts/bin/run-node.sh` lo trova con `mise where` e, se manca, ripiega sui
+pacchetti globali del node. Un `mise upgrade` può richiedere una revisione di Chromium
+nuova, che si scarica con:
+
+```bash
+mise x node -- node "$(mise where npm:@playwright/mcp)/node_modules/.mise/node_modules/playwright/cli.js" install chromium
+```
+
 Il server `hindsight` (memoria persistente, vedi §9) dal 2026-07-10 **non** sta più nel
 `.mcp.json`: è registrato a **scope user** (`claude mcp add-json hindsight --scope user`)
 come shim stdio `hooks/hindsight/mcp/hindsight-mcp-shim.sh`, che risolve il **bank
