@@ -60,8 +60,16 @@ ottenere.
    `<rev-path>` e la sua riga `HEAD` è lo SHA recensito, che serve in «Fix dei finding». Se il
    worktree non esiste, salta il passo 2.
 2. Cancella `<rev-path>/.review-tmp/`, solo se creata da questa review: `git worktree remove`
-   rifiuta un worktree con file non tracciati e `--force` è vietato. Poi rimuovi il worktree:
-   leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
+   rifiuta un worktree con file non tracciati e `--force` è vietato. Scrivi `rm -rf` con il path
+   assoluto per intero, senza variabili, cicli o `$(…)`: un hook di sicurezza come Blast Radius
+   riconosce `.claude/worktrees/review+…/.review-tmp` solo nel testo del comando, e un path con
+   `$` va in coda per la conferma dell'utente.
+
+   ```bash
+   rm -rf "/abs/path/.claude/worktrees/review+<base-name>/.review-tmp"
+   ```
+
+   Poi rimuovi il worktree: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
    `disable-model-invocation: true`, non puoi invocarlo come slash command) con `$worktree_name` =
    `review+<base-name>`. La sessione non è mai entrata in quel worktree: non serve `ExitWorktree`.
 3. Mostra il report. In una sessione headless mostralo senza cambiarlo. Nella sessione dell'utente

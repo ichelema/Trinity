@@ -282,7 +282,10 @@ Controlla con `git worktree list --porcelain` i path esatti dei worktree detache
 questa review. Non rimuovere residui preesistenti o di provenienza incerta: segnalali.
 Per ciascun worktree residuo di questa esecuzione, leggi e segui
 `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` con `$worktree_name` = quel nome.
-Cancella `<review-path>/.review-tmp/` solo se creata da questa review. Se restano file
+Cancella `<review-path>/.review-tmp/` solo se creata da questa review. Scrivi `rm -rf` con
+il path assoluto per intero, senza variabili, cicli o `$(…)`: un hook di sicurezza come Blast
+Radius riconosce `.claude/worktrees/review+…/.review-tmp` solo nel testo del comando, e un path
+con `$` va in coda per una conferma che in modo `auto` non arriva. Se restano file
 di provenienza incerta, ignorati, non tracciati o modificati, non
 rimuovere nulla e annotalo come `[fallito]`; mai `--force`.
 
