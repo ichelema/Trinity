@@ -127,19 +127,19 @@ Per ogni round:
    con le prove che servono al triage. Se manca un report
    atteso o è `BLOCCATO`, il round è incompleto: pulisci i worktree creati, conserva
    i finding validi e segnala la review da ripetere. Non dichiarare la PR pronta.
-4. In ognuno dei due worktree cancella `.review-tmp/`, se esiste: i reviewer non la cancellano e
-   `git worktree remove` rifiuta un worktree con file non tracciati. Usa un solo `rm -rf` con i
-   due path assoluti scritti per intero, senza variabili, cicli o `$(…)`: un hook di sicurezza
-   come Blast Radius riconosce `.claude/worktrees/review+…/.review-tmp` solo nel testo del
-   comando, e un path con `$` va in coda per la conferma dell'utente.
+4. Rimuovi i due worktree senza `--force`, leggendo e seguendo
+   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
+   `disable-model-invocation: true`: non puoi invocarlo come slash command), con
+   `$worktree_name` = `<review-wt-path>`. Se `.review-tmp/` è in `.gitignore`, `git worktree
+   remove` la cancella da solo. Altrimenti (`git worktree remove` rifiuta il worktree per file non
+   tracciati in `.review-tmp/`), cancella prima `.review-tmp/` con un solo `rm -rf` e ripeti la
+   rimozione. Scrivi i due path assoluti per intero, senza variabili, cicli o `$(…)`: un hook di
+   sicurezza come Blast Radius riconosce `.claude/worktrees/review+…/.review-tmp` solo nel testo
+   del comando, e un path con `$` va in coda per la conferma dell'utente.
 
    ```bash
    rm -rf "/abs/path/.claude/worktrees/review+<base-name>-gpt/.review-tmp" "/abs/path/.claude/worktrees/review+<base-name>-opus/.review-tmp"
    ```
-
-   Poi rimuovi i due worktree leggendo e seguendo `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
-   `disable-model-invocation: true`: non puoi invocarlo come slash command), con
-   `$worktree_name` = `<review-wt-path>`.
 
 Le review sono read-only: nessun reviewer modifica file.
 
