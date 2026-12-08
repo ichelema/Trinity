@@ -166,59 +166,6 @@
         ]
       }
     },
-    "nushell": {
-      "description": "Nushell structured shell scripting, data pipelines, and cross-platform automation",
-      "priority": 6,
-      "triggers": {
-        "keywords": [
-          "nushell",
-          "nushell script",
-          "nu script",
-          "nu shell",
-          "structured shell",
-          "pipeline strutturata",
-          "config.nu",
-          "env.nu"
-        ],
-        "keywordPatterns": [
-          "\\bnushell\\b",
-          "\\bnu\\s+script\\b",
-          "\\b\\.nu\\b",
-          "\\bconfig\\.nu\\b",
-          "\\benv\\.nu\\b",
-          "\\bnu\\s+pipeline\\b"
-        ],
-        "pathPatterns": [
-          "**/*.nu",
-          "**/config.nu",
-          "**/env.nu",
-          "**/.config/nushell/**"
-        ],
-        "intentPatterns": [
-          "(?:scrivi|crea|converti|migra|fai).*(?:nushell|nu script|script nu)",
-          "(?:write|create|convert|migrate).*(?:nushell|nu script)",
-          "(?:converti|trasforma|riscrivi).*(?:da bash|bash a|in nushell|in nu)",
-          "(?:configura|imposta|personalizza).*(?:nushell|nu shell)"
-        ],
-        "contentPatterns": [
-          "#!/usr/bin/env nu",
-          "\\bdef main\\b.*\\{",
-          "\\| where\\b",
-          "\\| each\\b.*\\{",
-          "\\bopen .+\\.(?:json|csv|yaml|toml)\\b",
-          "\\bto json\\b",
-          "\\bto csv\\b",
-          "\\$env\\."
-        ],
-        "contextPatterns": [
-          "in nushell",
-          "con nushell",
-          "usando nu",
-          "nushell syntax",
-          "sintassi nu"
-        ]
-      }
-    },
     "hindsight": {
       "description": "Hindsight persistent memory system for AI agents — retain/recall/reflect, memory banks, local/cloud/self-hosted",
       "priority": 7,

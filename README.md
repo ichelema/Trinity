@@ -154,7 +154,7 @@ visibile nel contesto della sessione prima che il modello risponda.
 
 `core-behavior.md` (root del plugin) contiene il **comportamento universale** dell'agente: principi, 
 "prima la semplicità", modifiche chirurgiche, esecuzione guidata dagli obiettivi, ambiente di lavoro, 
-regole operative shell/path, Nushell, struttura directory dei progetti, linguaggi. 
+regole operative shell/path, struttura directory dei progetti, linguaggi. 
 Non è un file di sistema speciale: viene iniettato come **contesto** a ogni sessione da un hook 
 `SessionStart`, e il suo stdout entra nel contesto del modello.
 
@@ -299,7 +299,6 @@ rilevanza dall'hook skill-eval o a richiesta:
 | `hindsight` | memoria persistente (retain/recall/reflect), banchi |
 | `obsidian` | vault Obsidian: note, Dataview, canvas, daily note |
 | `mise` | gestione runtime, env e task |
-| `nushell` | pipeline su dati strutturati |
 | `excalidraw-skill` | **disattivata** — diagrammi su canvas live; richiede il server MCP `excalidraw` (§7) |
 | `github-pr-release` | release e versionamento: SemVer, CHANGELOG curato, commit atomici, tag e GitHub Release via `gh`; copre anche il rilascio del plugin Trinity |
 | `chezmoi` | gestione dei dotfile con chezmoi (template, script, cifratura, multi-macchina) |
