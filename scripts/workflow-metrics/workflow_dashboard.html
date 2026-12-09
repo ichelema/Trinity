@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metriche del workflow</title>
+<style>
+/* Palette Nightfox (EdenEast/nightfox.nvim, stile nightfox). */
+:root {
+  --bg0: #131a24; --bg1: #192330; --bg2: #212e3f; --bg3: #29394f; --bg4: #39506d;
+  --fg0: #d6d6d7; --fg1: #cdcecf; --fg2: #aeafb0; --fg3: #71839b;
+  --sel0: #2b3b51; --sel1: #3c5372;
+  --red: #c94f6d; --green: #81b29a; --yellow: #dbc074; --blue: #719cd6;
+  --magenta: #9d79d6; --cyan: #63cdcf; --orange: #f4a261;
+  /* Il colore è la severità in tutta la pagina. Rosso e arancio vicini si confondono (ΔE 3,3 per
+     chi è daltonico): questa scala tiene i vicini a ΔE 15,7. */
+  --sev-blocker: var(--magenta); --sev-high: var(--red); --sev-medium: var(--yellow); --sev-low: var(--blue);
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0; min-height: 100vh; color: var(--fg1);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  /* Blu scuro metallico: due riflessi freddi sopra una sfumatura d'acciaio. */
+  background:
+    repeating-linear-gradient(90deg, rgba(214, 214, 215, .014) 0 1px, transparent 1px 3px),
+    radial-gradient(1100px 520px at 10% -10%, rgba(57, 80, 109, .55), transparent 62%),
+    radial-gradient(900px 460px at 96% -4%, rgba(60, 83, 114, .38), transparent 60%),
+    linear-gradient(165deg, var(--bg0) 0%, var(--bg1) 48%, #1d2937 100%) fixed;
+}
+.wrap { max-width: 1480px; margin: 0 auto; padding: 22px 24px 60px; }
+h1 { margin: 0; font-size: 22px; font-weight: 650; color: var(--fg0); letter-spacing: .1px; }
+h2 { margin: 0 0 2px; font-size: 16px; font-weight: 650; color: var(--fg0); }
+h3 { margin: 18px 0 6px; font-size: 13px; font-weight: 650; color: var(--fg1); }
+p { margin: 0; }
+.sub { color: var(--fg2); font-size: 13px; }
+.lead { color: var(--fg2); font-size: 13px; margin-bottom: 12px; max-width: 110ch; }
+a { color: var(--fg0); text-decoration-color: var(--bg4); text-underline-offset: 2px; }
+a:hover { text-decoration-color: var(--cyan); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 3px; }
+
+.card {
+  scroll-margin-top: 84px; margin-top: 16px; padding: 18px 20px 20px; border: 1px solid var(--bg3); border-radius: 10px;
+  background: linear-gradient(180deg, rgba(41, 57, 79, .58), rgba(25, 35, 48, .78));
+  box-shadow: inset 0 1px 0 rgba(214, 214, 215, .08), 0 12px 30px rgba(8, 12, 18, .35);
+}
+
+/* Filtri: una riga sola, sopra tutto quello che filtrano. */
+.filters {
+  position: sticky; top: 0; z-index: 5; margin-top: 16px; padding: 10px 14px; display: flex; flex-wrap: wrap;
+  gap: 10px 14px; align-items: end; border: 1px solid var(--bg3); border-radius: 10px;
+  background: linear-gradient(180deg, rgba(43, 59, 81, .96), rgba(25, 35, 48, .96));
+  box-shadow: inset 0 1px 0 rgba(214, 214, 215, .08), 0 8px 22px rgba(8, 12, 18, .4);
+}
+.filters label { display: grid; gap: 3px; font-size: 11px; color: var(--fg2); letter-spacing: .3px; }
+select, input[type=date], button.plain {
+  height: 30px; padding: 0 8px; font: inherit; font-size: 13px; color: var(--fg0); background: var(--bg1);
+  border: 1px solid var(--bg4); border-radius: 6px;
+}
+select:hover, input[type=date]:hover, button.plain:hover { border-color: var(--fg3); }
+button.plain { cursor: pointer; background: var(--sel0); }
+.active select { border-color: var(--cyan); }
+
+.notes { margin-top: 12px; padding: 8px 12px; border-left: 3px solid var(--orange); background: rgba(244, 162, 97, .08); color: var(--fg1); border-radius: 0 6px 6px 0; }
+
+/* Numeri chiave. */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; }
+.kpi { margin: 0; padding: 14px 16px; }
+.kpi .label { font-size: 12px; color: var(--fg2); }
+.kpi .value { font-size: 28px; font-weight: 650; color: var(--fg0); line-height: 1.2; margin-top: 2px; }
+.kpi .note { font-size: 11.5px; color: var(--fg2); }
+
+/* Tabelle. */
+.scroll { overflow-x: auto; }
+.scroll.tall { max-height: 340px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 6px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid rgba(57, 80, 109, .45); }
+th { position: sticky; top: 0; z-index: 1; background: var(--bg2); color: var(--fg2); font-weight: 600; font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.wrap-cell { white-space: normal; min-width: 260px; }
+tbody tr:hover td { background: rgba(43, 59, 81, .55); }
+tr.total td { color: var(--fg0); font-weight: 600; }
+tr.dim td { color: var(--fg3); }
+tr.dim .bar, tr.dim .thin, tr.dim .meter-track { opacity: .5; }
+tr.click { cursor: pointer; }
+tr.sel td { background: var(--sel1); color: var(--fg0); }
+tr.detail > td { white-space: normal; background: rgba(19, 26, 36, .55); padding: 4px 16px 16px; }
+tr.detail:hover > td { background: rgba(19, 26, 36, .55); }
+td.empty { color: var(--fg2); padding: 16px 10px; }
+button.sort { all: unset; cursor: pointer; }
+button.sort:hover { color: var(--fg0); }
+.indent { padding-left: 16px; color: var(--fg2); }
+.tag { display: inline-block; padding: 0 7px; border: 1px solid var(--bg4); border-radius: 999px; font-size: 11.5px; color: var(--fg1); }
+
+/* Barre: sottili, estremo arrotondato, base squadrata, 2px di sfondo tra i segmenti. */
+.barcell { display: grid; grid-template-columns: minmax(150px, 1fr) 38px; gap: 8px; align-items: center; min-width: 210px; max-width: 330px; }
+.bar { height: 12px; border-radius: 0 4px 4px 0; }
+.bar:hover .bar-in, .bar:focus-visible .bar-in { filter: brightness(1.18); }
+.bar-in { display: flex; gap: 2px; height: 100%; border-radius: 0 4px 4px 0; overflow: hidden; }
+.seg { display: block; height: 100%; min-width: 2px; }
+.seg.soft { opacity: .42; }
+.barval { text-align: right; font-variant-numeric: tabular-nums; }
+.thin { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; min-width: 70px; }
+.cross { display: grid; grid-template-columns: minmax(70px, 1fr) 54px; gap: 8px; align-items: center; max-width: 260px; }
+.cross span { text-align: right; font-variant-numeric: tabular-nums; }
+.meter { display: grid; grid-template-columns: minmax(70px, 1fr) 38px; gap: 8px; align-items: center; min-width: 120px; max-width: 190px; }
+.meter-track { height: 8px; border-radius: 4px; background: rgba(129, 178, 154, .2); overflow: hidden; }
+.meter-fill { height: 100%; background: var(--green); border-radius: 4px; }
+.meter span { text-align: right; font-variant-numeric: tabular-nums; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; font-size: 12px; color: var(--fg2); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend i.line { height: 2px; width: 16px; border-radius: 1px; vertical-align: 4px; }
+.legend i.soft { opacity: .42; }
+.legend i.notch { width: 1px; height: 13px; border-radius: 0; background: var(--fg2); margin: 0 9px 0 5px; vertical-align: -2px; }
+
+/* Grafico nel tempo. */
+svg.chart { display: block; width: 100%; height: auto; }
+svg.chart text { fill: var(--fg2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--bg3); stroke-width: 1; }
+.axis { stroke: var(--bg4); stroke-width: 1; }
+.notch { stroke: var(--fg3); stroke-width: 1; opacity: .7; }
+.notch.sel { stroke: var(--fg0); stroke-width: 2; opacity: 1; }
+.cross-hair { stroke: var(--fg2); stroke-width: 1; }
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.two.detail-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+@media (max-width: 1100px) { .two, .two.detail-grid { grid-template-columns: 1fr; } }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--fg2); font-size: 12.5px; }
+.delta-up { color: var(--fg0); }
+
+#tip {
+  position: fixed; z-index: 20; pointer-events: none; max-width: 340px; padding: 8px 10px; font-size: 12.5px;
+  background: var(--bg0); border: 1px solid var(--bg4); border-radius: 6px; box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+}
+#tip .t { color: var(--fg2); margin-bottom: 4px; white-space: normal; }
+#tip .r { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; }
+#tip .r i { height: 2px; border-radius: 1px; }
+#tip .r b { color: var(--fg0); font-weight: 650; font-variant-numeric: tabular-nums; }
+#tip .r span { color: var(--fg2); }
+footer { margin-top: 22px; color: var(--fg2); font-size: 12.5px; }
+footer li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Metriche del workflow</h1>
+    <p class="sub" id="meta"></p>
+  </header>
+  <nav class="filters" id="filters" aria-label="Filtri"></nav>
+  <div id="notes"></div>
+  <main id="app"></main>
+  <footer>
+    <ul>
+      <li>«Confermato» e «plausibile» sono gli esiti che il reviewer dichiara nel suo report: non dicono se il finding è stato poi corretto.</li>
+      <li>Gli errori dell'orchestratore sono i finding del primo giro di review della PR: i giri successivi misurano le correzioni.</li>
+      <li>Le righe in grigio hanno meno di 5 PR o review: il numero non basta per un confronto.</li>
+      <li>I costi sono stimati con il listino di Pi. Il costo di una review è quello della fase intera, orchestratore e subagenti.</li>
+      <li>Il prima e dopo di una modifica guarda la versione di Trinity all'inizio della review (o della PR), non la data del commit.</li>
+    </ul>
+  </footer>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script id="data" type="application/json">__WORKFLOW_DATA__</script>
+<script>
+"use strict";
+// <core>
+// Calcoli senza DOM: test_workflow_dashboard.py li prova con Bun.
+const SEV = ["BLOCKER", "HIGH", "MEDIUM", "LOW"];
+const EFFORTS = ["High", "Medium", "Low", null];
+const MODES = ["hard", "soft", "fix-loop"];
+
+const sum = xs => xs.reduce((a, b) => a + b, 0);
+const mean = xs => (xs.length ? sum(xs) / xs.length : null);
+const known = xs => xs.filter(x => x !== null && x !== undefined);
+const ratio = (a, b) => (b ? a / b : null);
+function median(xs) {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+// Il giorno nel fuso del browser.
+function dayOf(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function groupBy(rows, key) {
+  const groups = new Map();
+  for (const row of rows) {
+    const k = key(row);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(row);
+  }
+  return groups;
+}
+
+// Ogni review conosce la sua PR: effort, progetto e orchestratore stanno lì.
+function link(data) {
+  const byId = new Map(data.prs.map(p => [p.id, p]));
+  for (const r of data.reviews) r.p = byId.get(r.pr);
+  return data;
+}
+
+// Le PR e le review che passano i filtri; un filtro vuoto non filtra. Con un filtro sul
+// reviewer o sul tipo di review restano solo le PR che hanno una review così.
+function select(data, f) {
+  const inRange = ts => (!f.from || dayOf(ts) >= f.from) && (!f.to || dayOf(ts) <= f.to);
+  const prOk = p => (!f.effort || (p.effort || "—") === f.effort) && (!f.project || p.project === f.project)
+    && (!f.orch || p.orch === f.orch);
+  const reviews = data.reviews.filter(r => prOk(r.p) && inRange(r.ts) && (!f.reviewer || r.reviewer === f.reviewer)
+    && (!f.mode || r.mode === f.mode));
+  const reviewed = new Set(reviews.map(r => r.pr));
+  const prs = data.prs.filter(p => prOk(p) && inRange(p.start) && (!(f.reviewer || f.mode) || reviewed.has(p.id)));
+  return { prs, reviews };
+}
+
+// I finding del primo giro di una PR, per severità: la media tra i reviewer di quel giro.
+function firstRound(reviews) {
+  const counted = reviews.filter(r => r.n === 1 && r.f);
+  return counted.length ? SEV.map((_, i) => mean(counted.map(r => r.f[i]))) : null;
+}
+
+// I numeri di un gruppo di PR. `reviews` sono le review già filtrate, di qualunque PR.
+function prStats(prs, reviews) {
+  const ids = new Set(prs.map(p => p.id));
+  const perPr = [], rejected = [];
+  for (const rows of groupBy(reviews.filter(r => r.n === 1 && ids.has(r.pr)), r => r.pr).values()) {
+    const first = firstRound(rows);
+    if (first) perPr.push(first);
+    const verdicts = known(rows.map(r => r.verdict));
+    if (verdicts.length) rejected.push(verdicts.includes("NON APPROVABILE") ? 1 : 0);
+  }
+  const first = perPr.length ? SEV.map((_, i) => mean(perPr.map(x => x[i]))) : null;
+  const reviewed = prs.filter(p => p.rounds > 0);
+  return {
+    n: prs.length,
+    firstN: perPr.length,
+    first,
+    firstTotal: first ? sum(first) : null,
+    firstHigh: first ? first[0] + first[1] : null,
+    rounds: mean(reviewed.map(p => p.rounds)),
+    rejected: mean(rejected),
+    fixLoop: ratio(prs.filter(p => p.fixLoop).length, prs.length),
+    minutes: median(known(prs.map(p => p.minutes))),
+    cost: median(known(prs.map(p => p.cost))),
+    lines: median(known(prs.map(p => p.lines))),
+  };
+}
+
+// I numeri di un gruppo di review. Le medie contano solo le review con i conteggi (`f`).
+function reviewStats(reviews) {
+  const counted = reviews.filter(r => r.f), n = counted.length;
+  const f = SEV.map((_, i) => sum(counted.map(r => r.f[i]))), total = sum(f);
+  const judged = counted.filter(r => r.confirmed !== null && r.plausible !== null);
+  const confirmed = sum(judged.map(r => r.confirmed)), plausible = sum(judged.map(r => r.plausible));
+  const dropped = counted.filter(r => r.refuted !== null);
+  const verdicts = known(reviews.map(r => r.verdict));
+  const req = known(reviews.map(r => r.req));
+  const priced = counted.filter(r => r.cost !== null);
+  const crossed = reviews.filter(r => r.sev);
+  return {
+    n,
+    all: reviews.length,
+    prs: new Set(reviews.map(r => r.pr)).size,
+    f,
+    perReview: ratio(total, n),
+    fPer: f.map(x => ratio(x, n)),
+    high: ratio(f[0] + f[1], n),
+    confirmed: ratio(confirmed, confirmed + plausible),
+    dropped: ratio(sum(dropped.map(r => r.refuted + (r.unrealistic || 0))), dropped.length),
+    rejected: ratio(verdicts.filter(v => v === "NON APPROVABILE").length, verdicts.length),
+    req: ratio(sum(req.map(x => x[0])), sum(req.map(x => x[1]))),
+    cost: mean(known(reviews.map(r => r.cost))),
+    minutes: mean(known(reviews.map(r => r.minutes))),
+    costPerFinding: ratio(sum(priced.map(r => r.cost)), sum(priced.map(r => sum(r.f)))),
+    sevN: crossed.length,
+    sev: SEV.map((_, i) => [sum(crossed.map(r => r.sev[i][0])), sum(crossed.map(r => r.sev[i][1]))]),
+  };
+}
+
+// Un punto per giorno: finding per review, in totale e per severità.
+function trend(reviews) {
+  return [...groupBy(reviews.filter(r => r.f), r => dayOf(r.ts))]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([day, rows]) => ({ day, n: rows.length, total: mean(rows.map(r => sum(r.f))),
+                             sev: SEV.map((_, i) => mean(rows.map(r => r.f[i]))) }));
+}
+
+// Prima e dopo una modifica: una riga è «dopo» se la sua versione di Trinity contiene il commit.
+function beforeAfter(rows, change) {
+  const after = new Set(change.after), dated = rows.filter(r => r.v !== null);
+  return { before: dated.filter(r => !after.has(r.v)), after: dated.filter(r => after.has(r.v)) };
+}
+// </core>
+
+const DATA = link(JSON.parse(document.getElementById("data").textContent));
+const F = { period: "", from: "", to: "", effort: "", project: "", orch: "", reviewer: "", mode: "", file: "" };
+const UI = { change: null, sort: {}, open: new Set() };
+const MIN = 5;
+const SEV_COLOR = ["var(--sev-blocker)", "var(--sev-high)", "var(--sev-medium)", "var(--sev-low)"];
+const DASH = "—";
+const NS = "http://www.w3.org/2000/svg";
+
+// --- DOM ---------------------------------------------------------------------------------
+// I testi entrano sempre come nodi di testo: titoli di commit e nomi vengono da git e dai record.
+function build(el, attrs, kids) {
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(3)) {
+    if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const h = (tag, attrs, ...kids) => build(document.createElement(tag), attrs, kids);
+const s = (tag, attrs, ...kids) => build(document.createElementNS(NS, tag), attrs, kids);
+// Sostituisce i figli. `replaceChildren` da solo scriverebbe come testo un null o un array.
+const fill = (el, ...kids) => { el.replaceChildren(); return build(el, null, kids); };
+
+const none = x => x === null || x === undefined;
+const fmt = (x, digits = 1) => (none(x) ? DASH : x.toLocaleString("it-IT", { maximumFractionDigits: digits }));
+const pct = x => (none(x) ? DASH : Math.round(x * 100) + "%");
+const usd = x => (none(x) ? DASH : "$" + x.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const short = m => (m ? m.replace(/^claude-/, "") : DASH);
+const dayLabel = day => new Date(day + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+const stamp = ts => new Date(ts).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+// --- Tooltip -----------------------------------------------------------------------------
+const tip = document.getElementById("tip");
+function showTip(x, y, content) {
+  fill(tip,
+    content.title ? h("div", { class: "t" }, content.title) : null,
+    (content.rows || []).map(([name, value, color]) => h("div", { class: "r" },
+      h("i", { style: color ? `background:${color}` : null }), h("span", {}, name), h("b", {}, value))));
+  tip.hidden = false;
+  const box = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - box.width - 8)) + "px";
+  tip.style.top = Math.max(8, y + 16 + box.height > innerHeight ? y - box.height - 12 : y + 16) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+function withTip(el, content) {
+  el.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, content()));
+  el.addEventListener("pointerleave", hideTip);
+  el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); showTip(r.left + r.width / 2, r.bottom - 8, content()); });
+  el.addEventListener("blur", hideTip);
+  return el;
+}
+
+// --- Pezzi -------------------------------------------------------------------------------
+const sevParts = values => values.map((v, i) => ({ value: v || 0, color: SEV_COLOR[i], name: SEV[i] }));
+
+// Barra a segmenti su una scala comune (`max`), con il totale accanto.
+function bar(parts, max, text, title) {
+  const total = sum(parts.map(p => p.value));
+  const track = h("div", { class: "bar", tabindex: total > 0 ? 0 : null, role: "img",
+                           "aria-label": `${title}: ` + parts.map(p => `${p.name} ${fmt(p.value, 2)}`).join(", ") },
+    h("div", { class: "bar-in", style: `width:${max ? Math.min(100, (total / max) * 100) : 0}%` },
+      parts.filter(p => p.value > 0).map(p => h("span", { class: "seg", style: `flex:${p.value} 1 0;background:${p.color}` }))));
+  withTip(track, () => ({ title, rows: parts.map(p => [p.name, fmt(p.value, 2), p.color]) }));
+  return h("div", { class: "barcell" }, track, h("span", { class: "barval" }, text));
+}
+
+function meter(x) {
+  if (none(x)) return DASH;
+  return h("div", { class: "meter" },
+    h("div", { class: "meter-track" }, h("div", { class: "meter-fill", style: `width:${x * 100}%` })), h("span", {}, pct(x)));
+}
+
+// Una severità divisa per esito: pieno i confermati, attenuato i plausibili.
+function crossCell([confirmed, plausible], i) {
+  const total = confirmed + plausible;
+  if (!total) return h("span", { class: "sub" }, "0");
+  const part = (value, soft) => (value ? h("span", { class: "seg" + (soft ? " soft" : ""), style: `flex:${value} 1 0;background:${SEV_COLOR[i]}` }) : null);
+  const cell = h("div", { class: "cross", tabindex: 0 }, h("div", { class: "thin" }, part(confirmed, false), part(plausible, true)),
+    h("span", {}, `${confirmed} / ${total}`));
+  return withTip(cell, () => ({ title: `${SEV[i]}: ${pct(confirmed / total)} confermati`,
+                                rows: [["confermati", String(confirmed), SEV_COLOR[i]], ["plausibili", String(plausible)]] }));
+}
+
+function legend(items) {
+  return h("div", { class: "legend" }, items.map(([name, color, kind]) =>
+    h("span", {}, h("i", { class: kind || null, style: color ? `background:${color}` : null }), name)));
+}
+const sevLegend = values => legend(SEV.map((name, i) => [name, SEV_COLOR[i]]).filter((_, i) => i > 0 || values.some(v => v && v[0] > 0)));
+
+// cols: {label, title, num, cell(row), sort(row)}. Una colonna con `sort` si ordina dal titolo.
+function table(id, cols, rows, opt = {}) {
+  const st = UI.sort[id];
+  if (st && cols[st.i] && cols[st.i].sort) {
+    const get = cols[st.i].sort;
+    rows = [...rows].sort((a, b) => {
+      const x = get(a), y = get(b);
+      if (none(x) || none(y)) return none(x) - none(y);
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * st.dir;
+    });
+  }
+  const head = cols.map((c, i) => {
+    const on = st && st.i === i;
+    const click = () => { UI.sort[id] = { i, dir: on ? -st.dir : (c.num ? -1 : 1) }; render(); };
+    return h("th", { class: c.num ? "num" : null, scope: "col", title: c.title, "aria-sort": on ? (st.dir > 0 ? "ascending" : "descending") : null },
+      c.sort ? h("button", { class: "sort", type: "button", onclick: click }, c.label, on ? (st.dir > 0 ? " ▲" : " ▼") : "") : c.label);
+  });
+  const body = rows.map(row => {
+    const classes = [row.dim && "dim", row.total && "total", opt.onRow && "click", opt.selected && opt.selected(row) && "sel"].filter(Boolean).join(" ");
+    const tr = h("tr", { class: classes || null, tabindex: opt.onRow ? 0 : null, onclick: opt.onRow ? () => opt.onRow(row) : null,
+                         onkeydown: opt.onRow ? e => { if (e.key === "Enter") opt.onRow(row); } : null },
+      cols.map(c => h("td", { class: c.num ? "num" : (c.wrap ? "wrap-cell" : null) }, c.cell(row))));
+    const detail = opt.detail && opt.detail(row);
+    return detail ? [tr, h("tr", { class: "detail" }, h("td", { colspan: cols.length }, detail))] : tr;
+  });
+  return h("div", { class: "scroll" + (opt.tall ? " tall" : "") }, h("table", {}, h("thead", {}, h("tr", {}, head)),
+    h("tbody", {}, body.length ? body : h("tr", {}, h("td", { class: "empty", colspan: cols.length }, "Nessun dato con questi filtri.")))));
+}
+
+const section = (title, lead, ...kids) => h("section", { class: "card" }, h("h2", {}, title), h("p", { class: "lead" }, lead), kids);
+const maxOf = values => Math.max(0, ...known(values));
+
+// --- Numeri chiave -----------------------------------------------------------------------
+function kpis(prs, reviews) {
+  const rs = reviewStats(reviews), costs = known(prs.map(p => p.cost));
+  const tile = (label, value, note) => h("div", { class: "card kpi" }, h("div", { class: "label" }, label),
+    h("div", { class: "value" }, value), h("div", { class: "note" }, note));
+  return h("div", { class: "kpis" },
+    tile("PR mergiate", fmt(prs.length), `${fmt(sum(known(prs.map(p => p.minutes))) / 60, 0)} ore attive`),
+    tile("Review", fmt(rs.n), rs.all > rs.n ? `più ${rs.all - rs.n} senza conteggi` : "tutte con i conteggi"),
+    tile("Finding per review", fmt(rs.perReview), `${fmt(sum(rs.f))} finding in tutto`),
+    tile("HIGH o più per review", fmt(rs.high, 2), `${fmt(rs.f[0] + rs.f[1])} tra BLOCKER e HIGH`),
+    tile("Finding confermati", pct(rs.confirmed), "esito dichiarato dal reviewer"),
+    tile("Costo stimato", costs.length ? usd(sum(costs)) : DASH, `${usd(median(costs))} a PR, mediana`));
+}
+
+// --- 1. Orchestratore --------------------------------------------------------------------
+function orchSection(prs, reviews) {
+  const rows = [];
+  for (const [orch, list] of [...groupBy(prs, p => p.orch)].sort((a, b) => b[1].length - a[1].length)) {
+    rows.push({ orch, effort: F.effort || "tutti", total: true, ...prStats(list, reviews) });
+    if (F.effort) continue;
+    for (const effort of EFFORTS) {
+      const part = list.filter(p => p.effort === effort);
+      if (part.length) rows.push({ orch, effort: effort || DASH, ...prStats(part, reviews) });
+    }
+  }
+  for (const row of rows) row.dim = row.firstN < MIN;
+  const max = maxOf(rows.map(r => r.firstTotal));
+  const cols = [
+    { label: "Orchestratore", cell: r => (r.total ? short(r.orch) : "") },
+    { label: "Effort", cell: r => (r.total ? r.effort : h("span", { class: "indent" }, r.effort)) },
+    { label: "PR", num: true, cell: r => fmt(r.n) },
+    { label: "Con review", num: true, title: "PR con i conteggi del primo giro di review", cell: r => fmt(r.firstN) },
+    { label: "Finding al primo giro, per PR", cell: r => (r.first ? bar(sevParts(r.first), max, fmt(r.firstTotal), "Finding al primo giro, per PR") : DASH) },
+    { label: "HIGH o più", num: true, title: "BLOCKER e HIGH al primo giro, per PR", cell: r => fmt(r.firstHigh, 2) },
+    { label: "Giri di review", num: true, title: "Giri di review per PR, tra le PR con almeno una review", cell: r => fmt(r.rounds) },
+    { label: "Bocciate al primo giro", num: true, title: "PR con un NON APPROVABILE al primo giro", cell: r => pct(r.rejected) },
+    { label: "Con fix-loop", num: true, title: "PR passate da 4_review-fix-loop", cell: r => pct(r.fixLoop) },
+    { label: "Minuti", num: true, title: "Minuti attivi per PR, mediana", cell: r => fmt(r.minutes, 0) },
+    { label: "Costo", num: true, title: "Costo stimato per PR, mediana", cell: r => usd(r.cost) },
+    { label: "Righe", num: true, title: "Righe aggiunte e tolte per PR, mediana", cell: r => fmt(r.lines, 0) },
+  ];
+  return section("1. Quale orchestratore sbaglia meno",
+    "Il modello della sessione che ha scritto il codice, diviso per effort della issue. La barra conta i finding che la prima review trova sul suo lavoro: più corta è meglio. Per un confronto pulito scegli un reviewer nei filtri: un reviewer più severo fa sembrare peggiore l'orchestratore.",
+    sevLegend(rows.map(r => r.first)), table("orch", cols, rows));
+}
+
+// --- 2 e 3. Review -----------------------------------------------------------------------
+function reviewCols(rows) {
+  const max = maxOf(rows.map(r => r.perReview));
+  return [
+    { label: "Review", num: true, title: "Review con i conteggi dei finding", cell: r => fmt(r.n), sort: r => r.n },
+    { label: "PR", num: true, cell: r => fmt(r.prs), sort: r => r.prs },
+    { label: "Finding per review", cell: r => (r.n ? bar(sevParts(r.fPer), max, fmt(r.perReview), "Finding per review") : DASH), sort: r => r.perReview },
+    { label: "HIGH o più", num: true, title: "BLOCKER e HIGH per review", cell: r => fmt(r.high, 2), sort: r => r.high },
+    { label: "Confermati", title: "Finding CONFIRMED sul totale dei finding (CONFIRMED e PLAUSIBLE), dichiarati dal reviewer", cell: r => meter(r.confirmed), sort: r => r.confirmed },
+    { label: "Scartati", num: true, title: "Candidati REFUTED e UNREALISTIC per review: quello che il reviewer ha escluso da solo", cell: r => fmt(r.dropped), sort: r => r.dropped },
+    { label: "Bocciature", num: true, title: "Review con verdetto NON APPROVABILE", cell: r => pct(r.rejected), sort: r => r.rejected },
+    { label: "Requisiti", num: true, title: "Requisiti soddisfatti sul totale controllato", cell: r => pct(r.req), sort: r => r.req },
+    { label: "Minuti", num: true, title: "Minuti attivi della fase di review, per review", cell: r => fmt(r.minutes, 0), sort: r => r.minutes },
+    { label: "Costo", num: true, title: "Costo stimato della fase di review, per review", cell: r => usd(r.cost), sort: r => r.cost },
+    { label: "Costo per finding", num: true, cell: r => usd(r.costPerFinding), sort: r => r.costPerFinding },
+  ];
+}
+
+function crossTable(id, lead, rows) {
+  const cols = [...lead,
+    { label: "Con dettaglio", num: true, title: "Review che dicono l'esito di ogni severità", cell: r => fmt(r.sevN) },
+    ...SEV.map((name, i) => ({ label: name, title: `${name}: confermati sul totale`, cell: r => (r.sevN ? crossCell(r.sev[i], i) : DASH) }))
+      .filter((_, i) => rows.some(r => r.sev[i][0] + r.sev[i][1] > 0))];
+  return [h("h3", {}, "Gravità ed esito: quanti finding di ogni severità sono confermati"),
+          legend([["confermato: colore pieno", "var(--fg2)"], ["plausibile: colore attenuato", "var(--fg2)", "soft"]]),
+          table(id, cols, rows.filter(r => r.sevN))];
+}
+
+function reviewerSection(reviews) {
+  const rows = [...groupBy(reviews, r => r.reviewer)].map(([name, list]) => ({ name, ...reviewStats(list) }))
+    .sort((a, b) => b.n - a.n);
+  for (const row of rows) row.dim = row.n < MIN;
+  const lead = [{ label: "Reviewer", cell: r => short(r.name), sort: r => short(r.name) }];
+  return section("2. Quale reviewer trova di più",
+    "Una riga per modello del reviewer. La barra conta i finding di una review, per severità; «Confermati» è la quota che il reviewer stesso dichiara certa. Un reviewer che trova molto ma conferma poco fa più rumore.",
+    sevLegend(rows.map(r => r.fPer)), table("reviewer", [...lead, ...reviewCols(rows)], rows), crossTable("reviewer-cross", lead, rows));
+}
+
+function modeSection(reviews) {
+  const rows = [];
+  for (const mode of MODES) {
+    const list = reviews.filter(r => r.mode === mode);
+    if (!list.length) continue;
+    rows.push({ mode, effort: F.effort || "tutti", total: true, ...reviewStats(list) });
+    if (F.effort) continue;
+    for (const effort of EFFORTS) {
+      const part = list.filter(r => r.p.effort === effort);
+      if (part.length) rows.push({ mode, effort: effort || DASH, ...reviewStats(part) });
+    }
+  }
+  for (const row of rows) row.dim = row.n < MIN;
+  const lead = [{ label: "Tipo di review", cell: r => (r.total ? r.mode : "") },
+                { label: "Effort", cell: r => (r.total ? r.effort : h("span", { class: "indent" }, r.effort)) }];
+  // Stesse colonne dei reviewer, senza ordinamento: le righe dell'effort stanno sotto il loro tipo.
+  const cols = reviewCols(rows).map(({ sort, ...col }) => col);
+  return section("3. Hard contro soft",
+    "La stessa review in modo hard e in modo soft, più i giri di 4_review-fix-loop. Guarda insieme finding trovati, costo e minuti: la hard rende di più solo se trova di più per quello che costa in più.",
+    sevLegend(rows.map(r => r.fPer)), table("mode", [...lead, ...cols], rows), crossTable("mode-cross", lead, rows));
+}
+
+// --- 4. Combinazioni ---------------------------------------------------------------------
+function comboSection(reviews) {
+  const rows = [...groupBy(reviews, r => [r.p.orch, r.reviewer, r.mode].join("\u0000")).values()]
+    .map(list => ({ orch: list[0].p.orch, reviewer: list[0].reviewer, mode: list[0].mode, ...reviewStats(list) }))
+    .sort((a, b) => b.n - a.n);
+  for (const row of rows) row.dim = row.n < MIN;
+  const keep = new Set(["Review", "PR", "Finding per review", "HIGH o più", "Confermati", "Bocciature", "Costo", "Costo per finding"]);
+  const cols = [
+    { label: "Orchestratore", cell: r => short(r.orch), sort: r => short(r.orch) },
+    { label: "Reviewer", cell: r => short(r.reviewer), sort: r => short(r.reviewer) },
+    { label: "Tipo", cell: r => r.mode || DASH, sort: r => r.mode || "" },
+    ...reviewCols(rows).filter(c => keep.has(c.label)),
+  ];
+  return section("4. Combinazioni",
+    "Orchestratore, reviewer e tipo di review insieme, dalla combinazione più usata. Clicca un titolo per ordinare.",
+    sevLegend(rows.map(r => r.fPer)), table("combo", cols, rows));
+}
+
+// --- 5. Andamento nel tempo --------------------------------------------------------------
+function ticks(max) {
+  const raw = (max || 1) / 4, pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map(k => k * pow).find(k => k >= raw);
+  return Array.from({ length: Math.ceil((max || 1) / step) + 1 }, (_, i) => i * step);
+}
+
+function trendChart(points, changes) {
+  const W = 1100, H = 320, m = { l: 40, r: 18, t: 20, b: 30 };
+  const series = [{ name: "Totale", color: "var(--fg0)", get: p => p.total },
+    ...SEV.map((name, i) => ({ name, color: SEV_COLOR[i], get: p => p.sev[i] })).filter(x => points.some(p => x.get(p) > 0))];
+  const t0 = new Date(points[0].day + "T00:00:00").getTime(), t1 = new Date(points[points.length - 1].day + "T23:59:59").getTime();
+  const x = t => m.l + ((t - t0) / (t1 - t0)) * (W - m.l - m.r);
+  const steps = ticks(maxOf(points.map(p => p.total))), top = steps[steps.length - 1];
+  const y = v => H - m.b - (v / top) * (H - m.t - m.b);
+  const px = points.map(p => x(new Date(p.day + "T12:00:00").getTime()));
+  const every = Math.ceil(points.length / 16);
+  const marks = changes.map(c => ({ c, x: x(new Date(c.ts).getTime()) })).filter(k => k.x >= m.l && k.x <= W - m.r);
+  const hair = s("line", { class: "cross-hair", y1: m.t, y2: H - m.b, visibility: "hidden" });
+  const chart = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img",
+                           "aria-label": "Finding per review nel tempo, con le modifiche di Trinity. I valori sono nella tabella sotto." },
+    steps.map(v => [s("line", { class: v ? "grid" : "axis", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }),
+                    s("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, fmt(v))]),
+    points.map((p, i) => (i % every ? null : s("text", { x: px[i], y: H - 9, "text-anchor": "middle" }, dayLabel(p.day)))),
+    marks.map(k => [s("line", { class: "notch" + (k.c.sha === UI.change ? " sel" : ""), x1: k.x, x2: k.x, y1: m.t, y2: H - m.b }),
+                    k.c.sha === UI.change ? s("path", { d: `M${k.x - 5},${m.t - 9} h10 l-5,8 z`, fill: "var(--fg0)" }) : null]),
+    hair,
+    series.map(z => [
+      s("path", { d: points.map((p, i) => `${i ? "L" : "M"}${px[i].toFixed(1)},${y(z.get(p)).toFixed(1)}`).join(""), fill: "none",
+                  stroke: z.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+      // L'anello nel colore dello sfondo tiene leggibili i punti dove le linee si incrociano.
+      points.map((p, i) => s("circle", { cx: px[i], cy: y(z.get(p)), r: 4, fill: z.color, stroke: "var(--bg1)", "stroke-width": 2 }))]));
+  // Si mira al giorno, non alla linea: il puntatore prende il punto più vicino.
+  const at = e => { const box = chart.getBoundingClientRect(); return ((e.clientX - box.left) / box.width) * W; };
+  const nearest = (xs, v) => xs.reduce((best, k, i) => (Math.abs(k - v) < Math.abs(xs[best] - v) ? i : best), 0);
+  chart.addEventListener("pointermove", e => {
+    const i = nearest(px, at(e)), p = points[i];
+    hair.setAttribute("x1", px[i]); hair.setAttribute("x2", px[i]); hair.setAttribute("visibility", "visible");
+    const same = marks.filter(k => dayOf(k.c.ts) === p.day).length;
+    showTip(e.clientX, e.clientY, { title: `${dayLabel(p.day)} · ${p.n} review${same ? ` · ${same} modifiche` : ""}`,
+                                    rows: series.map(z => [z.name, fmt(z.get(p), 2), z.color]) });
+  });
+  chart.addEventListener("pointerleave", () => { hair.setAttribute("visibility", "hidden"); hideTip(); });
+  chart.addEventListener("click", e => {
+    if (!marks.length) return;
+    const v = at(e), k = marks[nearest(marks.map(q => q.x), v)];
+    if (Math.abs(k.x - v) <= 10) { UI.change = k.c.sha; render(); }
+  });
+  return [legend([...series.map(z => [z.name, z.color, "line"]), ["modifica di Trinity", null, "notch"]]), chart];
+}
+
+function compare(change, prs, reviews) {
+  const pr = beforeAfter(prs, change), rv = beforeAfter(reviews, change);
+  const sides = ["before", "after"].map(k => ({ p: prStats(pr[k], reviews), r: reviewStats(rv[k]) }));
+  const row = (name, get, show, showDelta = show) => {
+    const [a, b] = sides.map(get), delta = none(a) || none(b) ? null : b - a;
+    return { name, a: show(a), b: show(b), delta: delta === null ? DASH : (delta > 0 ? "+" : "") + showDelta(delta) };
+  };
+  const one = x => fmt(x), two = x => fmt(x, 2), points = x => Math.round(x * 100) + " punti";
+  const rows = [
+    row("Review", z => z.r.n, one), row("Finding per review", z => z.r.perReview, two),
+    ...SEV.map((name, i) => row(`${name} per review`, z => z.r.fPer[i], two)).filter((_, i) => i > 0),
+    row("Confermati", z => z.r.confirmed, pct, points), row("Bocciature", z => z.r.rejected, pct, points),
+    row("PR cominciate", z => z.p.n, one), row("Finding al primo giro, per PR", z => z.p.firstTotal, two),
+    row("Giri di review per PR", z => z.p.rounds, two),
+  ];
+  const thin = sides.some(z => z.r.n < MIN);
+  return [h("h3", {}, `Prima e dopo ${change.sha}`), h("p", { class: "sub" }, change.subject),
+    h("p", { class: "sub" }, `${stamp(change.ts)} · ${change.files.join(", ")}`),
+    table("compare", [{ label: "", cell: r => r.name }, { label: "Prima", num: true, cell: r => r.a },
+                      { label: "Dopo", num: true, cell: r => r.b }, { label: "Differenza", num: true, cell: r => r.delta }], rows),
+    thin ? h("p", { class: "sub" }, `Un lato ha meno di ${MIN} review: la differenza non dice molto.`) : null];
+}
+
+function trendSection(prs, reviews) {
+  const points = trend(reviews);
+  const days = new Set(points.map(p => p.day));
+  const changes = DATA.changes.filter(c => (!F.file || c.files.includes(F.file)) && (!F.from || dayOf(c.ts) >= F.from) && (!F.to || dayOf(c.ts) <= F.to));
+  const selected = DATA.changes.find(c => c.sha === UI.change) || null;
+  const counted = reviews.filter(r => r.f);
+  const rows = changes.map(c => { const side = beforeAfter(counted, c); return { c, before: side.before.length, after: side.after.length }; }).reverse();
+  const list = table("changes", [
+    { label: "Data", cell: r => stamp(r.c.ts), sort: r => r.c.ts },
+    { label: "Commit", cell: r => r.c.sha },
+    { label: "Modifica", wrap: true, cell: r => r.c.subject },
+    { label: "File", num: true, title: "File di command, agenti e prompt toccati", cell: r => fmt(r.c.files.length), sort: r => r.c.files.length },
+    { label: "Review prima", num: true, cell: r => fmt(r.before), sort: r => r.before },
+    { label: "Review dopo", num: true, cell: r => fmt(r.after), sort: r => r.after },
+  ], rows, { tall: true, onRow: r => { UI.change = r.c.sha === UI.change ? null : r.c.sha; render(); }, selected: r => r.c.sha === UI.change });
+  const daily = table("daily", [
+    { label: "Giorno", cell: p => dayLabel(p.day) }, { label: "Review", num: true, cell: p => fmt(p.n) },
+    { label: "Finding per review", num: true, cell: p => fmt(p.total, 2) },
+    ...SEV.map((name, i) => ({ label: name, num: true, cell: p => fmt(p.sev[i], 2) })),
+    { label: "Modifiche", num: true, cell: p => fmt(changes.filter(c => dayOf(c.ts) === p.day).length) },
+  ], points);
+  return section("5. Andamento nel tempo",
+    "Finding per review, giorno per giorno. Ogni tacca verticale è una modifica a un command, un agente o un prompt di Trinity: scegli un file nei filtri per vedere solo le sue, poi clicca una tacca o una riga dell'elenco per il prima e dopo. Il grafico mostra una coincidenza, non una causa: tieni fermi gli altri filtri mentre confronti.",
+    points.length ? trendChart(points, changes) : h("p", { class: "sub" }, "Nessuna review con questi filtri."),
+    h("details", {}, h("summary", {}, "Tabella dei valori del grafico"), daily),
+    h("div", { class: "two" },
+      h("div", {}, h("h3", {}, `Modifiche di Trinity${F.file ? ` a ${F.file}` : ""}: ${changes.length}`), list),
+      h("div", {}, selected ? compare(selected, prs, reviews)
+        : [h("h3", {}, "Prima e dopo"), h("p", { class: "sub" }, "Scegli una modifica dall'elenco o dal grafico.")])),
+    days.size < 2 ? h("p", { class: "sub" }, "Con un solo giorno di dati la linea non c'è ancora.") : null);
+}
+
+// --- 6. PR -------------------------------------------------------------------------------
+function prDetail(p, reviews) {
+  const mine = reviews.filter(r => r.pr === p.id);
+  return h("div", { class: "two detail-grid" },
+    h("div", {}, h("h3", {}, "Fasi"), table("phases-" + p.id, [
+      { label: "Command", cell: f => f[0] || "(fuori dai command)" }, { label: "Minuti", num: true, cell: f => fmt(f[1]) },
+      { label: "Costo", num: true, cell: f => usd(f[2]) }], p.phases)),
+    h("div", {}, h("h3", {}, "Review"), table("reviews-" + p.id, [
+      { label: "Giro", num: true, cell: r => fmt(r.n) }, { label: "Tipo", cell: r => r.mode || DASH },
+      { label: "Reviewer", cell: r => short(r.reviewer) }, { label: "Verdetto", cell: r => r.verdict || DASH },
+      { label: "Finding", cell: r => (r.f ? bar(sevParts(r.f), maxOf(mine.map(q => (q.f ? sum(q.f) : 0))), fmt(sum(r.f)), "Finding") : DASH) },
+      { label: "Confermati", num: true, cell: r => fmt(r.confirmed) }, { label: "Scartati", num: true, cell: r => (none(r.refuted) ? DASH : fmt(r.refuted + (r.unrealistic || 0))) },
+    ], mine)));
+}
+
+function prSection(prs, reviews) {
+  const byPr = groupBy(reviews, r => r.pr);
+  const rows = prs.map(p => { const first = firstRound(byPr.get(p.id) || []); return { p, first, firstTotal: first ? sum(first) : null }; })
+    .sort((a, b) => (a.p.start < b.p.start ? 1 : -1));
+  const max = maxOf(rows.map(r => r.firstTotal));
+  const cols = [
+    { label: "Progetto", cell: r => r.p.project, sort: r => r.p.project },
+    { label: "PR", cell: r => h("a", { href: `https://github.com/${r.p.repo}/pull/${r.p.pr}`, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, `#${r.p.pr}`), sort: r => r.p.pr },
+    { label: "Issue", cell: r => r.p.issues.join(" ") || DASH },
+    { label: "Tipo", cell: r => r.p.type || DASH, sort: r => r.p.type || "" },
+    { label: "Effort", cell: r => r.p.effort || DASH, sort: r => EFFORTS.indexOf(r.p.effort) },
+    { label: "Orchestratore", cell: r => short(r.p.orch), sort: r => short(r.p.orch) },
+    { label: "Inizio", cell: r => stamp(r.p.start), sort: r => r.p.start },
+    { label: "Giri", num: true, cell: r => fmt(r.p.rounds), sort: r => r.p.rounds },
+    { label: "Finding al primo giro", cell: r => (r.first ? bar(sevParts(r.first), max, fmt(r.firstTotal), "Finding al primo giro") : DASH), sort: r => r.firstTotal },
+    { label: "Minuti", num: true, cell: r => fmt(r.p.minutes, 0), sort: r => r.p.minutes },
+    { label: "Costo", num: true, cell: r => usd(r.p.cost), sort: r => r.p.cost },
+    { label: "Righe", num: true, cell: r => fmt(r.p.lines, 0), sort: r => r.p.lines },
+  ];
+  const toggle = r => { UI.open.has(r.p.id) ? UI.open.delete(r.p.id) : UI.open.add(r.p.id); render(); };
+  return section(`6. Le PR: ${prs.length}`, "Una riga per PR, dalla più recente. Clicca una riga per le sue fasi e le sue review.",
+    table("prs", cols, rows, { onRow: toggle, detail: r => (UI.open.has(r.p.id) ? prDetail(r.p, reviews) : null), selected: r => UI.open.has(r.p.id) }));
+}
+
+// --- Filtri ------------------------------------------------------------------------------
+const ALL_DAYS = [...DATA.prs.map(p => dayOf(p.start)), ...DATA.reviews.map(r => dayOf(r.ts))].sort();
+const LAST_DAY = ALL_DAYS[ALL_DAYS.length - 1] || "";
+
+function withCounts(values, label = x => x) {
+  return [...groupBy(values, x => x)].sort((a, b) => b[1].length - a[1].length)
+    .map(([value, list]) => [value, `${label(value)} (${list.length})`]);
+}
+
+function filters() {
+  const row = document.getElementById("filters");
+  const pick = (key, label, options, all = "Tutti") => h("label", { class: F[key] ? "active" : null }, label,
+    h("select", { onchange: e => { F[key] = e.target.value; apply(key); } },
+      [["", all], ...options].map(([value, text]) => h("option", { value, selected: F[key] === value }, text))));
+  const date = (key, label) => h("label", {}, label, h("input", { type: "date", value: F[key], min: ALL_DAYS[0], max: LAST_DAY,
+    onchange: e => { F[key] = e.target.value; apply(key); } }));
+  fill(row,
+    pick("period", "Periodo", [["7", "Ultimi 7 giorni di dati"], ["14", "Ultimi 14 giorni di dati"], ["30", "Ultimi 30 giorni di dati"], ["custom", "Personalizzato"]], "Tutto"),
+    F.period === "custom" ? [date("from", "Dal"), date("to", "Al")] : null,
+    pick("effort", "Effort", EFFORTS.map(e => e || DASH).filter(e => DATA.prs.some(p => (p.effort || DASH) === e))
+      .map(e => [e, `${e} (${DATA.prs.filter(p => (p.effort || DASH) === e).length})`])),
+    pick("project", "Progetto", withCounts(DATA.prs.map(p => p.project))),
+    pick("orch", "Orchestratore", withCounts(known(DATA.prs.map(p => p.orch)), short)),
+    pick("reviewer", "Reviewer", withCounts(known(DATA.reviews.map(r => r.reviewer)), short)),
+    pick("mode", "Tipo di review", withCounts(known(DATA.reviews.map(r => r.mode)))),
+    pick("file", "Tacche: modifiche a", withCounts(DATA.changes.flatMap(c => c.files)), "Tutti i file"),
+    h("button", { class: "plain", type: "button", onclick: () => { for (const k of Object.keys(F)) F[k] = ""; UI.change = null; apply(); } }, "Azzera"));
+}
+
+function apply(key) {
+  if (key === "period" || !key) {
+    const days = Number(F.period);
+    if (days) {
+      const from = new Date(LAST_DAY + "T12:00:00");
+      from.setDate(from.getDate() - days + 1);
+      F.from = dayOf(from); F.to = LAST_DAY;
+    } else if (F.period !== "custom") { F.from = ""; F.to = ""; }
+  }
+  filters();
+  render();
+}
+
+function render() {
+  hideTip();
+  const { prs, reviews } = select(DATA, F);
+  fill(document.getElementById("app"), kpis(prs, reviews), orchSection(prs, reviews), reviewerSection(reviews),
+    modeSection(reviews), comboSection(reviews), trendSection(prs, reviews), prSection(prs, reviews));
+}
+
+document.getElementById("meta").textContent = `${DATA.prs.length} PR e ${DATA.reviews.length} review di ${new Set(DATA.prs.map(p => p.project)).size} progetti`
+  + (ALL_DAYS.length ? `, dal ${dayLabel(ALL_DAYS[0])} al ${dayLabel(LAST_DAY)}` : "") + ` · pagina generata il ${stamp(DATA.generated)}`;
+fill(document.getElementById("notes"), (DATA.notes || []).map(n => h("p", { class: "notes" }, n)));
+apply();
+</script>
+</body>
+</html>

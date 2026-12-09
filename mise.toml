@@ -359,6 +359,11 @@ description = "Report Markdown dai record di memory/metriche.jsonl: avanzamento 
 shell = "bash -c"
 run = "python scripts/workflow-metrics/workflow_report.py"
 
+[tasks.workflow-dashboard]
+description = "Dashboard HTML dai record di memory/metriche.jsonl, una pagina sola senza server: orchestratori, reviewer e review hard e soft a parità di effort, finding nel tempo con le modifiche di Trinity e il prima e dopo di ognuna. Uso: mise run workflow-dashboard <cartella-progetto>... [--pi-dir DIR] [--output FILE]"
+shell = "bash -c"
+run = "python scripts/workflow-metrics/workflow_dashboard.py"
+
 # --- Excalidraw Canvas (frontend MCP) -------------------------------------
 [tasks.start-excalidraw]
 description = "Avvia il frontend canvas Excalidraw (porta 3000). Log in logs/excalidraw-server.log."

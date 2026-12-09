@@ -1,6 +1,6 @@
 # Handoff — osservabilità del workflow
 
-Aggiornato il 2026-12-01. Questo file dice solo cosa fare nella prossima sessione. Il progetto, i
+Aggiornato il 2026-12-09. Questo file dice solo cosa fare nella prossima sessione. Il progetto, i
 fatti controllati e le fasi sono in [piano.md](piano.md).
 
 ## Stato
@@ -50,6 +50,21 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   `litellm-bridge:*` con la riga `[litellm-model: …]` vanno all'alias della riga. Regole in
   [piano.md](piano.md), «Record»; 16 test verdi in `test_workflow_metrics.py`. I record già salvati
   restano con le regole vecchie.
+- 2026-12-09: la riga dei reviewer ha il campo `by_severity`, i finding divisi per severità ed
+  esito (`commands/workflow/metrics-line.md`, commit `58bebde`). Lo script non è cambiato: copia
+  l'oggetto del reviewer così com'è. I record già salvati dei 6 progetti hanno ricevuto il campo
+  dove si poteva ricostruire senza dubbi, dai totali o dalla tabella dei finding nel transcript: 99
+  reviewer su 130. Restano senza i 15 senza conteggi, 2 con totali incoerenti nella riga
+  originale e 14 con due reviewer nella stessa riga o senza tabella.
+- 2026-12-09: dashboard HTML, `scripts/workflow-metrics/workflow_dashboard.py` con il modello
+  `workflow_dashboard.html` (`mise run workflow-dashboard <cartella-progetto>…`). Una pagina sola
+  senza server, 15 test verdi. Confronta orchestratori, reviewer e review hard e soft a parità di
+  effort, e mostra i finding nel tempo con le modifiche di Trinity e il prima e dopo di ognuna.
+  Scelte: gli errori dell'orchestratore sono i finding del primo giro di review; il modello
+  dell'orchestratore viene dai token di `2_work-issue`; il prima e dopo usa la versione di
+  Trinity all'inizio della review o della PR, calcolata dalla storia Git, perché
+  `workflow.trinity_commit` del record è la versione alla chiusura della PR. I ritocchi passano
+  dal workflow (issue, worktree, PR).
 
 ## Prossimo passo
 
@@ -63,6 +78,9 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 3. Nelle prossime ~5 review controlla che ogni review lanciata abbia la sua riga nel record: le 3
    righe perse dal 30/11 avevano il report dentro `AskUserQuestion`, corretto da `057b00f`. Se le
    perdite continuano, valuta la riga scritta dal reviewer nel proprio report.
+4. Nelle prossime review con finding controlla che la riga abbia `by_severity` e che i suoi
+   totali tornino con `findings`, `confirmed` e `plausible`: la dashboard scarta un `by_severity`
+   che non torna.
 
 ## Decisioni che servono all'utente
 
