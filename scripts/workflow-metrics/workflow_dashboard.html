@@ -170,6 +170,8 @@ footer li { margin: 2px 0; }
 const SEV = ["BLOCKER", "HIGH", "MEDIUM", "LOW"];
 const EFFORTS = ["High", "Medium", "Low", null];
 const MODES = ["hard", "soft", "fix-loop"];
+// Come si chiama, nelle tabelle e nel filtro, una PR senza la stima dell'effort.
+const NO_EFFORT = "N.D";
 
 const sum = xs => xs.reduce((a, b) => a + b, 0);
 const mean = xs => (xs.length ? sum(xs) / xs.length : null);
@@ -208,7 +210,7 @@ function link(data) {
 // reviewer o sul tipo di review restano solo le PR che hanno una review così.
 function select(data, f) {
   const inRange = ts => (!f.from || dayOf(ts) >= f.from) && (!f.to || dayOf(ts) <= f.to);
-  const prOk = p => (!f.effort || (p.effort || "—") === f.effort) && (!f.project || p.project === f.project)
+  const prOk = p => (!f.effort || (p.effort || NO_EFFORT) === f.effort) && (!f.project || p.project === f.project)
     && (!f.orch || p.orch === f.orch);
   const reviews = data.reviews.filter(r => prOk(r.p) && inRange(r.ts) && (!f.reviewer || r.reviewer === f.reviewer)
     && (!f.mode || r.mode === f.mode));
@@ -442,7 +444,7 @@ function orchSection(prs, reviews) {
     if (F.effort) continue;
     for (const effort of EFFORTS) {
       const part = list.filter(p => p.effort === effort);
-      if (part.length) rows.push({ orch, effort: effort || DASH, ...prStats(part, reviews) });
+      if (part.length) rows.push({ orch, effort: effort || NO_EFFORT, ...prStats(part, reviews) });
     }
   }
   for (const row of rows) row.dim = row.firstN < MIN;
@@ -513,7 +515,7 @@ function modeSection(reviews) {
     if (F.effort) continue;
     for (const effort of EFFORTS) {
       const part = list.filter(r => r.p.effort === effort);
-      if (part.length) rows.push({ mode, effort: effort || DASH, ...reviewStats(part) });
+      if (part.length) rows.push({ mode, effort: effort || NO_EFFORT, ...reviewStats(part) });
     }
   }
   for (const row of rows) row.dim = row.n < MIN;
@@ -675,7 +677,7 @@ function prSection(prs, reviews) {
     { label: "PR", cell: r => h("a", { href: `https://github.com/${r.p.repo}/pull/${r.p.pr}`, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, `#${r.p.pr}`), sort: r => r.p.pr },
     { label: "Issue", cell: r => r.p.issues.join(" ") || DASH },
     { label: "Tipo", cell: r => r.p.type || DASH, sort: r => r.p.type || "" },
-    { label: "Effort", cell: r => r.p.effort || DASH, sort: r => EFFORTS.indexOf(r.p.effort) },
+    { label: "Effort", cell: r => r.p.effort || NO_EFFORT, sort: r => EFFORTS.indexOf(r.p.effort) },
     { label: "Orchestratore", cell: r => short(r.p.orch), sort: r => short(r.p.orch) },
     { label: "Inizio", cell: r => stamp(r.p.start), sort: r => r.p.start },
     { label: "Giri", num: true, cell: r => fmt(r.p.rounds), sort: r => r.p.rounds },
@@ -708,8 +710,8 @@ function filters() {
   fill(row,
     pick("period", "Periodo", [["7", "Ultimi 7 giorni di dati"], ["14", "Ultimi 14 giorni di dati"], ["30", "Ultimi 30 giorni di dati"], ["custom", "Personalizzato"]], "Tutto"),
     F.period === "custom" ? [date("from", "Dal"), date("to", "Al")] : null,
-    pick("effort", "Effort", EFFORTS.map(e => e || DASH).filter(e => DATA.prs.some(p => (p.effort || DASH) === e))
-      .map(e => [e, `${e} (${DATA.prs.filter(p => (p.effort || DASH) === e).length})`])),
+    pick("effort", "Effort", EFFORTS.map(e => e || NO_EFFORT).filter(e => DATA.prs.some(p => (p.effort || NO_EFFORT) === e))
+      .map(e => [e, `${e} (${DATA.prs.filter(p => (p.effort || NO_EFFORT) === e).length})`])),
     pick("project", "Progetto", withCounts(DATA.prs.map(p => p.project))),
     pick("orch", "Orchestratore", withCounts(known(DATA.prs.map(p => p.orch)), short)),
     pick("reviewer", "Reviewer", withCounts(known(DATA.reviews.map(r => r.reviewer)), short)),

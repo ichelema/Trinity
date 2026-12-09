@@ -307,7 +307,7 @@ class PageLogicTests(unittest.TestCase):
         # Un filtro sul reviewer lascia solo le PR che hanno una sua review.
         self.assertEqual(self.run_core(f'{ids}({{reviewer: "gpt"}})'), [["B"], ["B1gpt"]])
         self.assertEqual(self.run_core(f'{ids}({{effort: "High", from: "2026-11-02"}})'), [["B"], ["B1gpt", "B1fable"]])
-        self.assertEqual(self.run_core(f'{ids}({{effort: "—", to: "2026-11-02"}})'), [["C"], []])
+        self.assertEqual(self.run_core(f'{ids}({{effort: "N.D", to: "2026-11-02"}})'), [["C"], []])
         self.assertEqual(self.run_core(f'{ids}({{project: "p1", orch: "{OPUS}", mode: "soft"}})'), [["A"], ["A1fable", "A2fable"]])
 
     def test_pr_numbers_count_the_first_round_only(self):
