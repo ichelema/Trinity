@@ -65,6 +65,10 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   Trinity all'inizio della review o della PR, calcolata dalla storia Git, perché
   `workflow.trinity_commit` del record è la versione alla chiusura della PR. I ritocchi passano
   dal workflow (issue, worktree, PR).
+- 2026-12-09: `workflow_metrics.py` non conta più due volte i command e i report che una
+  compattazione rimette nel transcript (regola in [piano.md](piano.md), «Record»; 18 test verdi in
+  `test_workflow_metrics.py`). I record delle 9 PR toccate sono stati rigenerati: hindsight-mod
+  #58, #61, #63, #64; notcursesruby #60, #65, #66; ratacharm #37, #41.
 
 ## Prossimo passo
 

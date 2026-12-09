@@ -235,6 +235,12 @@ Regole per assegnare le righe di un transcript a una PR, come le applica lo scri
   `uuid` (PR #37 di notcursesruby: 712 righe su 716). Lo script legge le sessioni dalla più
   vecchia; una riga già vista decide solo il tratto, senza tempo né token. Un `usage` vale una volta
   per `requestId` in tutto il progetto.
+- Una compattazione fatta da un hook (la mod vcc-compact) rimette nel transcript i command e i
+  report che conserva, con `uuid` e ora nuovi: le righe utente hanno `rowSource` = `hook`, quelle
+  dell'assistente il modello `<synthetic>`. Una riga utente scritta da un hook non apre un tratto,
+  e un messaggio `<synthetic>` non porta righe `workflow-metrics`. Misura del 2026-12-09: senza
+  questa regola 9 PR di tre progetti avevano fasi a durata zero, e due (hindsight-mod #58,
+  ratacharm #41) due giri di review contati due volte.
 - Un subagente va al tratto del suo `toolUseId`; senza, al tratto del padre (`parentAgentId`) o a
   quello in cui comincia.
 - Un gemello `litellm-bridge:*` con la riga `[litellm-model: <alias>]` nel primo messaggio gira su quel

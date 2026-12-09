@@ -46,6 +46,8 @@ METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
 # (~/.claude/mods/litellm-bridge/hooks/register.ts). Il transcript registra comunque il litellm-model
 # dell'agente. [gpt-model: …] è il nome della riga fino al 2026-12-04: resta per i transcript storici.
 GPT_MODEL_RE = re.compile(r"^\s*\[(?:litellm|gpt)-model:\s*(claude-[\w.-]+)\s*\]", re.M)
+# Il modello dei messaggi che Claude Code o un hook scrivono al posto del modello.
+SYNTHETIC_MODEL = "<synthetic>"
 CREATE_COMMAND = "1_create-worktree"
 WORK_COMMAND = "2_work-issue"
 EFFORTS = {"Low", "Medium", "High"}
@@ -144,8 +146,11 @@ def metrics_lines(line: dict, command: str | None) -> list[dict]:
 
     Il controllo su `command` scarta le righe d'esempio scritte in un altro tratto. La riga la
     scrive un modello: un `round` non intero o un `effort` non stringa scarta la riga, invece di
-    fermare lo script.
+    fermare lo script. Un messaggio con il modello `<synthetic>` non l'ha scritto il modello: è la
+    copia di un report che una compattazione rimette nel transcript, e non vale una seconda volta.
     """
+    if (line.get("message") or {}).get("model") == SYNTHETIC_MODEL:
+        return []
     found = []
     for m in METRICS_RE.finditer(message_text(line)):
         try:
@@ -159,7 +164,14 @@ def metrics_lines(line: dict, command: str | None) -> list[dict]:
 
 
 def workflow_command(line: dict) -> tuple[str, str] | None:
-    if line.get("type") != "user":
+    """Il command del workflow lanciato da una riga utente: (nome, argomenti).
+
+    Una riga con `rowSource` = `hook` l'ha scritta un hook, non l'utente: una compattazione (mod
+    vcc-compact) rimette così nel transcript i command già lanciati, con `uuid` e ora nuovi. Non
+    apre un tratto: senza questo controllo command e report contavano due volte (hindsight-mod
+    #58 e ratacharm #41, dicembre 2026).
+    """
+    if line.get("type") != "user" or line.get("rowSource") == "hook":
         return None
     text = message_text(line)
     m = COMMAND_RE.search(text)
@@ -205,7 +217,7 @@ def count_usage(tokens: dict, line: dict, seen: set) -> None:
     """
     msg = line.get("message") or {}
     usage, model = msg.get("usage"), msg.get("model")
-    if line.get("type") != "assistant" or not isinstance(usage, dict) or not model or model == "<synthetic>":
+    if line.get("type") != "assistant" or not isinstance(usage, dict) or not model or model == SYNTHETIC_MODEL:
         return
     key = line.get("requestId") or msg.get("id")
     if key in seen:

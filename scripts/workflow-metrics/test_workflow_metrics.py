@@ -394,6 +394,36 @@ class MainTests(unittest.TestCase):
         self.assertEqual([(p["command"], p["tokens"]["claude-opus-5-5"]["output"]) for p in record["phases"]],
                          [("3_independent-review", 30), (None, 40)])
 
+    def test_rows_rewritten_by_a_compaction_do_not_count_twice(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+
+        def review(low: int) -> dict:
+            return {"command": "3_independent-review", "mode": "soft", "reviewers": [
+                {"type": "trinity:reviewer", "model": "fable", "verdict": "APPROVABILE CON RISERVE",
+                 "findings": {"BLOCKER": 0, "HIGH": 0, "MEDIUM": 0, "LOW": low}, "confirmed": low, "plausible": 0}]}
+
+        def report(ts: str, request: str, output: int, data: dict, **extra) -> dict:
+            text = "workflow-metrics: " + json.dumps(data)
+            return assistant(ts, request, output, content=[{"type": "text", "text": text}], **extra)
+
+        first = command("2026-11-01T10:00:00Z", "3_independent-review", "ICH-1 opus soft")
+        write_jsonl(folder / "sess.jsonl", [
+            first,
+            report("2026-11-01T10:10:00Z", "r1", 10, review(2)),
+            # La compattazione di un hook rimette nel transcript command e report già visti: ora
+            # nuova, riga utente scritta dall'hook, messaggio non scritto dal modello.
+            {**first, "timestamp": "2026-11-01T10:30:00Z", "rowSource": "hook"},
+            {**report("2026-11-01T10:30:00Z", "copia", 10, review(2), model="<synthetic>"), "requestId": None},
+            command("2026-11-01T10:31:00Z", "3_independent-review", "ICH-1 opus soft"),
+            report("2026-11-01T10:40:00Z", "r2", 20, review(1)),
+        ])
+        prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:15:00Z", "mergedAt": "2026-11-01T11:00:00Z",
+                "headRefName": "improvments/ICH-1-opus", "baseRefName": "master"}]
+        _, [record], _, _, _ = self.run_main(fake_gh(prs))
+        self.assertEqual(record["review"]["rounds"], [review(2), review(1)])
+        self.assertEqual([(p["command"], p["tokens"]["claude-opus-5-5"]["output"]) for p in record["phases"]],
+                         [("3_independent-review", 10), ("3_independent-review", 20)])
+
     def test_gpt_bridge_tokens_go_to_the_model_of_the_prompt_line(self):
         folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
         launch = [{"type": "tool_use", "id": f"toolu_{k}", "name": "Agent", "input": {"subagent_type": SECRET}}
