@@ -43,7 +43,8 @@ Regole:
 - Ogni affermazione sul codice cita un path di file, e un numero di riga o un simbolo quando aiuta.
   Segna come assunzione tutto ciò che hai dedotto senza leggere il codice.
 
-Riporta sotto queste intestazioni:
+Riporta sotto queste intestazioni, salvo che il prompt dell'orchestratore indichi un altro formato
+di output: in quel caso usa quello.
 
 ## Obiettivo
 
