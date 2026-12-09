@@ -291,7 +291,7 @@ Linux o con modelli senza file è un no-op.
 
 ## 5. Skill incluse
 
-In `skills/` (10 attive; `excalidraw-skill` è disattivata, file `SKILL.md.disabled`), attivate per
+In `skills/` (11 attive; `excalidraw-skill` è disattivata, file `SKILL.md.disabled`), attivate per
 rilevanza dall'hook skill-eval o a richiesta:
 
 | Skill | Uso |
@@ -303,6 +303,7 @@ rilevanza dall'hook skill-eval o a richiesta:
 | `github-pr-release` | release e versionamento: SemVer, CHANGELOG curato, commit atomici, tag e GitHub Release via `gh`; copre anche il rilascio del plugin Trinity |
 | `chezmoi` | gestione dei dotfile con chezmoi (template, script, cifratura, multi-macchina) |
 | `linear` | API GraphQL di Linear tramite la CLI `scripts/linear.py` |
+| `readme` | scrive o riscrive il README di un progetto in stile essenziale (antirez): poche sezioni, comandi controllati sul codice |
 
 ---
 
