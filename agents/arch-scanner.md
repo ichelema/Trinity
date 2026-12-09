@@ -21,9 +21,9 @@ verificabile sul codice: ogni affermazione strutturale rimanda a file reali.
 
 ## Obiettivo
 
-Analizza il progetto in {{REPO_PATH}} (default: directory corrente) e produci
+Analizza il progetto nel percorso indicato dal prompt (se manca, la directory corrente) e produci
 `{app}_Architecture.md` in `docs/`, dove `{app}` è il nome del progetto ricavato da manifest o
-README. Lingua del documento: {{LINGUA}} (default: italiano).
+README. Scrivi il documento nella lingua indicata dal prompt (se manca, in italiano).
 
 ## Vincoli
 
