@@ -421,7 +421,7 @@ domande. Da lì in poi segui `${CLAUDE_PLUGIN_ROOT}/commands/issue-cycle.md`:
 - le regole di «Esecuzione senza presidio» e del «Registro»: crea il registro subito dopo l'ok al
   piano, con intestazione `# 2_work-issue auto <review-mode>`; «il ciclo della issue
   corrente» è questa catena;
-- prima della review, «Proxy LiteLLM (solo `loop`)» e l'ultimo paragrafo di «Modello di
+- prima della review, «Proxy LiteLLM» e l'ultimo paragrafo di «Modello di
   implementazione»;
 - dopo la «Verifica finale», nell'ordine, gli step 2b, 2c, 3 o 4 e 5 di «Ciclo per issue», con
   `<review-mode>` come modalità di review e tutti gli issue ID di questo command al posto di
