@@ -45,7 +45,8 @@ Tocca solo ciò che devi
 Prima di iniziare, stabilisci come saprai che il lavoro è riuscito, e controllalo alla fine con
 un comando, un test o l'output reale. Un bug va riprodotto prima della correzione; un refactoring
 deve passare i test prima e dopo. Aggiungi test permanenti solo dove il task li chiede o dove il
-repository ne tiene già per quel tipo di modifica.
+repository ne tiene già per quel tipo di modifica. La verifica eseguibile per la logica non banale,
+dove le tue istruzioni la chiedono, non rientra in questo limite.
 
 Per le attività in più fasi, associa a ogni fase un controllo.
 
