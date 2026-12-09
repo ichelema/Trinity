@@ -26,6 +26,9 @@ PLACEHOLDER = "__WORKFLOW_DATA__"
 DEFAULT_OUTPUT = Path.home() / ".claude" / "tmp" / "analisi" / "workflow-dashboard.html"
 FIX_LOOP = "4_review-fix-loop"
 OUTCOMES = ("confirmed", "plausible", "unrealistic", "refuted")
+# I due campi che dividono i finding per severità: l'esito dichiarato dal reviewer e quello finale.
+DECLARED = ("confirmed", "plausible")
+TRIAGE = ("fixed", "deferred", "discarded", "open")
 
 
 def iso(value) -> str | None:
@@ -87,21 +90,23 @@ def round_shares(record: dict, rounds: list[dict], prices: dict | None) -> list[
     return shares
 
 
-def severity_outcomes(reviewer: dict) -> list[list[int]] | None:
-    """`by_severity` come [[confirmed, plausible], …] nell'ordine di SEVERITIES.
+def by_severity(reviewer: dict, field: str, keys: tuple[str, ...]) -> list[list[int]] | None:
+    """Un campo che divide i finding per severità, come una riga di numeri per severità.
 
-    None se il campo manca o non torna con `findings`: la riga la scrive un modello.
+    `by_severity` dà [[confirmed, plausible], …], `triage` [[fixed, deferred, discarded, open], …],
+    nell'ordine di SEVERITIES. None se il campo manca o non torna con `findings`: la riga la
+    scrive un modello.
     """
-    cross, findings = reviewer.get("by_severity"), reviewer.get("findings")
+    cross, findings = reviewer.get(field), reviewer.get("findings")
     if not isinstance(cross, dict) or not isinstance(findings, dict):
         return None
     rows = []
     for severity in wr.SEVERITIES:
         cell = cross.get(severity)
-        pair = [cell.get("confirmed"), cell.get("plausible")] if isinstance(cell, dict) else [None, None]
-        if not all(isinstance(v, int) for v in pair) or sum(pair) != wr.count(findings.get(severity)):
+        values = [cell.get(k) for k in keys] if isinstance(cell, dict) else [None]
+        if not all(isinstance(v, int) for v in values) or sum(values) != wr.count(findings.get(severity)):
             return None
-        rows.append(pair)
+        rows.append(values)
     return rows
 
 
@@ -122,7 +127,9 @@ def review_rows(record: dict, pr: dict, prices: dict | None) -> list[dict]:
                 "verdict": reviewer.get("verdict"),
                 # None: il report del reviewer mancava, la review non entra nelle medie.
                 "f": [wr.count(findings.get(s)) for s in wr.SEVERITIES] if isinstance(findings, dict) else None,
-                "sev": severity_outcomes(reviewer),
+                "sev": by_severity(reviewer, "by_severity", DECLARED),
+                # L'esito finale di ogni finding; None nei record di prima del 2026-12-09.
+                "tri": by_severity(reviewer, "triage", TRIAGE),
                 **{k: reviewer.get(k) if isinstance(reviewer.get(k), int) else None for k in OUTCOMES},
                 "req": ([req.get("met"), req.get("total")]
                         if isinstance(req, dict) and isinstance(req.get("met"), int) and isinstance(req.get("total"), int)

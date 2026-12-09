@@ -327,7 +327,9 @@ class MainTests(unittest.TestCase):
                     "findings": {"BLOCKER": 0, "HIGH": 0, "MEDIUM": 1, "LOW": 2}, "confirmed": 2, "plausible": 1,
                     "by_severity": {"BLOCKER": {"confirmed": 0, "plausible": 0}, "HIGH": {"confirmed": 0, "plausible": 0},
                                     "MEDIUM": {"confirmed": 1, "plausible": 0}, "LOW": {"confirmed": 1, "plausible": 1}},
-                    "refuted": 4, "requirements": {"met": 5, "total": 6}}
+                    "refuted": 4, "requirements": {"met": 5, "total": 6},
+                    "triage": {s: {"fixed": n, "deferred": 0, "discarded": 0, "open": 0}
+                               for s, n in (("BLOCKER", 0), ("HIGH", 0), ("MEDIUM", 1), ("LOW", 2))}}
         create = {"command": "1_create-worktree", "effort": "Medium"}
         review = {"command": "3_independent-review", "mode": "soft", "reviewers": [reviewer]}
         loop = [{"command": "4_review-fix-loop", "round": n, "reviewers": [reviewer, reviewer],
@@ -393,6 +395,36 @@ class MainTests(unittest.TestCase):
         _, [record], _, _, _ = self.run_main(fake_gh(prs))
         self.assertEqual([(p["command"], p["tokens"]["claude-opus-5-5"]["output"]) for p in record["phases"]],
                          [("3_independent-review", 30), (None, 40)])
+
+    def test_line_rewritten_after_the_fixes_replaces_the_report_line(self):
+        folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
+
+        def line(triage) -> str:
+            reviewer = {"type": "trinity:reviewer", "model": "fable", "verdict": "APPROVABILE CON RISERVE",
+                        "findings": {"BLOCKER": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 2}, "confirmed": 2, "plausible": 0,
+                        "triage": triage}
+            return "workflow-metrics: " + json.dumps({"command": "3_independent-review", "mode": "soft",
+                                                      "reviewers": [reviewer]})
+
+        done = {s: {"fixed": n, "deferred": 0, "discarded": 2 - n if s == "LOW" else 0, "open": 0}
+                for s, n in (("BLOCKER", 0), ("HIGH", 0), ("MEDIUM", 0), ("LOW", 1))}
+        answer = {**user("2026-11-01T10:11:00Z", ""), "message": {"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "t1", "content": "Your questions have been answered"}]}}
+        write_jsonl(folder / "sess.jsonl", [
+            command("2026-11-01T10:00:00Z", "3_independent-review", "ICH-1 opus soft"),
+            assistant("2026-11-01T10:10:00Z", "r1", 10, content=[{"type": "text", "text": line(None)}]),
+            # La risposta alla domanda sui fix è il risultato di un tool, non un messaggio dell'utente:
+            # il command continua con i fix e chiude con la riga riscritta.
+            answer,
+            assistant("2026-11-01T10:30:00Z", "r2", 20, content=[{"type": "text", "text": line(done)}]),
+        ])
+        prs = [{"number": 1, "title": "a", "createdAt": "2026-11-01T09:15:00Z", "mergedAt": "2026-11-01T11:00:00Z",
+                "headRefName": "improvments/ICH-1-opus", "baseRefName": "master"}]
+        _, [record], _, _, _ = self.run_main(fake_gh(prs))
+        [rnd] = record["review"]["rounds"]
+        self.assertEqual(rnd["reviewers"][0]["triage"], done)
+        self.assertEqual([(p["command"], p["tokens"]["claude-opus-5-5"]["output"]) for p in record["phases"]],
+                         [("3_independent-review", 30)])
 
     def test_rows_rewritten_by_a_compaction_do_not_count_twice(self):
         folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))

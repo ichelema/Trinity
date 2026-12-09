@@ -69,6 +69,17 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   compattazione rimette nel transcript (regola in [piano.md](piano.md), «Record»; 18 test verdi in
   `test_workflow_metrics.py`). I record delle 9 PR toccate sono stati rigenerati: hindsight-mod
   #58, #61, #63, #64; notcursesruby #60, #65, #66; ratacharm #37, #41.
+- 2026-12-09: la riga dei reviewer ha il campo `triage`, l'esito finale di ogni finding per
+  severità: `fixed`, `deferred`, `discarded`, `open` (`commands/workflow/metrics-line.md`).
+  `3_independent-review` scrive la riga due volte: alla fine del report con `triage` `null`, e
+  dopo i fix o il rifiuto dell'utente con `triage` compilato; nel record resta l'ultima, perché la
+  risposta alla domanda sui fix è il risultato di un tool e non chiude il command.
+  `4_review-fix-loop` lo compila per ogni reviewer di ogni round. Durante i fix di
+  `3_independent-review` un finding con la prova che non è reale non si fixa e conta come
+  `discarded`. La dashboard mostra la colonna «Accettati» (corretti o rimandati sui valutati) e la
+  tabella «Gravità ed esito finale». Lo storico non ha il campo: in hindsight-mod i commit citano i
+  numeri dei finding, e un'analisi a mano del 2026-12-09 dà per GPT-6.2 Sol high 12 HIGH corretti
+  su 12 e 14 MEDIUM su 17 (7 review, 3 PR).
 
 ## Prossimo passo
 
@@ -85,6 +96,9 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
 4. Nelle prossime review con finding controlla che la riga abbia `by_severity` e che i suoi
    totali tornino con `findings`, `confirmed` e `plausible`: la dashboard scarta un `by_severity`
    che non torna.
+5. Alla prima `3_independent-review` con fix, controlla che il command scriva la seconda riga con
+   `triage` e che il record della PR la contenga; lo stesso per il primo `4_review-fix-loop`. Se
+   `triage` manca o non torna con `findings`, la dashboard lascia vuota la colonna «Accettati».
 
 ## Decisioni che servono all'utente
 

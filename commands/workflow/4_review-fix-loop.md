@@ -332,8 +332,10 @@ Chiudi con il link al commento sulla PR, se pubblicato, come `[commento sulla PR
 e i falsi positivi. Nella prosa non elencare round o worktree rimossi.
 
 Dopo il link scrivi le righe `workflow-metrics`, una per ogni round eseguito: leggi e segui
-`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Tieni i conteggi di ogni round mentre
-procedi: alla fine del loop i report dei round precedenti possono non essere più nel contesto.
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Per ogni reviewer compila anche
+`triage`: l'esito di ognuno dei suoi finding dopo triage, fix e «Finding residui». Tieni i conteggi
+e gli esiti di ogni round mentre procedi: alla fine del loop i report dei round precedenti possono
+non essere più nel contesto.
 
 ## Uscita dal worktree di implementazione
 

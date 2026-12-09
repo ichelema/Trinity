@@ -38,13 +38,20 @@ def phase(command: str | None, started_at: str, minutes: float = 0, toks: dict |
 
 
 def reviewer(model: str = "fable", medium: int = 1, low: int = 2, confirmed: int | None = 2,
-             plausible: int | None = 1, by_severity: dict | None = None) -> dict:
+             plausible: int | None = 1, by_severity: dict | None = None, triage: dict | None = None) -> dict:
     out = {"type": "trinity:reviewer", "model": model, "verdict": "APPROVABILE CON RISERVE",
            "findings": {"BLOCKER": 0, "HIGH": 0, "MEDIUM": medium, "LOW": low}, "confirmed": confirmed,
            "plausible": plausible, "unrealistic": 1, "refuted": 4, "requirements": {"met": 5, "total": 6}}
     if by_severity is not None:
         out["by_severity"] = by_severity
+    if triage is not None:
+        out["triage"] = triage
     return out
+
+
+def triage(medium: tuple[int, int, int, int], low: tuple[int, int, int, int]) -> dict:
+    cells = {"BLOCKER": (0, 0, 0, 0), "HIGH": (0, 0, 0, 0), "MEDIUM": medium, "LOW": low}
+    return {s: dict(zip(wd.TRIAGE, values)) for s, values in cells.items()}
 
 
 def cross(medium: tuple[int, int], low: tuple[int, int]) -> dict:
@@ -107,10 +114,11 @@ class RowTests(unittest.TestCase):
         ]
         rounds = [
             {"command": "3_independent-review", "mode": "hard",
-             "reviewers": [reviewer(by_severity=cross((1, 0), (1, 1)))]},
+             "reviewers": [reviewer(by_severity=cross((1, 0), (1, 1)), triage=triage((1, 0, 0, 0), (1, 0, 0, 1)))]},
             {"command": "4_review-fix-loop", "round": 1, "reviewers": [
-                # by_severity che non torna con findings: scartato. Conteggi null: la review non ha numeri.
-                reviewer("opus", by_severity=cross((1, 0), (1, 0))),
+                # by_severity e triage che non tornano con findings: scartati. Conteggi null: la review
+                # non ha numeri.
+                reviewer("opus", by_severity=cross((1, 0), (1, 0)), triage=triage((1, 0, 0, 0), (1, 0, 0, 0))),
                 {"type": "litellm-bridge:reviewer", "model": "claude-gpt-6-2-sol-high", "verdict": None,
                  "findings": None, "confirmed": None, "plausible": None, "refuted": None, "requirements": None}]},
             {"command": "4_review-fix-loop", "round": 2, "reviewers": [reviewer("opus", 0, 0, 0, 0)]},
@@ -123,6 +131,8 @@ class RowTests(unittest.TestCase):
         self.assertEqual(rows[0], {
             "pr": "o/progetto#7", "n": 1, "ts": "2026-11-01T10:00:00+00:00", "mode": "hard", "reviewer": "fable",
             "verdict": "APPROVABILE CON RISERVE", "f": [0, 0, 1, 2], "sev": [[0, 0], [0, 0], [1, 0], [1, 1]],
+            # Un MEDIUM e un LOW corretti, un LOW lasciato aperto.
+            "tri": [[0, 0, 0, 0], [0, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 1]],
             "confirmed": 2, "plausible": 1, "unrealistic": 1, "refuted": 4, "req": [5, 6],
             # La fase con il suo subagente: 10 + 10 dollari.
             "cost": 20.0, "minutes": 8,
@@ -130,7 +140,7 @@ class RowTests(unittest.TestCase):
         # 40 dollari e 40 minuti sui due round; il primo round ha due reviewer.
         self.assertEqual([(r["cost"], r["minutes"], r["ts"]) for r in rows[1:]],
                          [(10.0, 10.0, "2026-11-01T11:00:00+00:00")] * 2 + [(20.0, 20.0, "2026-11-01T11:00:00+00:00")])
-        self.assertIsNone(rows[1]["sev"])
+        self.assertEqual((rows[1]["sev"], rows[1]["tri"], rows[3]["tri"]), (None, None, None))
         self.assertEqual((rows[2]["f"], rows[2]["sev"], rows[2]["confirmed"], rows[2]["req"]), (None, None, None, None))
         self.assertEqual((rows[3]["f"], rows[3]["sev"]), ([0, 0, 0, 0], None))
 
@@ -268,17 +278,21 @@ PAGE_PRS = [
     {"id": "C", "project": "p2", "effort": None, "orch": FABLE, "start": "2026-11-02T23:30:00+00:00", "rounds": 0,
      "fixLoop": False, "minutes": None, "cost": None, "lines": None, "v": 1},
 ]
-PAGE_EMPTY = {"verdict": None, "f": None, "sev": None, "confirmed": None, "plausible": None, "unrealistic": None,
+PAGE_EMPTY = {"verdict": None, "f": None, "sev": None, "tri": None, "confirmed": None, "plausible": None, "unrealistic": None,
               "refuted": None, "req": None, "cost": None, "minutes": None}
 PAGE_REVIEWS = [
     {"pr": "A", "n": 1, "ts": "2026-11-01T11:00:00+00:00", "mode": "soft", "reviewer": "fable", "v": 0,
      "verdict": "NON APPROVABILE", "f": [0, 1, 2, 3], "sev": [[0, 0], [1, 0], [1, 1], [0, 3]], "confirmed": 2,
+     # Esito finale: 4 corretti, 1 MEDIUM scartato, 1 LOW lasciato aperto.
+     "tri": [[0, 0, 0, 0], [1, 0, 0, 0], [1, 0, 1, 0], [2, 0, 0, 1]],
      "plausible": 4, "unrealistic": 1, "refuted": 2, "req": [4, 5], "cost": 1, "minutes": 5},
     {"pr": "A", "n": 2, "ts": "2026-11-01T12:00:00+00:00", "mode": "soft", "reviewer": "fable", "v": 0,
-     "verdict": "APPROVABILE", "f": [0, 0, 0, 1], "sev": None, "confirmed": 1, "plausible": 0, "unrealistic": None,
-     "refuted": 0, "req": [5, 5], "cost": 3, "minutes": 7},
+     "verdict": "APPROVABILE", "f": [0, 0, 0, 1], "sev": None, "tri": None, "confirmed": 1, "plausible": 0,
+     "unrealistic": None, "refuted": 0, "req": [5, 5], "cost": 3, "minutes": 7},
     {"pr": "B", "n": 1, "ts": "2026-11-02T11:00:00+00:00", "mode": "hard", "reviewer": "gpt", "v": 1,
      "verdict": "APPROVABILE CON RISERVE", "f": [0, 0, 2, 0], "sev": [[0, 0], [0, 0], [2, 0], [0, 0]],
+     # Un MEDIUM rimandato a una issue, uno scartato.
+     "tri": [[0, 0, 0, 0], [0, 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 0]],
      "confirmed": 2, "plausible": 0, "unrealistic": 0, "refuted": 4, "req": None, "cost": None, "minutes": None},
     # Il secondo reviewer dello stesso giro non ha lasciato i conteggi, e la storia non copre la sua ora.
     {"pr": "B", "n": 1, "ts": "2026-11-02T11:00:00+00:00", "mode": "hard", "reviewer": "fable", "v": None, **PAGE_EMPTY},
@@ -323,6 +337,8 @@ class PageLogicTests(unittest.TestCase):
             "n": 3, "all": 4, "prs": 2, "f": [0, 1, 4, 4], "perReview": 3, "fPer": [0, 1 / 3, 4 / 3, 4 / 3],
             "high": 1 / 3, "confirmed": 5 / 9, "dropped": 7 / 3, "rejected": 1 / 3, "req": 9 / 10, "cost": 2,
             "minutes": 6, "costPerFinding": 4 / 7, "sevN": 2, "sev": [[0, 0], [1, 0], [3, 1], [0, 3]],
+            # Accettati: 4 corretti e 1 rimandato su 7 valutati; il finding lasciato aperto non conta.
+            "triN": 2, "tri": [[0, 0, 0, 0], [1, 0, 0, 0], [1, 1, 2, 0], [2, 0, 0, 1]], "accepted": 5 / 7,
         })
         self.assertEqual(self.run_core("reviewStats([]).perReview"), None)
 

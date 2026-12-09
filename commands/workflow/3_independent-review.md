@@ -77,7 +77,8 @@ ottenere.
    riscrivilo nel formato breve, senza cambiare verdetto, finding ed esiti.
 4. In tutti e due i casi chiudi il report con la riga `workflow-metrics`, prima della domanda sui
    fix: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. I conteggi
-   vengono dal report del subagente, non dal formato breve.
+   vengono dal report del subagente, non dal formato breve. In questa riga `triage` è `null`: i
+   finding non sono ancora stati trattati.
 
 Se la pulizia fallisce o resta in attesa di un'approvazione, non raccontare cosa è successo. Nel
 formato breve metti i comandi che la completano in «Cosa fai ora»; in una sessione headless
@@ -126,7 +127,8 @@ Chiedi solo dopo aver scritto nella risposta il formato breve, con la tabella de
 domanda non sostituisce il report. Chiedi all'utente, con il tool AskUserQuestion, se fixare i
 finding. Nella domanda cita i finding solo con i numeri della tabella (`#1`, `#2`…), senza
 descriverli. Le opzioni sono «Fixa tutti i finding» (raccomandata) e «Non fixare». Con «Other»
-l'utente può indicare i numeri dei finding da fixare. Se rifiuta, fermati.
+l'utente può indicare i numeri dei finding da fixare. Se rifiuta, scrivi la riga finale (sotto,
+«Riga finale») e fermati.
 
 Se accetta:
 
@@ -152,7 +154,10 @@ Se accetta:
 - prima del push rilancia i test e i linter della riga «Prove»; se falliscono, non pushare e
   mostra l'errore;
 - se un finding non si risolve con un fix minimo, non improvvisare una soluzione più ampia:
-  lascialo aperto e scrivi il motivo in una riga.
+  lascialo aperto e scrivi il motivo in una riga;
+- se cercando la causa trovi la prova che un finding non è reale (la riga che lo contraddice, la
+  guard che lo gestisce o l'invariante che lo rende impossibile), non fixarlo: scrivi la prova in
+  una riga.
 
 Prima di chiudere i fix, ferma gli eventuali processi avviati. Se **questo comando**
 ha usato `EnterWorktree`, esci con `ExitWorktree` e `action: "keep"` soltanto a
@@ -177,5 +182,18 @@ Per la colonna Commit segui solo la regola dei link del «Report finale» di
 `2_work-simplify.md`: SHA breve collegato al diff su Linear per i fix
 pubblicati; senza URL della review o senza push, SHA breve in testo semplice.
 Elenca ogni finding aperto con numero originale e motivo, inclusi quelli non
-selezionati. Non proporre il passo successivo: merge o altra review restano
-una scelta dell'utente.
+selezionati, e ogni finding scartato perché non reale, con la prova. Non proporre
+il passo successivo: merge o altra review restano una scelta dell'utente.
+
+### Riga finale
+
+Dopo la chiusura dei fix, o subito dopo il rifiuto dell'utente, riscrivi per intero la riga
+`workflow-metrics` del report in un blocco `text`, con `triage` compilato come in
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`:
+
+- `fixed`: i finding corretti e pushati;
+- `discarded`: i finding che la ricerca della causa ha mostrato non reali;
+- `open`: tutti gli altri: quelli che l'utente non ha scelto, quelli senza fix minimo, e tutti
+  quanti se l'utente rifiuta i fix o se test, linter o push falliscono.
+
+Nel record resta questa riga, non quella del report: non cambiare gli altri campi.

@@ -154,6 +154,7 @@ footer li { margin: 2px 0; }
   <footer>
     <ul>
       <li>«Confermato» e «plausibile» sono gli esiti che il reviewer dichiara nel suo report: non dicono se il finding è stato poi corretto.</li>
+      <li>«Accettato» è l'esito finale: il finding è stato corretto o rimandato a una issue. «Scartato» vuol dire giudicato non reale. I finding lasciati aperti non entrano nel conto. Il dato esiste dalle review del 9 dicembre 2026.</li>
       <li>Gli errori dell'orchestratore sono i finding del primo giro di review della PR: i giri successivi misurano le correzioni.</li>
       <li>Le righe in grigio hanno meno di 5 PR o review: il numero non basta per un confronto.</li>
       <li>I costi sono stimati con il listino di Pi. Il costo di una review è quello della fase intera, orchestratore e subagenti.</li>
@@ -263,6 +264,10 @@ function reviewStats(reviews) {
   const req = known(reviews.map(r => r.req));
   const priced = counted.filter(r => r.cost !== null);
   const crossed = reviews.filter(r => r.sev);
+  // L'esito finale di ogni finding: [corretti, rimandati, scartati, aperti] per severità.
+  const triaged = reviews.filter(r => r.tri);
+  const tri = SEV.map((_, i) => [0, 1, 2, 3].map(k => sum(triaged.map(r => r.tri[i][k]))));
+  const outcome = k => sum(tri.map(x => x[k]));
   return {
     n,
     all: reviews.length,
@@ -280,6 +285,10 @@ function reviewStats(reviews) {
     costPerFinding: ratio(sum(priced.map(r => r.cost)), sum(priced.map(r => sum(r.f)))),
     sevN: crossed.length,
     sev: SEV.map((_, i) => [sum(crossed.map(r => r.sev[i][0])), sum(crossed.map(r => r.sev[i][1]))]),
+    triN: triaged.length,
+    tri,
+    // Accettati: corretti o rimandati, tra i finding valutati. Quelli lasciati aperti non dicono nulla.
+    accepted: ratio(outcome(0) + outcome(1), outcome(0) + outcome(1) + outcome(2)),
   };
 }
 
@@ -314,7 +323,7 @@ function build(el, attrs, kids) {
     if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const kid of kids.flat(3)) {
+  for (const kid of kids.flat(Infinity)) {
     if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
   }
   return el;
@@ -373,15 +382,15 @@ function meter(x) {
     h("div", { class: "meter-track" }, h("div", { class: "meter-fill", style: `width:${x * 100}%` })), h("span", {}, pct(x)));
 }
 
-// Una severità divisa per esito: pieno i confermati, attenuato i plausibili.
-function crossCell([confirmed, plausible], i) {
-  const total = confirmed + plausible;
+// Una severità divisa in due: pieno la prima parte (confermati, accettati), attenuato la seconda.
+function crossCell([first, second], i, names, extra = []) {
+  const total = first + second;
   if (!total) return h("span", { class: "sub" }, "0");
   const part = (value, soft) => (value ? h("span", { class: "seg" + (soft ? " soft" : ""), style: `flex:${value} 1 0;background:${SEV_COLOR[i]}` }) : null);
-  const cell = h("div", { class: "cross", tabindex: 0 }, h("div", { class: "thin" }, part(confirmed, false), part(plausible, true)),
-    h("span", {}, `${confirmed} / ${total}`));
-  return withTip(cell, () => ({ title: `${SEV[i]}: ${pct(confirmed / total)} confermati`,
-                                rows: [["confermati", String(confirmed), SEV_COLOR[i]], ["plausibili", String(plausible)]] }));
+  const cell = h("div", { class: "cross", tabindex: 0 }, h("div", { class: "thin" }, part(first, false), part(second, true)),
+    h("span", {}, `${first} / ${total}`));
+  return withTip(cell, () => ({ title: `${SEV[i]}: ${pct(first / total)} ${names[0]}`,
+                                rows: [[names[0], String(first), SEV_COLOR[i]], [names[1], String(second)], ...extra] }));
 }
 
 function legend(items) {
@@ -477,6 +486,7 @@ function reviewCols(rows) {
     { label: "Finding per review", cell: r => (r.n ? bar(sevParts(r.fPer), max, fmt(r.perReview), "Finding per review") : DASH), sort: r => r.perReview },
     { label: "HIGH o più", num: true, title: "BLOCKER e HIGH per review", cell: r => fmt(r.high, 2), sort: r => r.high },
     { label: "Confermati", title: "Finding CONFIRMED sul totale dei finding (CONFIRMED e PLAUSIBLE), dichiarati dal reviewer", cell: r => meter(r.confirmed), sort: r => r.confirmed },
+    { label: "Accettati", title: "Finding corretti o rimandati a una issue, sul totale di quelli valutati (corretti, rimandati e scartati come non reali). Quelli lasciati aperti non contano. Dalle review del 9 dicembre 2026.", cell: r => meter(r.accepted), sort: r => r.accepted },
     { label: "Scartati", num: true, title: "Candidati REFUTED e UNREALISTIC per review: quello che il reviewer ha escluso da solo", cell: r => fmt(r.dropped), sort: r => r.dropped },
     { label: "Bocciature", num: true, title: "Review con verdetto NON APPROVABILE", cell: r => pct(r.rejected), sort: r => r.rejected },
     { label: "Requisiti", num: true, title: "Requisiti soddisfatti sul totale controllato", cell: r => pct(r.req), sort: r => r.req },
@@ -486,14 +496,26 @@ function reviewCols(rows) {
   ];
 }
 
+// Due tabelle per severità: l'esito che il reviewer dichiara e quello finale dei suoi finding.
 function crossTable(id, lead, rows) {
-  const cols = [...lead,
-    { label: "Con dettaglio", num: true, title: "Review che dicono l'esito di ogni severità", cell: r => fmt(r.sevN) },
-    ...SEV.map((name, i) => ({ label: name, title: `${name}: confermati sul totale`, cell: r => (r.sevN ? crossCell(r.sev[i], i) : DASH) }))
-      .filter((_, i) => rows.some(r => r.sev[i][0] + r.sev[i][1] > 0))];
-  return [h("h3", {}, "Gravità ed esito: quanti finding di ogni severità sono confermati"),
-          legend([["confermato: colore pieno", "var(--fg2)"], ["plausibile: colore attenuato", "var(--fg2)", "soft"]]),
-          table(id, cols, rows.filter(r => r.sevN))];
+  const block = (key, title, names, n, pair, extra, empty) => {
+    const shown = rows.filter(n);
+    const cols = [...lead,
+      { label: "Con dettaglio", num: true, title: "Review che hanno questo dato", cell: r => fmt(n(r)) },
+      ...SEV.map((name, i) => ({ label: name, title: `${name}: ${names[0]} sul totale`, cell: r => crossCell(pair(r, i), i, names, extra(r, i)) }))
+        .filter((_, i) => shown.some(r => sum(pair(r, i)) > 0))];
+    return [h("h3", {}, title),
+      shown.length ? [legend([[`${names[0]}: colore pieno`, "var(--fg2)"], [`${names[1]}: colore attenuato`, "var(--fg2)", "soft"]]), table(id + key, cols, shown)]
+        : h("p", { class: "sub" }, empty)];
+  };
+  return [
+    block("", "Gravità ed esito dichiarato: quanti finding di ogni severità il reviewer dà per confermati", ["confermati", "plausibili"],
+      r => r.sevN, (r, i) => r.sev[i], () => [], "Nessuna review con questo dettaglio."),
+    block("-final", "Gravità ed esito finale: quanti finding di ogni severità sono stati accettati", ["accettati", "scartati"],
+      r => r.triN, (r, i) => [r.tri[i][0] + r.tri[i][1], r.tri[i][2]],
+      (r, i) => [["di cui rimandati a una issue", String(r.tri[i][1])], ["lasciati aperti, non contati", String(r.tri[i][3])]],
+      "Ancora nessuna review con l'esito finale: si registra dalle review fatte dopo il 9 dicembre 2026."),
+  ];
 }
 
 function reviewerSection(reviews) {
@@ -502,7 +524,7 @@ function reviewerSection(reviews) {
   for (const row of rows) row.dim = row.n < MIN;
   const lead = [{ label: "Reviewer", cell: r => short(r.name), sort: r => short(r.name) }];
   return section("2. Quale reviewer trova di più",
-    "Una riga per modello del reviewer. La barra conta i finding di una review, per severità; «Confermati» è la quota che il reviewer stesso dichiara certa. Un reviewer che trova molto ma conferma poco fa più rumore.",
+    "Una riga per modello del reviewer. La barra conta i finding di una review, per severità. «Confermati» è la quota che il reviewer stesso dichiara certa; «Accettati» è la quota che è stata poi corretta o rimandata a una issue, invece di essere scartata come non reale. Per capire se un reviewer fa rumore guarda «Accettati».",
     sevLegend(rows.map(r => r.fPer)), table("reviewer", [...lead, ...reviewCols(rows)], rows), crossTable("reviewer-cross", lead, rows));
 }
 
@@ -534,7 +556,7 @@ function comboSection(reviews) {
     .map(list => ({ orch: list[0].p.orch, reviewer: list[0].reviewer, mode: list[0].mode, ...reviewStats(list) }))
     .sort((a, b) => b.n - a.n);
   for (const row of rows) row.dim = row.n < MIN;
-  const keep = new Set(["Review", "PR", "Finding per review", "HIGH o più", "Confermati", "Bocciature", "Costo", "Costo per finding"]);
+  const keep = new Set(["Review", "PR", "Finding per review", "HIGH o più", "Confermati", "Accettati", "Bocciature", "Costo", "Costo per finding"]);
   const cols = [
     { label: "Orchestratore", cell: r => short(r.orch), sort: r => short(r.orch) },
     { label: "Reviewer", cell: r => short(r.reviewer), sort: r => short(r.reviewer) },
@@ -608,7 +630,8 @@ function compare(change, prs, reviews) {
   const rows = [
     row("Review", z => z.r.n, one), row("Finding per review", z => z.r.perReview, two),
     ...SEV.map((name, i) => row(`${name} per review`, z => z.r.fPer[i], two)).filter((_, i) => i > 0),
-    row("Confermati", z => z.r.confirmed, pct, points), row("Bocciature", z => z.r.rejected, pct, points),
+    row("Confermati", z => z.r.confirmed, pct, points), row("Accettati", z => z.r.accepted, pct, points),
+    row("Bocciature", z => z.r.rejected, pct, points),
     row("PR cominciate", z => z.p.n, one), row("Finding al primo giro, per PR", z => z.p.firstTotal, two),
     row("Giri di review per PR", z => z.p.rounds, two),
   ];
@@ -653,6 +676,13 @@ function trendSection(prs, reviews) {
 }
 
 // --- 6. PR -------------------------------------------------------------------------------
+// «3 corretti, 1 scartato»: l'esito finale dei finding di una review, senza le voci a zero.
+function finalOutcome(tri) {
+  const names = ["corretti", "rimandati", "scartati", "aperti"];
+  const parts = names.map((name, k) => [sum(tri.map(x => x[k])), name]).filter(([n]) => n);
+  return parts.length ? parts.map(([n, name]) => `${n} ${name}`).join(", ") : "nessun finding";
+}
+
 function prDetail(p, reviews) {
   const mine = reviews.filter(r => r.pr === p.id);
   return h("div", { class: "two detail-grid" },
@@ -664,6 +694,7 @@ function prDetail(p, reviews) {
       { label: "Reviewer", cell: r => short(r.reviewer) }, { label: "Verdetto", cell: r => r.verdict || DASH },
       { label: "Finding", cell: r => (r.f ? bar(sevParts(r.f), maxOf(mine.map(q => (q.f ? sum(q.f) : 0))), fmt(sum(r.f)), "Finding") : DASH) },
       { label: "Confermati", num: true, cell: r => fmt(r.confirmed) }, { label: "Scartati", num: true, cell: r => (none(r.refuted) ? DASH : fmt(r.refuted + (r.unrealistic || 0))) },
+      { label: "Esito finale", title: "Che fine hanno fatto i finding di questa review", cell: r => (r.tri ? finalOutcome(r.tri) : DASH) },
     ], mine)));
 }
 
