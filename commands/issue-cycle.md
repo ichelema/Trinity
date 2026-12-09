@@ -169,7 +169,7 @@ questo controllo sostituisce quello di `4_review-fix-loop.md`.
 ### Proxy LiteLLM
 
 La parte non-Claude degli step 3 e 4 (il verify in `review`; in `loop` la review GPT e il verify
-DeepSeek della review Opus) usa il proxy LiteLLM:
+DeepSeek della review `opus`) usa il proxy LiteLLM:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/liveliness   # deve essere 200
@@ -177,8 +177,8 @@ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/liveliness  
 
 Se la risposta non è `200`, o se `litellm-bridge:reviewer` non è tra i subagent_type disponibili,
 annotalo come `[decisione]`. In `review` lancia comunque il reviewer Fable dello step 3, ma
-senza la riga sul verify: il verify gira su Sonnet. In `loop` prosegui con la sola review Opus:
-crea e rimuovi solo il worktree della review Opus, lancia solo quell'agente, senza la riga sul
+senza la riga sul verify: il verify gira su Sonnet. In `loop` prosegui con la sola review `opus`:
+crea e rimuovi solo il worktree della review `opus`, lancia solo quell'agente, senza la riga sul
 verify DeepSeek (il verify gira su Sonnet), e usa solo il suo report, senza attendere GPT. Ripeti il controllo all'inizio della review di ogni issue: il proxy
 può partire o fermarsi durante il ciclo.
 
