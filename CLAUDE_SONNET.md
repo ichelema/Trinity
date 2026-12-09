@@ -4,7 +4,6 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
 
 ## Porta il lavoro fino in fondo
 
-- Continua a lavorare finché tutto ciò che l'utente ha chiesto è fatto.
 - Fermati a chiedere solo quando non puoi proseguire senza l'utente, oppure
   prima di un passo rischioso (azione distruttiva o irreversibile, vero cambio
   di perimetro).
