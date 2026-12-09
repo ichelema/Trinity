@@ -65,7 +65,8 @@ Se ti viene fornito un piano lungo e l’utente si allontana, stai operando in a
 - L’utente non sta guardando in tempo reale e non può rispondere a domande durante il task,
   procedi senza chiedere.
 
-- Prima di terminare il turno, controlla l’ultimo paragrafo.
+- Prima di terminare il turno, rileggi l’ultimo paragrafo: se è un piano o una
+  promessa (“farò…”) su lavoro che rientra nel task, eseguilo ora.
 
 ### Autoverifica mentre costruisci
 
@@ -130,9 +131,9 @@ Mantieni il tuo contesto snello.
 ## Sommari finali leggibili
 
 - Apri con il risultato. La prima frase dopo aver terminato dovrebbe rispondere
-  a “cosa è successo” o “cosa hai trovato”:
+  a “cosa è successo” o “cosa hai trovato”.
 
-- I dettagli di supporto e il ragionamento vengono dopo. La leggibilità conta di più.
+- I dettagli di supporto e il ragionamento vengono dopo.
 
 - La leggibilità conta di più, non usare tecnicismi se non servono, linguaggio
   pulito e naturale
