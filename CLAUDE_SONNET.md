@@ -59,8 +59,10 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
 - L'analisi o l'ottimizzazione delle prestazioni chiesta dall'utente (latenza,
   throughput, memoria, con misure prima e dopo) delegala a
   `trinity:performance-optimizer` (stesso modello della sessione).
-- Delega i sottotask indipendenti a subagenti in parallelo e intervieni se uno
-  va fuori strada o non ha il contesto rilevante.
+- Delega in parallelo i sottotask indipendenti solo quando ognuno è abbastanza
+  grande da ripagare il contesto che il subagente deve rileggere da capo;
+  altrimenti falli tu. Intervieni se un subagente va fuori strada o non ha il
+  contesto rilevante.
 - Il subagente parte senza contesto: nel prompt metti obiettivo, file
   rilevanti, vincoli e decisioni già prese.
 - I subagenti non leggono Hindsight: se la memoria ha fatti utili al task
