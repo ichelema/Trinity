@@ -325,6 +325,8 @@ class MainTests(unittest.TestCase):
         folder = self.projects_dir / wm.re.sub(r"[^A-Za-z0-9]", "-", str(self.project.resolve()))
         reviewer = {"type": "trinity:reviewer", "model": "sonnet", "verdict": "APPROVABILE CON RISERVE",
                     "findings": {"BLOCKER": 0, "HIGH": 0, "MEDIUM": 1, "LOW": 2}, "confirmed": 2, "plausible": 1,
+                    "by_severity": {"BLOCKER": {"confirmed": 0, "plausible": 0}, "HIGH": {"confirmed": 0, "plausible": 0},
+                                    "MEDIUM": {"confirmed": 1, "plausible": 0}, "LOW": {"confirmed": 1, "plausible": 1}},
                     "refuted": 4, "requirements": {"met": 5, "total": 6}}
         create = {"command": "1_create-worktree", "effort": "Medium"}
         review = {"command": "3_independent-review", "mode": "soft", "reviewers": [reviewer]}

@@ -57,12 +57,18 @@ workflow-metrics: {"command":"2_work-simplify"}
 | `verdict` | il verdetto del report: `APPROVABILE`, `APPROVABILE CON RISERVE`, `NON APPROVABILE` o `BLOCCATO: INFORMAZIONI INSUFFICIENTI` |
 | `findings` | i finding del report per severità, con tutte e quattro le chiavi: `{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2}` |
 | `confirmed`, `plausible` | i finding con esito `CONFIRMED` e `PLAUSIBLE` |
+| `by_severity` | gli stessi finding divisi per severità ed esito, con tutte e quattro le severità: `{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":1,"plausible":1}}` |
 | `unrealistic` | i candidati fuori dall'uso normale (`UNREALISTIC`) |
 | `refuted` | i candidati confutati (`REFUTED`) |
 | `requirements` | i requisiti soddisfatti sul totale: `{"met":5,"total":6}` |
 
-I conteggi sono quelli del report del reviewer, prima del triage. Se il report manca, `verdict` e
-i conteggi sono `null`.
+I conteggi sono quelli del report del reviewer, prima del triage. Se il report manca, `verdict`, i
+conteggi e `by_severity` sono `null`.
+
+`by_severity` dice quanti finding di ogni severità sono `CONFIRMED` e quanti `PLAUSIBLE`: leggi
+severità ed esito di ogni finding dal report. Controlla i totali prima di scrivere la riga: per
+ogni severità la somma dei due esiti è il valore di `findings`; la somma dei `confirmed` di tutte
+le severità è `confirmed`, quella dei `plausible` è `plausible`.
 
 ## `3_independent-review`
 
@@ -72,7 +78,7 @@ i conteggi sono `null`.
 | `reviewers` | una lista con il reviewer |
 
 ```text
-workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
+workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":1,"plausible":1}},"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6}}]}
 ```
 
 ## `4_review-fix-loop`
@@ -91,5 +97,5 @@ Una riga per round, in ordine:
 due i reviewer conta una volta.
 
 ```text
-workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
+workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":1,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":0,"plausible":0}},"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5}},{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":0,"plausible":1}},"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5}}],"fixed":2,"deferred":0,"discarded":1}
 ```
