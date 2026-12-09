@@ -43,7 +43,6 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
 
 ## Riporta i progressi fedelmente
 
-- Prima di riportare un progresso, verifica ogni affermazione e la sua certezza.
 - Riporta solo lavoro per cui puoi indicare una prova; se qualcosa non è ancora
   verificato, dillo esplicitamente.
 - Riporta i risultati in modo fedele: se i test falliscono, dillo mostrando l'output.
