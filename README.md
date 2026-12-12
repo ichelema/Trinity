@@ -219,7 +219,7 @@ vanno nel suo `CLAUDE.md`.
 | `claude-fable-5-2` | `CLAUDE_FABLE.md` |
 | `claude-opus-5-5` / `opus[1m]` | `CLAUDE_OPUS.md` |
 | `claude-sonnet-5-5` | `CLAUDE_SONNET.md` |
-| `claude-gpt-6-2-astra-high` (launcher GPT) | `CLAUDE_GPT.md` |
+| `claude-gpt-6-3-astra-high` (launcher GPT) | `CLAUDE_GPT.md` |
 | `claude-haiku-5-5` | `CLAUDE_HAIKU.md` |
 
 I file nella root di Trinity (`CLAUDE_OPUS.md`, `CLAUDE_FABLE.md`, `CLAUDE_SONNET.md`,
@@ -260,7 +260,7 @@ nativi; la sessione principale resta in OAuth Anthropic, senza launcher. Il valo
 LiteLLM qualsiasi (`claude-gpt-6-2-sol-high`, `-xhigh`, `-max`…): l'effort viene dal suffisso.
 Il parametro `model` del tool Agent accetta solo gli alias Claude: il file fissa il modello
 predefinito e la riga `[litellm-model: <alias>]` nel prompt del subagente lo cambia per quella sola
-chiamata (es. `[litellm-model: claude-gpt-6-2-astra-max]`, anche solo per cambiare effort; per Gemini
+chiamata (es. `[litellm-model: claude-gpt-6-3-astra-max]`, anche solo per cambiare effort; per Gemini
 4 Neon `[litellm-model: claude-gemini-4-neon]` e per DeepSeek Flash `[litellm-model: claude-deepseek-flash]`,
 che senza livello nell'alias non mandano `thinking`). La mod legge gli alias validi a inizio sessione
 da `GET /v1/models` del proxy, tolti gli alias Claude (`claude-opus`, `claude-sonnet`, `claude-haiku`,

@@ -106,9 +106,9 @@ per te sintesi e decisioni.
   mai in automatico. Se l'utente chiede un modello o effort specifico (es.
   «con astra max»), inserisci nel prompt la riga
   `[litellm-model: <alias LiteLLM>]` includendo sempre il suffisso di effort
-  (es. `[litellm-model: claude-gpt-6-2-astra-max]`); se l'utente non indica
+  (es. `[litellm-model: claude-gpt-6-3-astra-max]`); se l'utente non indica
   l'effort, aggiungi comunque quello di default dell'agente (`-xhigh`, oppure
-  `-high` per il reviewer, es. `[litellm-model: claude-gpt-6-2-astra-xhigh]`).
+  `-high` per il reviewer, es. `[litellm-model: claude-gpt-6-3-astra-xhigh]`).
   Mai chiamare LiteLLM direttamente al posto dell'agente.
 
 ### Handoff
