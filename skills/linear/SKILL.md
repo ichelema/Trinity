@@ -2,6 +2,7 @@
 name: linear
 description: Read and change the user's Linear issue tracker (team Ichelema, key ICH) through Linear's GraphQL API. Use it whenever the request names an issue key such as ICH-273, or asks to check, read, summarize, comment on, create, update, assign, close or move an issue, ticket, project or cycle — also in Italian, e.g. "controlla la issue ICH-273", "leggi la issue", "cosa dice ICH-275", "commenta la issue", "apri un ticket", "sposta ICH-274 in Done", "chiudi la issue". Also covers webhooks, workflow states, relations, templates and the audit log.
 context: fork
+model: sonnet
 ---
 
 # linear
