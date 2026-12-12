@@ -493,7 +493,7 @@ viaggiano con `git push/pull` e ogni macchina è allineata senza install per-mac
 
 | Upstream | Versione | Dove | Cosa fa |
 |---|---|---|---|
-| [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) | 1.2.3 | `skills/mattpocock-skills/<skill>/` → `trinity:<skill>` (es. `trinity:tdd`) | 12 delle 26 skill di ingegneria (grilling, TDD, code review, domain modelling, spec/ticket flow): le sei che la skill `linear` cita e le sei che queste chiamano; 5 hanno `disable-model-invocation: true` e si usano solo come `/trinity:<nome>` |
+| [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) | 1.3.2 | `skills/mattpocock-skills/<skill>/` → `trinity:<skill>` (es. `trinity:tdd`) | 14 delle 27 skill di ingegneria (grilling, TDD, code review, domain modelling, spec/ticket flow): le sei che la skill `linear` cita, le sei che queste chiamano, `grill-me` e `setup-matt-pocock-skills`; 7 hanno `disable-model-invocation: true` e si usano solo come `/trinity:<nome>` |
 | [zenbu-labs/terminal-browser](https://github.com/zenbu-labs/terminal-browser) (MIT) | 0.16.7 | `skills/terminal-browser/` → `trinity:terminal-browser` | browser Electron nel terminale: apre pagine in uno split accanto alla conversazione e le pilota con `terminal-browser action`; richiede il binario `terminal-browser` sulla macchina. Copia della variante `default` di `app/skills/`, perché `terminal-browser setup` collegherebbe la skill con symlink fuori dal repo |
 
 Regole della copia:

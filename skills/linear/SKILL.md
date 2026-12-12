@@ -59,8 +59,10 @@ Cache the returned `id` for the rest of the session. Only override when the user
 ## Skill mattpocock e triage
 
 Se una skill mattpocock (`to-spec`, `to-tickets`, `triage`, `wayfinder`, `implement-spec`,
-`code-review`) chiede il tracker, usa questa skill. Ignora il suggerimento di lanciare
-`/setup-matt-pocock-skills`: la skill non esiste.
+`code-review`) chiede il tracker, usa questa skill. Il setup è facoltativo: se il repo non ha
+`docs/agents/issue-tracker.md`, usa comunque questa skill. Per creare la configurazione,
+l'utente lancia `/trinity:setup-matt-pocock-skills` e sceglie «Other»: descrivi Linear, team
+`ICH`, letture e scritture tramite la skill `trinity:linear`.
 
 - «Pubblica sul tracker» = crea una issue Linear.
 - Un blocco tra ticket è una relazione `blocks` (`issueRelationCreate`). Un ticket è sbloccato
