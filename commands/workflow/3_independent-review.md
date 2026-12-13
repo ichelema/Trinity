@@ -2,13 +2,13 @@
 description:
   Review avversaria indipendente e read-only dell'implementazione di una o più issue Linear, poi
   chiede se fixare i finding
-argument-hint: <issue-id...> [hard|soft]
+argument-hint: <issue-id...> [hard|soft] [model=<modello>] [verify=<modello>]
 disable-model-invocation: true
 ---
 
 Fai eseguire a un subagente una review avversaria indipendente dell'implementazione relativa alle
-issue Linear elencate in `$ARGUMENTS` (uno o più ID separati da spazi). Poi mostra il report e
-chiedi se fixare i finding.
+issue Linear elencate in `$ARGUMENTS` (uno o più ID separati da spazi, più le opzioni sui modelli).
+Poi mostra il report e chiedi se fixare i finding.
 
 Non fare tu la review, nemmeno in una sessione headless (`claude -p`): la fa un subagente che parte
 da un contesto pulito, senza la conversazione che lo ha lanciato. La procedura che il subagente
@@ -16,15 +16,29 @@ segue è `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md`: tu non d
 
 ## Validazione degli argomenti
 
-Dividi `$ARGUMENTS` in token separati da spazi. Se l'ultimo token è `hard` o `soft` (maiuscole o
-minuscole), è `<mode>`: toglilo dalla lista. Senza questo token `<mode>` è `hard`. I token
-restanti sono gli issue ID (almeno uno), nella forma `<TEAM>-<numero>` (es. `ICH-72`).
+Risolvi argomenti e modelli con lo script, passandogli ogni token di `$ARGUMENTS` come argomento
+separato:
 
-Se non resta nessun token o un token non ha quella forma, fermati e mostra:
+```bash
+bun "${CLAUDE_PLUGIN_ROOT}/commands/script/review-models.mjs" <token...>
+```
 
-`/trinity:workflow:3_independent-review <issue-id...> [hard|soft]`
+I token sono:
 
-Non tentare di dedurre la issue dal branch corrente o dalla cronologia Git.
+- gli issue ID, almeno uno, nella forma `<TEAM>-<numero>` (es. `ICH-72`);
+- un preset facoltativo: `hard` (default: reviewer Fable effort xhigh, verify GPT-6.2 Sol high) o
+  `soft` (reviewer Fable effort high, verify DeepSeek Flash);
+- `model=<modello>` e `verify=<modello>`, facoltativi: sostituiscono il reviewer e il verify del
+  preset. Un modello Claude si scrive `<fable|opus|sonnet|haiku>-<effort>` (es. `sonnet-low`) e
+  gira direttamente, senza LiteLLM. Gli altri sono alias del proxy LiteLLM, anche abbreviati
+  (es. `gpt-sol-max`, `astra-ultra`, `deepseek`). Senza effort vale `high`.
+
+Se lo script esce con errore, mostra il suo messaggio e fermati: dice cosa correggere. Non tentare
+di dedurre la issue dal branch corrente o dalla cronologia Git.
+
+Altrimenti stampa un JSON su una riga: `issues` sono gli issue ID, `mode` va nella riga
+`workflow-metrics`, `reviewer` e `verify` dicono come lanciare i due subagenti, `warnings` c'è solo
+se il proxy LiteLLM non ha risposto.
 
 ## Worktree di implementazione
 
@@ -35,16 +49,21 @@ Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 
 ## Lancio del reviewer
 
-Lancia il tool Agent con `subagent_type: trinity:reviewer` e `model: fable`. `<mode>` sceglie
-l'effort del reviewer e il modello del verify, che gira su `litellm-bridge:reviewer` via proxy
-LiteLLM:
+Lancia il tool Agent come dice l'oggetto `reviewer` del JSON:
 
-- `hard`: `effort: xhigh`; aggiungi al prompt «Per il verify usa
-  `subagent_type: litellm-bridge:reviewer` con la riga `[litellm-model: claude-gpt-6-2-sol-high]`»;
-- `soft`: `effort: high`; aggiungi al prompt «Per il verify usa
-  `subagent_type: litellm-bridge:reviewer` con la riga `[litellm-model: claude-deepseek-flash]`».
+- `type` `trinity:reviewer`: `subagent_type: trinity:reviewer` con `model` ed `effort` del JSON;
+- `type` `litellm-bridge:reviewer`: `subagent_type: litellm-bridge:reviewer`, senza `model` né
+  `effort`, e come prima riga del prompt `[litellm-model: <model>]`. Il subagente gira via proxy
+  LiteLLM e l'effort è nel nome dell'alias.
 
-In tutti e due i modi il verify gira su un modello diverso da quello del reviewer.
+Aggiungi al prompt la riga sul verify, dall'oggetto `verify`:
+
+- `type` `litellm-bridge:reviewer`: «Per il verify usa `subagent_type: litellm-bridge:reviewer`
+  con la riga `[litellm-model: <model>]`»;
+- `type` `trinity:reviewer`: «Per il verify usa `subagent_type: trinity:reviewer` con
+  `model: <model>` ed `effort: <effort>`».
+
+Lo script rifiuta un verify sullo stesso modello del reviewer.
 
 Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di
 seguirlo con gli argomenti `<issue-id...>`. Non creare tu il worktree di review: lo crea il

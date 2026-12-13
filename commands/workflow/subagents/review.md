@@ -356,8 +356,8 @@ lancialo **una sola volta**, come indica per il verify il prompt che ti ha lanci
 
 - se indica `subagent_type: litellm-bridge:reviewer`, usa quello, senza `model` né `effort`, e
   metti come prima riga del prompt la riga `[litellm-model: …]` indicata;
-- altrimenti usa `subagent_type: trinity:reviewer`, `effort: high` e il `model` indicato; se non
-  lo indica, `model: sonnet`.
+- altrimenti usa `subagent_type: trinity:reviewer` con il `model` e l'`effort` indicati; quelli
+  non indicati valgono `model: sonnet` ed `effort: high`.
 
 Passagli tutti i candidati insieme. Nel prompt metti:
 

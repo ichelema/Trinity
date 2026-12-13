@@ -89,7 +89,7 @@ trovato da due reviewer conta per tutti e due.
 
 | Campo | Valore |
 | --- | --- |
-| `mode` | `hard` o `soft` |
+| `mode` | il `mode` del JSON di `commands/script/review-models.mjs`: `hard`, `soft` o, per una combinazione libera, `<reviewer>/<verify>` (es. `fable-high/deepseek-flash`) |
 | `reviewers` | una lista con il reviewer |
 
 Il command scrive la riga due volte. La prima chiude il report, prima della domanda sui fix, con
