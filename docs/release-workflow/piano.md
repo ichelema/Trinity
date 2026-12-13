@@ -1,7 +1,7 @@
 # Rilascio con gli agenti — piano
 
 Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A e B chiuse, la prossima
-è la C**. Con l'approvazione valgono anche le scelte S1–S7. P1 resta aperto.
+è la C**. Con l'approvazione valgono anche le scelte S1–S7. P1 è chiuso e D1 è già fatto.
 
 Fermo dal 2026-12-13: la fase C aspetta la chiusura del lotto 42 di notcursesruby (worktree
 `bug+ICH-725`, branch `bug/ICH-725`), aperto da un'altra sessione dopo l'approvazione del piano.
@@ -89,13 +89,14 @@ Regola dei numeri (D4, D5):
 
 ## Punti aperti
 
-- **P1. Tag `v0.1.0` in notcursesruby.** Il changelog ha in fondo il link
-  `[Non rilasciato]: …/compare/v0.1.0...HEAD`, ma il tag `v0.1.0` non esiste: oggi il link è rotto.
-  Proposta: tag annotato `v0.1.0` sul commit `9ebad2f` (2026-10-27, «gemspec notcursesruby 0.1.0,
-  README, LICENSE, NOTICE e CHANGELOG»), che introduce la sezione `[0.1.0]`. Con il tag il link
-  funziona e lo script conta i commit dalla 0.1.0 e non da tutta la storia. È un tag su un
-  repository pubblico: serve la conferma dell'utente (regola 13 di notcursesruby). Va deciso prima
-  della fase D.
+Nessuno al 2026-12-13.
+
+- **P1. Tag `v0.1.0` in notcursesruby: chiuso, sì dell'utente del 2026-12-13.** Il changelog ha in
+  fondo il link `[Non rilasciato]: …/compare/v0.1.0...HEAD`, ma il tag `v0.1.0` non esisteva e il
+  link era rotto. Il tag annotato `v0.1.0` sta sul commit `9ebad2f` (2026-10-27, «gemspec
+  notcursesruby 0.1.0, README, LICENSE, NOTICE e CHANGELOG»), che introduce la sezione `[0.1.0]`.
+  Con il tag il link funziona e lo script conta i commit dalla 0.1.0 e non da tutta la storia.
+  L'utente ha chiesto il solo tag: la 0.1.0 non ha una GitHub Release.
 
 ## Fatti verificati il 2026-12-13
 
@@ -134,7 +135,8 @@ notcursesruby (`/mnt/data/Sviluppo/Progetti/Personali/20261027_notcursesruby`, r
 
 - Versione `0.1.0` in `lib/notcurses/version.rb:7` (`VERSION = "0.1.0"`); il gemspec la legge da
   lì con una regex. Il numero compare anche in `README.md:53`. `Gemfile.lock` non lo contiene.
-- Nessun tag e nessuna GitHub Release. La gem non è pubblicata su rubygems.org.
+- Un solo tag, `v0.1.0` su `9ebad2f`, creato il 2026-12-13 (P1); nessuna GitHub Release. La gem
+  non è pubblicata su rubygems.org.
 - `CHANGELOG.md`: `## [Non rilasciato]` alla riga 11, `## [0.1.0] - 2026-10-27` alla riga 914.
   Titoli: `Aggiunto` (2 volte), `Modificato`, `Rimosso`, `Corretto`, `Limiti noti` (2 volte). In
   fondo due link di riferimento: `[Non rilasciato]: …/compare/v0.1.0...HEAD` e
@@ -295,9 +297,12 @@ worktree di lotto, nessuna PR aperta). Altrimenti aspetta e dillo all'utente.
 
 ## Fase D — Prima release di notcursesruby
 
-Prima di iniziare: P1 deciso; CI di `master` verde; albero pulito; nessun lotto aperto.
+Prima di iniziare: CI di `master` verde; albero pulito; nessun lotto aperto.
 
-- [ ] D1. Se l'utente ha detto sì a P1: tag `v0.1.0` su `9ebad2f` e push del tag.
+- [x] D1. Tag `v0.1.0` su `9ebad2f` e push del tag. Fatto il 2026-12-13, prima della fase C, su
+      richiesta dell'utente: tag annotato «Release v0.1.0», presente su `origin`; GitHub risponde
+      al confronto `v0.1.0...master`; `git bumpversion --dry-run` nel progetto dice «ultimo tag
+      v0.1.0», 941 commit dal tag (6 `feat`), proposta `0.2.0`.
 - [ ] D2. `git bumpversion --dry-run`: mostra all'utente proposta (attesa `0.2.0`), commit per tipo
       e voci. **Stop: l'utente conferma il numero.**
 - [ ] D3. `git bumpversion <numero>`.
