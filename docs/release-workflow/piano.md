@@ -8,8 +8,8 @@ Fermo dal 2026-12-13: la fase C aspetta la chiusura del lotto 42 di notcursesrub
 Rinominare adesso i titoli del changelog su `master` farebbe conflitto con la voce che quel lotto
 scrive sotto «Corretto». Si riparte quando l'utente dice che il lotto è mergiato e chiuso.
 
-Fase F (gli altri progetti), aggiunta il 2026-12-13: fatti lo script, ratacharm, hindsight-mod ed
-ethereal; wt aspetta la chiusura del suo lotto.
+Fase F (gli altri progetti), aggiunta il 2026-12-13 e chiusa il 2026-12-14: fatti lo script,
+ratacharm, hindsight-mod, ethereal e wt.
 
 ## Come usare questo file
 
@@ -359,8 +359,10 @@ quattro hanno già la versione in un file.
       changelog vuoto lo script si ferma: «`[Unreleased]` è vuoto: niente da rilasciare».
 - [x] F3. hindsight-mod: `CHANGELOG.md` in italiano, riga nella tabella e sezione «Rilascio» in
       `CLAUDE.md`. Commit `40443c2` del 2026-12-13, su `origin/master`. Stesso esito dello script.
-- [ ] F4. wt: come F2, con il changelog nella lingua dei commit del progetto. Aspetta la chiusura
-      del lotto aperto (worktree `improvments+ICH-727-728`).
+- [x] F4. wt: `CHANGELOG.md` in inglese, riga nella tabella delle cartelle e sezione «Rilascio» in
+      `CLAUDE.md`. Fatto il 2026-12-14, dopo il merge della PR #6 (lotto `improvments/ICH-727-728`):
+      commit `bfca565`, su `origin/master`. Lo script legge `0.1.0` in `lib/wt/version.rb` e si
+      ferma con «`[Unreleased]` è vuoto: niente da rilasciare».
 - [x] F5. ethereal: la governance vieta all'agente i commit diretti su `main`, ma l'utente ha dato
       un'eccezione il 2026-12-13 («lavora direttamente su master»). `CHANGELOG.md` in inglese, riga
       nella tabella e sezione «Rilascio» in `CLAUDE.md`: commit `222fe0e`, con la forma
