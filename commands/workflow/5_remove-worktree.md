@@ -151,6 +151,8 @@ Prima di chiamare Git, ripeti il controllo: Claude Code, Bash e i processi avvia
 non devono avere `<wt-path>` come directory corrente. La conferma all'eliminazione di modifiche
 non autorizza a cancellare un worktree ancora attivo.
 
+Per un worktree di review esegui prima `chmod -R u+rwx "<wt-path>/.review-tmp"`.
+
 ```bash
 git -C "<repo-root>" worktree remove "<wt-path>"
 ```

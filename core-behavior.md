@@ -123,6 +123,7 @@ Se il server `mcp-debugger` è attivo, carica la skill `trinity:mcp-debugger` pr
   progetto su cui stai lavorando.
 - Usa solo `$HOME/.claude/tmp`: per i file temporanei della sessione usa lo scratchpad indicato dal
   prompt di sistema; per backup o file da conservare crea una sottocartella lì dentro.
+- In `rm` scrivi il percorso per intero, senza `$`.
 - Lo script deve produrre log espliciti e leggibili: avvio, checkpoint delle fasi, risultati
   rilevanti, errori contestualizzati, esito finale (`PASS`/`FAIL`) ed exit code.
 - Salva stdout e stderr in un log; dopo l'esecuzione leggi il log e rendi visibili nella sessione le

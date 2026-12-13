@@ -82,6 +82,7 @@ In particolare:
 
 - non modificare, creare, eliminare o rinominare file fuori da `<rev-path>/.review-tmp/`, l'unico
   posto per i file di appoggio (script, output di test, benchmark);
+- in `rm` scrivi il percorso di `.review-tmp/` per intero, senza `$`;
 - non applicare fix, patch o refactoring;
 - non eseguire formatter, linter con auto-fix, code generator, migration o aggiornamenti di
   snapshot;
