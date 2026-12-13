@@ -3,6 +3,11 @@
 Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A e B chiuse, la prossima
 è la C**. Con l'approvazione valgono anche le scelte S1–S7. P1 resta aperto.
 
+Fermo dal 2026-12-13: la fase C aspetta la chiusura del lotto 42 di notcursesruby (worktree
+`bug+ICH-725`, branch `bug/ICH-725`), aperto da un'altra sessione dopo l'approvazione del piano.
+Rinominare adesso i titoli del changelog su `master` farebbe conflitto con la voce che quel lotto
+scrive sotto «Corretto». Si riparte quando l'utente dice che il lotto è mergiato e chiuso.
+
 ## Come usare questo file
 
 - Leggilo per intero prima di riprendere il lavoro.
@@ -313,7 +318,9 @@ test.
 - [ ] E1. Nota nuova in Obsidian sul workflow con gli agenti: corrispondenza con il vecchio, regola
       dei numeri, come si lancia il rilascio. Collegata a `Mio workflow con Git e SmartGit`. Con le
       convenzioni del vault (skill `obsidian`).
-- [ ] E2. Retain in Hindsight (bank di Trinity) delle decisioni D1–D12 e del perché.
+- [ ] E2. Retain in Hindsight (bank di Trinity) delle decisioni D1–D12 e del perché. Inviato il
+      2026-12-13, operazione `f5c678ec-0df5-450d-b07e-61d3fb79b88f`, ancora in elaborazione: prima
+      di spuntare controlla l'esito con `mcp__hindsight__get_operation`.
 - [ ] E3. Questo file: «Stato» a concluso.
 
 ## Fuori dal piano
