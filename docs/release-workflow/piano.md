@@ -8,6 +8,9 @@ Fermo dal 2026-12-13: la fase C aspetta la chiusura del lotto 42 di notcursesrub
 Rinominare adesso i titoli del changelog su `master` farebbe conflitto con la voce che quel lotto
 scrive sotto «Corretto». Si riparte quando l'utente dice che il lotto è mergiato e chiuso.
 
+Fase F (gli altri progetti), aggiunta il 2026-12-13: fatti lo script, ratacharm e hindsight-mod;
+wt aspetta la chiusura del suo lotto, ethereal una issue dell'utente.
+
 ## Come usare questo file
 
 - Leggilo per intero prima di riprendere il lavoro.
@@ -154,8 +157,18 @@ notcursesruby (`/mnt/data/Sviluppo/Progetti/Personali/20261027_notcursesruby`, r
 - Nella storia: 15 `feat`, 277 `fix`, 2 commit con `!`. Il lotto 41 è chiuso (PR #77); altre
   sessioni lavorano nel repository, quindi `master` si muove.
 
-Altri progetti che usano il workflow: ratacharm e wt hanno `lib/<nome>/version.rb`; ethereal e
-hindsight-mod non hanno un file di versione. Nessuno ha `CHANGELOG.md` né tag.
+Altri progetti che usano il workflow, nessuno con un tag:
+
+- ratacharm (`ichelema/ratacharm`, pubblico): `0.1.0` in `lib/ratacharm/version.rb`; commit in
+  inglese; nessuna CI.
+- wt (`ichelema/wt`, privato): `0.1.0` in `lib/wt/version.rb`.
+- ethereal (`ichelema/Ethereal`, pubblico, branch `main`): `0.0.0` in `CMakeLists.txt:3`,
+  `project(Ethereal VERSION 0.0.0 LANGUAGES C)`, compilata nei programmi. Il suo `CLAUDE.md` vieta
+  all'agente il push su `main`, salvo `handoff.md` e `memory/`, e i documenti di governance
+  passano da issue e PR con i gate CP01–CP06.
+- hindsight-mod (`ichelema/hindsight-mod`, privato): `0.1.0` in
+  `hindsight-mod/.claude-plugin/plugin.json`; commit in italiano; su `master` lavora anche il loop
+  della VPS.
 
 ## Progetto dello script
 
@@ -188,8 +201,10 @@ mostra comunque la proposta prima dell'elenco:
 - se esiste un tag di versione, il file di versione dice lo stesso numero.
 
 File di versione, nell'ordine: `VERSION` nella radice; `.claude-plugin/plugin.json` (campo
-`version`); `lib/*/version.rb` (riga `VERSION = "x.y.z"`, un solo file). Nessuno o più di uno:
-errore.
+`version`); poi `lib/<nome>/version.rb` (riga `VERSION = "x.y.z"`) oppure
+`<nome>/.claude-plugin/plugin.json`, uno solo fra tutti; infine `CMakeLists.txt` con
+`project(<nome> VERSION x.y.z …)`. Nessuno, o più di uno al terzo passo: errore. Gli ultimi due
+formati sono della fase F: ethereal e hindsight-mod avevano già la versione lì.
 
 Proposta del numero: commit senza i merge dopo il tag `vX.Y.Z` più alto raggiungibile da HEAD,
 contati per tipo, poi la regola dei numeri. Senza tag: tutta la storia. Dei commit `feat` e di
@@ -328,11 +343,36 @@ test.
       di spuntare controlla l'esito con `mcp__hindsight__get_operation`.
 - [ ] E3. Questo file: «Stato» a concluso.
 
+## Fase F — Gli altri progetti
+
+Chiesta dall'utente il 2026-12-13, dopo l'approvazione del piano. Senza `CHANGELOG.md` la regola
+di `2_work-issue` non scatta, e le PR mergiate non lasciano nessuna voce: per questo i progetti si
+preparano subito e non alla loro prima release. Ogni progetto riceve un `CHANGELOG.md` con
+`[Unreleased]` vuoto e una sezione «Rilascio» nel suo `CLAUDE.md`. Nessun file `VERSION`: tutti e
+quattro hanno già la versione in un file.
+
+- [x] F1. Script: la versione si legge anche da `CMakeLists.txt` e da un `plugin.json` in una
+      sottocartella. Commit `d486045` del 2026-12-13; `bun test scripts/bin`: 32 test, 0 falliti;
+      la prova a secco legge `0.0.0` in ethereal e `0.1.0` in hindsight-mod.
+- [x] F2. ratacharm: `CHANGELOG.md` in inglese, riga nella tabella delle cartelle e sezione
+      «Rilascio» in `CLAUDE.md`. Commit `7a0cf7d` del 2026-12-13, su `origin/master`. Con il
+      changelog vuoto lo script si ferma: «`[Unreleased]` è vuoto: niente da rilasciare».
+- [x] F3. hindsight-mod: `CHANGELOG.md` in italiano, riga nella tabella e sezione «Rilascio» in
+      `CLAUDE.md`. Commit `40443c2` del 2026-12-13, su `origin/master`. Stesso esito dello script.
+- [ ] F4. wt: come F2, con il changelog nella lingua dei commit del progetto. Aspetta la chiusura
+      del lotto aperto (worktree `improvments+ICH-727-728`).
+- [ ] F5. ethereal: niente commit diretti, la governance del progetto li vieta. Serve una issue,
+      che l'utente apre con `/trinity:workflow:0_create-issue`: `CHANGELOG.md`, sezione «Rilascio»
+      in `CLAUDE.md` e la scelta di chi fa il push del commit di bump su `main` (l'utente a mano,
+      oppure un'eccezione nuova nella governance).
+
+Alla prima release di ognuno il changelog parte vuoto: i cambi precedenti si ricavano dalla storia
+di git con la skill, prima del bump.
+
 ## Fuori dal piano
 
 - Ramo hotfix da un tag: con il solo `master` un rilascio contiene tutto quello che è già
   mergiato.
 - Le altre macchine: il link in `~/.local/bin` si crea solo qui; chezmoi viene dopo.
-- ratacharm, wt, hindsight-mod ed ethereal: adottano il sistema alla loro prima release.
 - Pubblicazione su rubygems.org.
 - Generazione del changelog dai commit.
