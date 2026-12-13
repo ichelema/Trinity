@@ -8,8 +8,8 @@ Fermo dal 2026-12-13: la fase C aspetta la chiusura del lotto 42 di notcursesrub
 Rinominare adesso i titoli del changelog su `master` farebbe conflitto con la voce che quel lotto
 scrive sotto «Corretto». Si riparte quando l'utente dice che il lotto è mergiato e chiuso.
 
-Fase F (gli altri progetti), aggiunta il 2026-12-13: fatti lo script, ratacharm e hindsight-mod;
-wt aspetta la chiusura del suo lotto, ethereal una issue dell'utente.
+Fase F (gli altri progetti), aggiunta il 2026-12-13: fatti lo script, ratacharm, hindsight-mod ed
+ethereal; wt aspetta la chiusura del suo lotto.
 
 ## Come usare questo file
 
@@ -361,10 +361,15 @@ quattro hanno già la versione in un file.
       `CLAUDE.md`. Commit `40443c2` del 2026-12-13, su `origin/master`. Stesso esito dello script.
 - [ ] F4. wt: come F2, con il changelog nella lingua dei commit del progetto. Aspetta la chiusura
       del lotto aperto (worktree `improvments+ICH-727-728`).
-- [ ] F5. ethereal: niente commit diretti, la governance del progetto li vieta. Serve una issue,
-      che l'utente apre con `/trinity:workflow:0_create-issue`: `CHANGELOG.md`, sezione «Rilascio»
-      in `CLAUDE.md` e la scelta di chi fa il push del commit di bump su `main` (l'utente a mano,
-      oppure un'eccezione nuova nella governance).
+- [x] F5. ethereal: la governance vieta all'agente i commit diretti su `main`, ma l'utente ha dato
+      un'eccezione il 2026-12-13 («lavora direttamente su master»). `CHANGELOG.md` in inglese, riga
+      nella tabella e sezione «Rilascio» in `CLAUDE.md`: commit `222fe0e`, con la forma
+      `docs(claude): …` che il progetto usa per le istruzioni operative. Decisione registrata al
+      punto 30 di `memory/decisioni.md`: commit `fe6c934`. Tutti e due su `origin/main`. Il testo
+      di `docs/DEVELOPMENT_WORKFLOW.md` non cambia e la governance resta `2.20-draft`: la sezione
+      segue la policy del suo §10 (release a una milestone approvata, pubblicata da un umano).
+      Scelta dell'assistente, da confermare: in ethereal bump e pubblicazione li lancia l'utente
+      dal terminale, perché la regola «l'agente non fa push su `main`» resta valida.
 
 Alla prima release di ognuno il changelog parte vuoto: i cambi precedenti si ricavano dalla storia
 di git con la skill, prima del bump.
