@@ -182,7 +182,7 @@ Facoltativo, per provare l'app in esecuzione:
 Poi la review, singola:
 
 ```text
-/trinity:workflow:3_independent-review <issue-id...>
+/trinity:workflow:3_independent-review <issue-id...> model=fable-xhigh verify=gpt-sol-high
 ```
 
 oppure in loop:

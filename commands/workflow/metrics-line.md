@@ -89,7 +89,7 @@ trovato da due reviewer conta per tutti e due.
 
 | Campo | Valore |
 | --- | --- |
-| `mode` | il `mode` del JSON di `commands/script/review-models.mjs`: `hard`, `soft` o, per una combinazione libera, `<reviewer>/<verify>` (es. `fable-high/deepseek-flash`) |
+| `mode` | il `mode` del JSON di `commands/script/review-models.mjs`, `<reviewer>/<verify>` (es. `fable-xhigh/gpt-6-2-sol-high`); nei record fino al 2026-12-13 `hard` o `soft` |
 | `reviewers` | una lista con il reviewer |
 
 Il command scrive la riga due volte. La prima chiude il report, prima della domanda sui fix, con
@@ -97,7 +97,7 @@ Il command scrive la riga due volte. La prima chiude il report, prima della doma
 `triage` compilato: nel record resta l'ultima. In una sessione headless c'è solo la prima.
 
 ```text
-workflow-metrics: {"command":"3_independent-review","mode":"soft","reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":1,"plausible":1}},"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":0,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":1,"deferred":0,"discarded":0,"open":1}}}]}
+workflow-metrics: {"command":"3_independent-review","mode":"fable-high/deepseek-flash","reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":1,"plausible":1}},"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":0,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":1,"deferred":0,"discarded":0,"open":1}}}]}
 ```
 
 ## `4_review-fix-loop`

@@ -246,7 +246,7 @@ comandi li copierebbe tutti insieme.
 Review singola:
 
 ```text
-/trinity:workflow:3_independent-review <issue-id...>
+/trinity:workflow:3_independent-review <issue-id...> model=fable-xhigh verify=gpt-sol-high
 ```
 
 oppure in loop:

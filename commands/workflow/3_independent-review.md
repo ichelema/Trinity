@@ -2,12 +2,12 @@
 description:
   Review avversaria indipendente e read-only dell'implementazione di una o più issue Linear, poi
   chiede se fixare i finding
-argument-hint: <issue-id...> [hard|soft] [model=<modello>] [verify=<modello>]
+argument-hint: <issue-id...> model=<modello> verify=<modello>
 disable-model-invocation: true
 ---
 
 Fai eseguire a un subagente una review avversaria indipendente dell'implementazione relativa alle
-issue Linear elencate in `$ARGUMENTS` (uno o più ID separati da spazi, più le opzioni sui modelli).
+issue Linear elencate in `$ARGUMENTS` (uno o più ID separati da spazi, più `model=` e `verify=`).
 Poi mostra il report e chiedi se fixare i finding.
 
 Non fare tu la review, nemmeno in una sessione headless (`claude -p`): la fa un subagente che parte
@@ -26,19 +26,19 @@ bun "${CLAUDE_PLUGIN_ROOT}/commands/script/review-models.mjs" <token...>
 I token sono:
 
 - gli issue ID, almeno uno, nella forma `<TEAM>-<numero>` (es. `ICH-72`);
-- un preset facoltativo: `hard` (default: reviewer Fable effort xhigh, verify GPT-6.2 Sol high) o
-  `soft` (reviewer Fable effort high, verify DeepSeek Flash);
-- `model=<modello>` e `verify=<modello>`, facoltativi: sostituiscono il reviewer e il verify del
-  preset. Un modello Claude si scrive `<fable|opus|sonnet|haiku>-<effort>` (es. `sonnet-low`) e
-  gira direttamente, senza LiteLLM. Gli altri sono alias del proxy LiteLLM, anche abbreviati
-  (es. `gpt-sol-max`, `astra-ultra`, `deepseek`). Senza effort vale `high`.
+- `model=<modello>` e `verify=<modello>`, obbligatori: il modello del reviewer e quello del verify.
+  Un modello Claude si scrive `<fable|opus|sonnet|haiku>-<effort>` (es. `sonnet-low`) e gira
+  direttamente, senza LiteLLM. Gli altri sono alias del proxy LiteLLM, anche abbreviati (es.
+  `gpt-sol-max`, `astra-ultra`, `deepseek`). Senza effort vale `high`; i modelli senza livelli di
+  effort (DeepSeek Flash, Gemini Neon) ignorano quello indicato.
 
 Se lo script esce con errore, mostra il suo messaggio e fermati: dice cosa correggere. Non tentare
 di dedurre la issue dal branch corrente o dalla cronologia Git.
 
 Altrimenti stampa un JSON su una riga: `issues` sono gli issue ID, `mode` va nella riga
-`workflow-metrics`, `reviewer` e `verify` dicono come lanciare i due subagenti, `warnings` c'è solo
-se il proxy LiteLLM non ha risposto.
+`workflow-metrics`, `reviewer` e `verify` dicono come lanciare i due subagenti. `warnings`, se c'è,
+dice cosa lo script ha ignorato (un effort su un modello senza livelli) o non ha potuto verificare
+(il proxy LiteLLM non risponde).
 
 ## Worktree di implementazione
 

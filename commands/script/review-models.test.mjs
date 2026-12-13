@@ -15,33 +15,36 @@ const ALIASES = [
 const run = (...argv) => resolve(parseArgs(argv), ALIASES)
 const SCRIPT = `${import.meta.dir}/review-models.mjs`
 
-test('senza preset vale hard', () => {
-  expect(run('ICH-72')).toEqual({
+test('reviewer Claude, verify LiteLLM', () => {
+  expect(run('ICH-72', 'model=fable-xhigh', 'verify=gpt-sol-high')).toEqual({
     issues: ['ICH-72'],
-    mode: 'hard',
+    mode: 'fable-xhigh/gpt-6-2-sol-high',
     reviewer: { type: 'trinity:reviewer', model: 'fable', effort: 'xhigh' },
     verify: { type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-high' },
   })
 })
 
-test('soft, con il preset in qualunque posizione', () => {
-  expect(run('SOFT', 'ICH-1', 'ICH-2')).toEqual({
-    issues: ['ICH-1', 'ICH-2'],
-    mode: 'soft',
-    reviewer: { type: 'trinity:reviewer', model: 'fable', effort: 'high' },
-    verify: { type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash' },
-  })
-})
-
 test('nomi brevi LiteLLM: vince la versione più recente', () => {
-  const out = run('ICH-1', 'model=gpt-sol-max', 'verify=deepseek')
+  const out = run('ICH-1', 'ICH-2', 'model=gpt-sol-max', 'verify=deepseek')
+  expect(out.issues).toEqual(['ICH-1', 'ICH-2'])
   expect(out.reviewer).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-max' })
   expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash' })
   expect(out.mode).toBe('gpt-6-2-sol-max/deepseek-flash')
-  expect(run('ICH-1', 'verify=gpt-5-sol').verify.model).toBe('claude-gpt-5-6-sol-high')
-  expect(run('ICH-1', 'verify=deep-seek').verify.model).toBe('claude-deepseek-flash')
-  expect(run('ICH-1', 'verify=astra-ultra').verify.model).toBe('claude-gpt-6-3-astra-ultra')
-  expect(run('ICH-1', 'verify=claude-gpt-6-luna-low').verify.model).toBe('claude-gpt-6-luna-low')
+  expect(out.warnings).toBeUndefined()
+  const verify = spec => run('ICH-1', 'model=fable-high', `verify=${spec}`).verify.model
+  expect(verify('gpt-5-sol')).toBe('claude-gpt-5-6-sol-high')
+  expect(verify('deep-seek')).toBe('claude-deepseek-flash')
+  expect(verify('astra-ultra')).toBe('claude-gpt-6-3-astra-ultra')
+  expect(verify('claude-gpt-6-luna-low')).toBe('claude-gpt-6-luna-low')
+})
+
+test('un modello senza livelli ignora l\'effort indicato', () => {
+  const out = run('ICH-1', 'model=fable-high', 'verify=deep-seek-low')
+  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash' })
+  expect(out.mode).toBe('fable-high/deepseek-flash')
+  expect(out.warnings).toEqual(['deepseek-flash non ha livelli di effort: "-low" ignorato'])
+  expect(run('ICH-1', 'model=gemini-max', 'verify=sonnet').reviewer.model).toBe('claude-gemini-4-neon')
+  expect(run('ICH-1', 'model=fable-high', 'verify=claude-deepseek-flash-xhigh').verify.model).toBe('claude-deepseek-flash')
 })
 
 test('i modelli Claude vanno al tool Agent e non chiedono il proxy', () => {
@@ -50,7 +53,7 @@ test('i modelli Claude vanno al tool Agent e non chiedono il proxy', () => {
   expect(out.verify).toEqual({ type: 'trinity:reviewer', model: 'sonnet', effort: 'low' })
   expect(out.mode).toBe('opus-high/sonnet-low')
   expect(out.warnings).toBeUndefined()
-  expect(run('ICH-1', 'verify=claude-opus').verify).toEqual({ type: 'trinity:reviewer', model: 'opus', effort: 'high' })
+  expect(run('ICH-1', 'model=fable', 'verify=claude-opus').verify).toEqual({ type: 'trinity:reviewer', model: 'opus', effort: 'high' })
 })
 
 test('senza effort vale high', () => {
@@ -59,47 +62,40 @@ test('senza effort vale high', () => {
   expect(out.verify).toEqual({ type: 'trinity:reviewer', model: 'haiku', effort: 'high' })
 })
 
-test('sostituire solo il verify tiene il reviewer del preset', () => {
-  const out = run('ICH-1', 'soft', 'verify=sonnet-max')
-  expect(out.reviewer).toEqual({ type: 'trinity:reviewer', model: 'fable', effort: 'high' })
-  expect(out.mode).toBe('fable-high/sonnet-max')
-})
-
-test('una combinazione uguale a un preset ne prende il nome', () => {
-  expect(run('ICH-1', 'model=fable-xhigh', 'verify=gpt-sol-high').mode).toBe('hard')
-})
-
 test('combinazioni inesistenti o ambigue', () => {
-  expect(() => run('ICH-1', 'verify=deep-seek-low')).toThrow('non ha livelli di effort, togli "-low"')
-  expect(() => run('ICH-1', 'verify=gpt-sol-medium')).toThrow('gpt-6-2-sol ha i livelli high, xhigh, max')
-  expect(() => run('ICH-1', 'verify=gpt')).toThrow('ambiguo tra gpt-sol, gpt-astra, gpt-luna')
-  expect(() => run('ICH-1', 'verify=mistral')).toThrow('nessun modello LiteLLM corrisponde a "mistral"')
-  expect(() => run('ICH-1', 'verify=high')).toThrow('manca il nome del modello')
-  expect(() => run('ICH-1', 'model=opus-ultra')).toThrow("l'effort di opus è uno tra")
-  expect(() => run('ICH-1', 'model=opus-4-6')).toThrow('un modello Claude si scrive')
+  const verify = spec => () => run('ICH-1', 'model=fable-high', `verify=${spec}`)
+  expect(verify('gpt-sol-medium')).toThrow('gpt-6-2-sol ha i livelli high, xhigh, max')
+  expect(verify('kimi-medium')).toThrow('kimi-k3 ha i livelli low, high, max')
+  expect(verify('gpt')).toThrow('ambiguo tra gpt-sol, gpt-astra, gpt-luna')
+  expect(verify('mistral')).toThrow('nessun modello LiteLLM corrisponde a "mistral"')
+  expect(verify('high')).toThrow('manca il nome del modello')
+  expect(verify('opus-ultra')).toThrow("l'effort di opus è uno tra")
+  expect(verify('opus-4-6')).toThrow('un modello Claude si scrive')
 })
 
 test('reviewer e verify devono essere modelli diversi', () => {
   expect(() => run('ICH-1', 'model=fable-high', 'verify=fable-low')).toThrow('sono lo stesso modello')
-  expect(() => run('ICH-1', 'model=gpt-sol-max')).toThrow('reviewer (gpt-6-2-sol-max) e verify (gpt-6-2-sol-high)')
+  expect(() => run('ICH-1', 'model=gpt-sol-max', 'verify=gpt-sol-high'))
+    .toThrow('reviewer (gpt-6-2-sol-max) e verify (gpt-6-2-sol-high)')
   expect(run('ICH-1', 'model=gpt-sol-max', 'verify=gpt-5-6-sol-high').verify.model).toBe('claude-gpt-5-6-sol-high')
 })
 
 test('argomenti non validi', () => {
   expect(() => parseArgs([])).toThrow("manca l'ID della issue")
-  expect(() => parseArgs(['model=fable-high'])).toThrow("manca l'ID della issue")
-  expect(() => parseArgs(['ICH-1', 'hard', 'soft'])).toThrow('un solo preset')
-  expect(() => parseArgs(['ICH-1', 'medio'])).toThrow('argomento non riconosciuto: "medio"')
-  expect(() => parseArgs(['ICH-1', 'model='])).toThrow('model= senza modello')
+  expect(() => parseArgs(['model=fable-high', 'verify=sonnet'])).toThrow("manca l'ID della issue")
+  expect(() => parseArgs(['ICH-1', 'verify=sonnet'])).toThrow('manca model=<modello>')
+  expect(() => parseArgs(['ICH-1', 'model=fable-high'])).toThrow('manca verify=<modello>')
+  expect(() => parseArgs(['ICH-1', 'hard', 'model=fable', 'verify=sonnet'])).toThrow('argomento non riconosciuto: "hard"')
+  expect(() => parseArgs(['ICH-1', 'model=', 'verify=sonnet'])).toThrow('model= senza modello')
   expect(() => parseArgs(['ICH-1', 'model=opus', 'model=sonnet'])).toThrow('model= indicato due volte')
-  expect(parseArgs(['ICH-1 ICH-2  soft']).issues).toEqual(['ICH-1', 'ICH-2'])
+  expect(parseArgs(['ICH-1 ICH-2  MODEL=Opus verify=sonnet'])).toEqual({ issues: ['ICH-1', 'ICH-2'], model: 'opus', verify: 'sonnet' })
 })
 
 test('proxy irraggiungibile: alias completi con avviso, nomi brevi in errore', () => {
-  const out = resolve(parseArgs(['ICH-1']), null)
-  expect(out.mode).toBe('hard')
+  const out = resolve(parseArgs(['ICH-1', 'model=fable-xhigh', 'verify=claude-gpt-6-2-sol-high']), null)
+  expect(out.verify.model).toBe('claude-gpt-6-2-sol-high')
   expect(out.warnings).toEqual(['proxy LiteLLM non raggiungibile: alias claude-gpt-6-2-sol-high non verificato'])
-  expect(() => resolve(parseArgs(['ICH-1', 'verify=gpt-sol-max']), null)).toThrow('proxy LiteLLM non raggiungibile')
+  expect(() => resolve(parseArgs(['ICH-1', 'model=fable', 'verify=gpt-sol-max']), null)).toThrow('proxy LiteLLM non raggiungibile')
 })
 
 test('da riga di comando: JSON su stdout, errore su stderr con exit 1', () => {
@@ -107,9 +103,9 @@ test('da riga di comando: JSON su stdout, errore su stderr con exit 1', () => {
   expect(ok.exitCode).toBe(0)
   expect(JSON.parse(ok.stdout.toString()).mode).toBe('fable-low/sonnet-high')
 
-  const bad = Bun.spawnSync([process.execPath, SCRIPT, 'model=fable-low'])
+  const bad = Bun.spawnSync([process.execPath, SCRIPT, 'ICH-9', 'model=fable-low'])
   expect(bad.exitCode).toBe(1)
   expect(bad.stdout.toString()).toBe('')
-  expect(bad.stderr.toString()).toContain("review-models: manca l'ID della issue")
+  expect(bad.stderr.toString()).toContain('review-models: manca verify=<modello>')
   expect(bad.stderr.toString()).toContain('uso: /trinity:workflow:3_independent-review')
 })

@@ -257,8 +257,8 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
 
 - `review`: lancia il reviewer come dicono le sezioni «Validazione degli argomenti» e «Lancio del
   reviewer» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`, con gli
-  argomenti `<issue-id> hard`: `trinity:reviewer` su Fable, verify su GPT. Il
-  subagente crea il worktree di review e lo lascia: lo rimuovi tu allo step 5.
+  argomenti `<issue-id> model=fable-xhigh verify=gpt-sol-high`: `trinity:reviewer` su Fable,
+  verify su GPT. Il subagente crea il worktree di review e lo lascia: lo rimuovi tu allo step 5.
   Sui finding del report applica le sezioni «Triage dei finding» e «Fix minimi e chirurgici» di
   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`. Un solo round:
   dopo i fix non lanciare una nuova review. Per i fix rientra nel worktree di

@@ -1,6 +1,6 @@
 // Risolve gli argomenti di /trinity:workflow:3_independent-review nel reviewer e nel verify da lanciare.
 //
-// Uso: bun review-models.mjs <issue-id...> [hard|soft] [model=<modello>] [verify=<modello>]
+// Uso: bun review-models.mjs <issue-id...> model=<modello> verify=<modello>
 //
 // Su stdout un JSON {issues, mode, reviewer, verify}; un errore va su stderr, con l'uso, ed esce con 1.
 // I modelli Claude vanno al tool Agent e girano senza LiteLLM: si risolvono senza rete. Gli altri si
@@ -10,31 +10,22 @@
 import { homedir } from 'node:os'
 
 const LITELLM = 'http://127.0.0.1:4000'
-const USAGE = 'uso: /trinity:workflow:3_independent-review <issue-id...> [hard|soft] [model=<modello>] [verify=<modello>]'
+const USAGE = 'uso: /trinity:workflow:3_independent-review <issue-id...> model=<modello> verify=<modello>'
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 const LEVELS = [...EFFORTS, 'ultra']
 // I soli modelli che il parametro `model` del tool Agent accetta.
 const CLAUDE = /^(?:claude-)?(fable|opus|sonnet|haiku)(?:-([a-z]+))?$/
 // Anche gli alias claude-opus, claude-fable… del proxy: servono ai launcher e non vanno mai scelti.
 const CLAUDE_NAME = /^(?:claude-)?(?:fable|opus|sonnet|haiku)(?:-|$)/
-const PRESETS = {
-  hard: { model: 'fable-xhigh', verify: 'claude-gpt-6-2-sol-high' },
-  soft: { model: 'fable-high', verify: 'claude-deepseek-flash' },
-}
 
 export class ArgError extends Error {}
 
 export function parseArgs(argv) {
   const issues = []
   const specs = {}
-  let preset
   for (const token of argv.flatMap(arg => arg.split(/\s+/)).filter(Boolean)) {
-    const lower = token.toLowerCase()
-    const option = /^(model|verify)=(.*)$/.exec(lower)
-    if (Object.hasOwn(PRESETS, lower)) {
-      if (preset) throw new ArgError(`un solo preset: "${preset}" e "${lower}"`)
-      preset = lower
-    } else if (option) {
+    const option = /^(model|verify)=(.*)$/.exec(token.toLowerCase())
+    if (option) {
       const [, key, spec] = option
       if (key in specs) throw new ArgError(`${key}= indicato due volte`)
       if (!spec) throw new ArgError(`${key}= senza modello`)
@@ -46,8 +37,9 @@ export function parseArgs(argv) {
     }
   }
   if (!issues.length) throw new ArgError("manca l'ID della issue (es. ICH-72)")
-  const base = PRESETS[preset ?? 'hard']
-  return { issues, model: specs.model ?? base.model, verify: specs.verify ?? base.verify }
+  if (!specs.model) throw new ArgError('manca model=<modello>, il modello del reviewer')
+  if (!specs.verify) throw new ArgError('manca verify=<modello>, il modello del verify')
+  return { issues, model: specs.model, verify: specs.verify }
 }
 
 // claude-gpt-6-2-sol-high → famiglia gpt-6-2-sol, livello high; claude-deepseek-flash → livello null.
@@ -97,13 +89,11 @@ function resolveLitellm(spec, aliases) {
   // Lo stesso modello in più versioni (gpt-5-6-sol, gpt-6-2-sol): vince la più recente.
   const family = matches.sort((a, b) => compare(version(b), version(a)))[0]
   const available = levels.get(family)
-  const pick = level ?? (available.includes(null) ? null : 'high')
-  if (!available.includes(pick)) {
-    throw new ArgError(named(available).length
-      ? `"${spec}": ${family} ha i livelli ${named(available).join(', ')}`
-      : `"${spec}": ${family} non ha livelli di effort, togli "-${level}"`)
-  }
-  return { model: `claude-${family}${pick ? `-${pick}` : ''}`, family }
+  // Un modello senza livelli (DeepSeek Flash, Gemini Neon) ignora l'effort indicato.
+  const ignored = level && !named(available).length ? level : null
+  const pick = ignored ? null : level ?? (available.includes(null) ? null : 'high')
+  if (!available.includes(pick)) throw new ArgError(`"${spec}": ${family} ha i livelli ${named(available).join(', ')}`)
+  return { model: `claude-${family}${pick ? `-${pick}` : ''}`, family, ignored }
 }
 
 function resolveSpec(spec, aliases) {
@@ -111,14 +101,18 @@ function resolveSpec(spec, aliases) {
   if (claude) {
     const [, model, effort = 'high'] = claude
     if (!EFFORTS.includes(effort)) throw new ArgError(`"${spec}": l'effort di ${model} è uno tra ${EFFORTS.join(', ')}`)
-    return { agent: { type: 'trinity:reviewer', model, effort }, id: model, label: `${model}-${effort}` }
+    return { agent: { type: 'trinity:reviewer', model, effort }, id: model, label: `${model}-${effort}`, warnings: [] }
   }
   if (CLAUDE_NAME.test(spec)) {
     throw new ArgError(`"${spec}": un modello Claude si scrive <modello>-<effort> (es. opus-high), `
       + 'con <modello> tra fable, opus, sonnet, haiku')
   }
-  const { model, family, unverified } = resolveLitellm(spec, aliases)
-  return { agent: { type: 'litellm-bridge:reviewer', model }, id: family, label: model.replace(/^claude-/, ''), unverified }
+  const { model, family, unverified, ignored } = resolveLitellm(spec, aliases)
+  const warnings = [
+    ...(unverified ? [`proxy LiteLLM non raggiungibile: alias ${model} non verificato`] : []),
+    ...(ignored ? [`${family} non ha livelli di effort: "-${ignored}" ignorato`] : []),
+  ]
+  return { agent: { type: 'litellm-bridge:reviewer', model }, id: family, label: model.replace(/^claude-/, ''), warnings }
 }
 
 // `aliases`: gli alias LiteLLM senza quelli Claude; null se il proxy non ha risposto.
@@ -129,13 +123,14 @@ export function resolve({ issues, model, verify }, aliases) {
     throw new ArgError(`reviewer (${reviewer.label}) e verify (${verifier.label}) sono lo stesso modello: `
       + 'il verify serve a un secondo parere, sceglilo con verify=<modello>')
   }
-  const label = `${reviewer.label}/${verifier.label}`
-  const mode = Object.keys(PRESETS)
-    .find(name => label === `${PRESETS[name].model}/${PRESETS[name].verify.replace(/^claude-/, '')}`) ?? label
-  const warnings = [reviewer, verifier]
-    .filter(r => r.unverified)
-    .map(r => `proxy LiteLLM non raggiungibile: alias ${r.agent.model} non verificato`)
-  return { issues, mode, reviewer: reviewer.agent, verify: verifier.agent, ...(warnings.length ? { warnings } : {}) }
+  const warnings = [...reviewer.warnings, ...verifier.warnings]
+  return {
+    issues,
+    mode: `${reviewer.label}/${verifier.label}`,
+    reviewer: reviewer.agent,
+    verify: verifier.agent,
+    ...(warnings.length ? { warnings } : {}),
+  }
 }
 
 export async function proxyAliases() {
