@@ -256,12 +256,25 @@ Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
 - la minima modifica nel punto della causa che risolve il difetto per tutta la sua classe (gli
   input che seguono la stessa regola del caso del report), non solo per l'esempio del report;
 - nessun refactoring, nessuna riscrittura, nessun cambio di architettura;
-- ogni riga modificata è riconducibile a un finding verificato o al punto della causa del suo
-  gruppo;
-- se il fix cambia un metodo con effetti collaterali chiamato da altri punti (criterio della
-  mappa dei chiamanti in `2_work-issue.md`), rifai la mappa per il codice nuovo prima del
-  commit e scrivila nel corpo del commit: ogni chiamante ha un test che lo percorre o il motivo
-  per cui il fix non lo tocca;
+- ogni riga modificata è riconducibile a un finding verificato, al punto della causa del suo
+  gruppo o a una riga `Paths:` o `Outputs:` del suo commit;
+- nel corpo del commit di ogni fix scrivi sempre quattro righe, con `none` quando una riga non
+  serve: un fix è codice nuovo, e i suoi difetti nascono da quello che lascia scoperto o cambia.
+  Le chiavi restano in inglese, il testo segue la lingua di Git del progetto:
+  - `Invariant:` la regola che vale dopo il fix, scritta sullo stato e non sul caso del report
+    (per esempio «un rifiuto è l'ultimo risultato di ogni elemento che blocca», non «il comando
+    singolo scrive il rifiuto»);
+  - `Paths:` gli altri punti del codice e gli altri stati in cui la stessa regola deve valere: le
+    varianti dello stesso comando o della stessa API, lo stato lasciato da un'interruzione o da
+    un errore e, se il fix cambia un metodo con effetti collaterali chiamato da altri punti, la
+    mappa dei chiamanti per il codice nuovo (criterio in `2_work-issue.md`). Ognuno ha un test
+    che lo percorre, oppure il motivo per cui il fix non lo tocca;
+  - `Outputs:` le uscite che descrivono il comportamento cambiato: codici di uscita o di stato,
+    messaggi, output strutturato, file di stato, documentazione e specifica del progetto.
+    Aggiornale nello stesso commit; se il fix cambia il calcolo di un'uscita, provala con ogni
+    esito possibile;
+  - `Protection:` se il fix toglie o allenta un blocco, un controllo, una validazione o un
+    rifiuto, il caso peggiore che ora passa, con un test scritto prima del fix;
 - commit nella lingua di Git del progetto Linear, uno per fix logico;
 - prima del push rilancia test e controlli pertinenti; se falliscono non pushare
   né avviare un round sul vecchio SHA, e segnala il blocco. Se passano, pusha i fix.
@@ -296,9 +309,10 @@ risponde, usa `trinity:reviewer` senza `model` né `effort`.
 Crea il worktree `review+<base-name>-verify` come nel passo 1 di «Round di review parallela», allo
 SHA dei fix pushati. Nel prompt passa i finding fixati, con il loro commit, e lo SHA recensito dal
 round precedente. Chiedi di leggere solo `<SHA recensito>..<SHA dei fix>`: per ogni fix, se
-risolve il suo finding per tutta la classe e se introduce un difetto. Nessuna ricerca di nuovi
-finding fuori da quel diff. I suoi finding sono finding residui. Pulisci e rimuovi il worktree
-come nel passo 4.
+risolve il suo finding per tutta la classe, se introduce un difetto e se le righe `Invariant:`,
+`Paths:`, `Outputs:` e `Protection:` del suo commit sono vere nel codice e nei test. Nessuna
+ricerca di nuovi finding fuori da quel diff. I suoi finding sono finding residui. Pulisci e
+rimuovi il worktree come nel passo 4.
 
 ## Finding residui
 
