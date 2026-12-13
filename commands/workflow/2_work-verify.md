@@ -256,5 +256,5 @@ oppure in loop:
 ```
 
 Fuori da una catena `auto`, dopo il prossimo passo scrivi la riga `workflow-metrics` di chiusura:
-leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Se devi chiedere se salvare
+leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`. Se devi chiedere se salvare
 la ricetta, la domanda è l'ultima riga, dopo la riga `workflow-metrics`.

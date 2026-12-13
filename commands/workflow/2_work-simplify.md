@@ -192,4 +192,4 @@ oppure in loop:
 ```
 
 In modalità manuale, anche con errori, l'ultima riga del report è la riga `workflow-metrics` di
-chiusura: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`.
+chiusura: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`.

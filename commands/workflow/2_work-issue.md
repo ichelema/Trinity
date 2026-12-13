@@ -373,7 +373,7 @@ del worktree.
 In modo `auto` la tabella si stampa solo alla fine di «Modo auto». Alla fine stampa
 esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi, seguita dal
 prossimo passo e dalla riga `workflow-metrics` di chiusura: leggi e segui
-`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`:
+`${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`:
 
 ```
 ┌────────────────────────┬──────────────────────────────────────────────────────────┐

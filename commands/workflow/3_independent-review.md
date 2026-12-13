@@ -95,7 +95,7 @@ ottenere.
 3. Mostra il report. In una sessione headless mostralo senza cambiarlo. Nella sessione dell'utente
    riscrivilo nel formato breve, senza cambiare verdetto, finding ed esiti.
 4. In tutti e due i casi chiudi il report con la riga `workflow-metrics`, prima della domanda sui
-   fix: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. I conteggi
+   fix: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`. I conteggi
    vengono dal report del subagente, non dal formato breve. In questa riga `triage` è `null`: i
    finding non sono ancora stati trattati.
 
@@ -208,7 +208,7 @@ il passo successivo: merge o altra review restano una scelta dell'utente.
 
 Dopo la chiusura dei fix, o subito dopo il rifiuto dell'utente, riscrivi per intero la riga
 `workflow-metrics` del report in un blocco `text`, con `triage` compilato come in
-`${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`:
+`${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`:
 
 - `fixed`: i finding corretti e pushati;
 - `discarded`: i finding che la ricerca della causa ha mostrato non reali;

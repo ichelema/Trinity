@@ -363,5 +363,5 @@ Ometti i branch eliminati, il remoto già assente, il ripristino del `gitdir`
 POSIX, il default branch allineato e i worktree di altre issue.
 
 Per un worktree con branch, chiudi il report con la riga `workflow-metrics` di chiusura: leggi e
-segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/metrics-line.md`. Per un worktree detached (di
+segui `${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`. Per un worktree detached (di
 review) non scriverla.

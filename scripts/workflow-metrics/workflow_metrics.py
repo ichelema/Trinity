@@ -40,7 +40,7 @@ ISSUE_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*)-(\d+)((?:-\d+(?![A-Za-z
 COMMAND_RE = re.compile(r"<command-name>/?trinity:workflow:([^<\s]+)</command-name>")
 ARGS_RE = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 TITLE_RE = re.compile(r"^(\w+)(?:\(([^)]+)\))?!?:")
-# Riga fissa dei report: commands/workflow/metrics-line.md.
+# Riga fissa dei report: commands/metrics-line.md.
 METRICS_RE = re.compile(r"^workflow-metrics: (\{.*\})[ \t]*$", re.M)
 # Riga che la mod litellm-bridge legge nel primo messaggio del subagente per scegliere il modello
 # (~/.claude/mods/litellm-bridge/hooks/register.ts). Il transcript registra comunque il litellm-model
