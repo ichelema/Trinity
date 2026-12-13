@@ -295,6 +295,14 @@ Sono consentiti più commit quando rappresentano modifiche logiche distinte.
 
 I messaggi di commit vanno scritti nella lingua di Git del progetto Linear.
 
+Se nella radice del progetto c'è `CHANGELOG.md`, una modifica con un effetto visibile per chi usa
+il progetto aggiunge la sua voce nella sezione `[Unreleased]`, sotto il titolo giusto (`Added`,
+`Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`). Scrivi la voce nella lingua di quelle già
+presenti e cita gli ID delle issue nudi (`ICH-14`), senza magic words. Refactor, test e modifiche
+interne senza un effetto osservabile non hanno una voce. Se il progetto ha una sua regola sul
+changelog, vale quella. Non creare `CHANGELOG.md` se non c'è, e non toccare il numero di versione
+né i tag: il rilascio è un passo a parte, fuori da questo workflow.
+
 Quando l'implementazione è terminata:
 
 1. Esegui i test e i controlli rilevanti sul worktree: `mise -C "<wt-path>" run <task>`
