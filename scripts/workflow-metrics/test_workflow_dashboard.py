@@ -166,6 +166,23 @@ class RowTests(unittest.TestCase):
         self.assertIsNone(pr["cost"])
         self.assertIsNone(wd.review_rows(rec, pr, PRICES)[0]["cost"])
 
+    def test_the_reviewer_label_keeps_effort_and_verify_apart(self):
+        litellm = {"type": "litellm-bridge:reviewer", "effort": None}
+        rounds = [
+            {"command": "4_review-fix-loop", "round": 1, "reviewers": [
+                {**reviewer(), "effort": "max", "verify": "deepseek-flash"},
+                {**reviewer("claude-gpt-6-2-sol-high"), **litellm, "verify": "sonnet-high"}]},
+            # Il round di verifica non ha verify.
+            {"command": "4_review-fix-loop", "round": 2, "reviewers": [
+                {**reviewer("claude-gpt-6-3-astra-max"), **litellm, "verify": None}]},
+            # I record fino al 2026-12-13 hanno il solo modello.
+            {"command": "3_independent-review", "mode": "soft", "reviewers": [reviewer()]},
+        ]
+        rec = record(7, [phase("2_work-issue", "2026-11-01T09:00:00Z", 5, tokens(OPUS, 1))], rounds)
+        rows = wd.review_rows(rec, wd.pr_row(rec, PRICES), PRICES)
+        self.assertEqual([r["reviewer"] for r in rows], [
+            "fable-max/deepseek-flash", "claude-gpt-6-2-sol-high/sonnet-high", "claude-gpt-6-3-astra-max", "fable"])
+
 
 class TrinityTests(unittest.TestCase):
     """Storia di prova: A e C su master, B su un branch entrato in master con il merge M.

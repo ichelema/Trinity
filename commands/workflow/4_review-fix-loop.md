@@ -1,30 +1,60 @@
 ---
 description:
-  Due review indipendenti in parallelo (trinity:reviewer di default su Fable, litellm-bridge:reviewer
-  su GPT) su worktree isolati, loop di fix minimi e report finale
-argument-hint: <issue-id...>
+  Due review indipendenti in parallelo (di default trinity:reviewer su Fable e litellm-bridge:reviewer
+  su GPT, modelli e round scelti dagli argomenti) su worktree isolati, loop di fix minimi e report
+  finale
+argument-hint: <issue-id...> [round=N] [model=<reviewer>[,<verify>]] [model2=<reviewer>[,<verify>]] [lastcheck=<modello>]
 disable-model-invocation: true
 ---
 
 Esegui due review indipendenti e parallele della PR delle issue indicate su worktree isolati, poi
-applica i fix dei finding reali in un loop di al massimo 3 round. In uscita, smista i finding
-residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un report sintetico.
+applica i fix dei finding reali in un loop di al massimo `rounds` round (default 3). In uscita,
+smista i finding residui (fix, issue Linear o PR in draft) senza perderne nessuno e scrivi un report
+sintetico.
 
-Le due review usano lo stesso prompt del reviewer su due modelli diversi: `trinity:reviewer`, di
-default su Fable, e `litellm-bridge:reviewer` sul modello GPT fissato da `litellm-model` in
-`agents/reviewer.md` (via proxy LiteLLM, servito dalla mod litellm-bridge). Se `litellm-bridge:reviewer`
-non compare tra i subagent_type disponibili, la mod non è caricata: fermati prima di creare i
-worktree e dillo all'utente. Fa eccezione un command che ti fa seguire questo file e chiede la sola
-review `opus`, come `/trinity:issue-cycle` quando GPT non è raggiungibile: crea, lancia e
-rimuovi solo il worktree `review+<base-name>-opus` e usa solo il suo report.
+Le due review usano lo stesso prompt del reviewer su due modelli diversi, scelti dagli argomenti.
+Senza argomenti la review `opus` gira su `trinity:reviewer` con Fable e la review `gpt` su
+`litellm-bridge:reviewer` con il modello GPT fissato da `litellm-model` in `agents/reviewer.md` (via
+proxy LiteLLM, servito dalla mod litellm-bridge). Se il JSON di «Validazione degli argomenti» usa
+`litellm-bridge:reviewer` e questo non compare tra i subagent_type disponibili, la mod non è
+caricata: fermati prima di creare i worktree e dillo all'utente. Fa eccezione un command che ti fa
+seguire questo file e chiede la sola review `opus`, come `/trinity:issue-cycle` quando GPT non è
+raggiungibile: crea, lancia e rimuovi solo il worktree `review+<base-name>-opus` e usa solo il suo
+report.
 
 ## Validazione degli argomenti
 
-Dividi `$ARGUMENTS` in token separati da spazi: sono gli issue ID (almeno uno), nella forma
-`<TEAM>-<numero>` (es. `ICH-72`). Se non c'è nessun token o un token non ha quella forma, fermati e
-mostra:
+Risolvi argomenti e modelli con lo script, passandogli ogni token di `$ARGUMENTS` come argomento
+separato:
 
-`/trinity:workflow:4_review-fix-loop <issue-id...>`
+```bash
+bun "${CLAUDE_PLUGIN_ROOT}/commands/script/review-loop-models.mjs" <token...>
+```
+
+I token sono:
+
+- gli issue ID, almeno uno, nella forma `<TEAM>-<numero>` (es. `ICH-72`);
+- `round=<N>`, facoltativo: il numero massimo di round di review, compreso il round di verifica,
+  da 1 a 5 (default 3);
+- `model=<reviewer>[,<verify>]`, facoltativo: reviewer e verify della review `opus` (default Fable
+  effort xhigh, verify DeepSeek Flash);
+- `model2=<reviewer>[,<verify>]`, facoltativo: reviewer e verify della review `gpt` (default il
+  `litellm-model` di `agents/reviewer.md`, oggi GPT-6.2 Sol high, verify Sonnet effort high);
+- `lastcheck=<modello>`, facoltativo: il reviewer del round di verifica (default lo stesso GPT della
+  review `gpt`).
+
+I modelli si scrivono come in `/3_independent-review` (es. `fable-max`, `gpt-sol-high`,
+`deepseek`); senza verify resta quello predefinito della sua review. Se manca `model=` e il
+`CLAUDE.md` del progetto caricato in questa sessione indica un modello o un effort per
+`trinity:reviewer`, aggiungi agli argomenti `model=<modello>-<effort>`: quello che il `CLAUDE.md`
+non indica resta `fable` o `xhigh`.
+
+Se lo script esce con errore, mostra il suo messaggio e fermati: dice cosa correggere. Altrimenti
+stampa un JSON su una riga: `issues` sono gli issue ID, `rounds` il numero massimo di round, `opus`
+e `gpt` le due review, ognuna con `reviewer` e `verify`, e `lastcheck` il reviewer del round di
+verifica. `warnings`, se c'è, dice cosa lo script ha ignorato o non ha potuto verificare. Lo script
+rifiuta una review con il verify sullo stesso modello del reviewer e due review con lo stesso
+reviewer.
 
 ## Localizzazione del worktree e della PR
 
@@ -93,18 +123,29 @@ Per ogni round:
 2. Fai eseguire la review sui due worktree in parallelo, uno per reviewer, con argomenti
    `<issue-id...> <review-wt-path>`. Ogni reviewer scrive i file di appoggio solo in
    `<review-wt-path>/.review-tmp/`, mai altrove.
-   - review `opus`: tool Agent con `subagent_type: trinity:reviewer`; nel prompt digli di leggere
+   - review `opus`: lancia il reviewer di `opus.reviewer` del JSON; nel prompt digli di leggere
      `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di seguirlo con quegli
-     argomenti. Passa `model: fable` ed `effort: xhigh`. Se il `CLAUDE.md` del progetto caricato
-     in questa sessione indica un modello o un effort per `trinity:reviewer`, passa quelli al posto
-     di questi. In ogni caso `opus` resta solo l'etichetta di questa review e del suo worktree.
-     Aggiungi al suo prompt «Per il verify usa `subagent_type: litellm-bridge:reviewer` con la
-     riga `[litellm-model: claude-deepseek-flash]`». Nella sola review `opus` chiesta perché GPT
-     non è raggiungibile il proxy non risponde neanche per DeepSeek: ometti quella riga e il
-     verify gira sul default di `subagents/review.md`;
-   - review `gpt`: tool Agent con `subagent_type: litellm-bridge:reviewer`, stesso prompt della review
-     `opus`, senza la riga sul verify. Il subagente gira su GPT via proxy LiteLLM con tool e
-     permessi nativi, e compare nel pannello degli agenti come l'altro.
+     argomenti;
+   - review `gpt`: lancia il reviewer di `gpt.reviewer`, con lo stesso prompt.
+
+   `opus` e `gpt` restano solo le etichette delle due review e dei loro worktree, qualunque sia il
+   modello. Per lanciare un reviewer del JSON:
+
+   - `type` `trinity:reviewer`: `subagent_type: trinity:reviewer` con `model` ed `effort` del JSON;
+   - `type` `litellm-bridge:reviewer`: `subagent_type: litellm-bridge:reviewer`, senza `model` né
+     `effort`, e come prima riga del prompt `[litellm-model: <model>]`. Il subagente gira via proxy
+     LiteLLM con tool e permessi nativi, e compare nel pannello degli agenti come l'altro.
+
+   Aggiungi al prompt di ogni review la riga sul verify, dal suo oggetto `verify`:
+
+   - `type` `litellm-bridge:reviewer`: «Per il verify usa `subagent_type: litellm-bridge:reviewer`
+     con la riga `[litellm-model: <model>]`»;
+   - `type` `trinity:reviewer`: «Per il verify usa `subagent_type: trinity:reviewer` con
+     `model: <model>` ed `effort: <effort>`».
+
+   Nella sola review `opus` chiesta perché GPT non è raggiungibile, il proxy non risponde neanche
+   per un verify su LiteLLM: se il suo verify è `litellm-bridge:reviewer`, ometti quella riga e il
+   verify gira sul default di `subagents/review.md`.
 
    Nei prompt chiedi solo i test mirati a riprodurre i candidati, non la suite completa:
    quella la esegue il coordinatore, una volta per round, prima dei fix.
@@ -116,10 +157,9 @@ Per ogni round:
    riproponilo e spiega perché il motivo non vale più».
 
    Lancia le due Agent nello stesso messaggio, così girano in parallelo. Se il modello di questa
-   sessione coincide con il modello di una delle due review (`gpt`, oppure quello di
-   `trinity:reviewer`: `fable` o il `model` indicato dal `CLAUDE.md` del progetto), segnalalo:
-   quella review gira sullo stesso modello che scrive i fix, e di solito anche il codice dello
-   step 2, ed è meno indipendente.
+   sessione coincide con il reviewer di una delle due review, segnalalo: quella review gira sullo
+   stesso modello che scrive i fix, e di solito anche il codice dello step 2, ed è meno
+   indipendente. Lo stesso vale per il reviewer del round di verifica.
 
 3. Raccogli i due report. I reviewer scrivono il report descritto in `subagents/review.md`,
    con le prove che servono al triage. Se manca un report
@@ -232,7 +272,7 @@ come finding residuo (sezione "Finding residui").
 ## Loop
 
 Ripeti round → triage → fix finché un round completo non produce alcun finding da fixare, con un
-massimo di 3 round di review, compreso il round di verifica. Nei round che proseguono fixa tutti
+massimo di `rounds` round di review, compreso il round di verifica. Nei round che proseguono fixa tutti
 i finding reali con fix minimo, `LOW` compresi, tranne i `LOW` `PLAUSIBLE`: quelli vanno solo nel
 commento sulla PR. Nelle condizioni di uscita applica «Finding residui».
 
@@ -240,16 +280,19 @@ Esci dal loop e passa ai finding residui se:
 
 - il round ha solo finding reali `LOW` (severità del triage): fixali, poi al posto di un nuovo
   round completo esegui il round di verifica (sezione «Round di verifica»), se resta un round;
-- hai completato la review del terzo round: i suoi finding sono finding residui;
+- hai completato la review dell'ultimo round consentito (`rounds`): i suoi finding sono finding
+  residui;
 - due round consecutivi ripropongono lo stesso finding già scartato come falso positivo (i due
   reviewer non convergono: disaccordo di fondo);
 - un fix ne introduce un altro a valanga (il fix non era minimo).
 
-Non avviare mai un quarto round di review.
+Non avviare mai più di `rounds` round di review.
 
 ## Round di verifica
 
-Un solo reviewer: `litellm-bridge:reviewer`, oppure `trinity:reviewer` se GPT non è raggiungibile.
+Un solo reviewer: `lastcheck` del JSON, lanciato come i reviewer del passo 2 di «Round di review
+parallela», senza la riga sul verify. Se è `litellm-bridge:reviewer` e il proxy LiteLLM non
+risponde, usa `trinity:reviewer` senza `model` né `effort`.
 Crea il worktree `review+<base-name>-verify` come nel passo 1 di «Round di review parallela», allo
 SHA dei fix pushati. Nel prompt passa i finding fixati, con il loro commit, e lo SHA recensito dal
 round precedente. Chiedi di leggere solo `<SHA recensito>..<SHA dei fix>`: per ogni fix, se
@@ -292,7 +335,7 @@ Scrivi un solo commento, nella lingua di Git del progetto Linear, con
 `gh pr comment "<branch>" --body-file -` (corpo da stdin). Il commento elenca:
 
 - i finding fixati, in breve;
-- i `LOW` fixati senza review dopo il terzo round, segnati come non riverificati;
+- i `LOW` fixati senza review dopo l'ultimo round, segnati come non riverificati;
 - i `BLOCKER` e `HIGH` aperti, con file e righe;
 - le issue create, con link;
 - i `LOW` `PLAUSIBLE` non fixati, con file e righe e cosa rende incerto l'innesco;

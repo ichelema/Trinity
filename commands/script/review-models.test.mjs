@@ -19,16 +19,16 @@ test('reviewer Claude, verify LiteLLM', () => {
   expect(run('ICH-72', 'model=fable-xhigh', 'verify=gpt-sol-high')).toEqual({
     issues: ['ICH-72'],
     mode: 'fable-xhigh/gpt-6-2-sol-high',
-    reviewer: { type: 'trinity:reviewer', model: 'fable', effort: 'xhigh' },
-    verify: { type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-high' },
+    reviewer: { type: 'trinity:reviewer', model: 'fable', effort: 'xhigh', label: 'fable-xhigh' },
+    verify: { type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-high', label: 'gpt-6-2-sol-high' },
   })
 })
 
 test('nomi brevi LiteLLM: vince la versione più recente', () => {
   const out = run('ICH-1', 'ICH-2', 'model=gpt-sol-max', 'verify=deepseek')
   expect(out.issues).toEqual(['ICH-1', 'ICH-2'])
-  expect(out.reviewer).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-max' })
-  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash' })
+  expect(out.reviewer).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-max', label: 'gpt-6-2-sol-max' })
+  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash', label: 'deepseek-flash' })
   expect(out.mode).toBe('gpt-6-2-sol-max/deepseek-flash')
   expect(out.warnings).toBeUndefined()
   const verify = spec => run('ICH-1', 'model=fable-high', `verify=${spec}`).verify.model
@@ -40,7 +40,7 @@ test('nomi brevi LiteLLM: vince la versione più recente', () => {
 
 test('un modello senza livelli ignora l\'effort indicato', () => {
   const out = run('ICH-1', 'model=fable-high', 'verify=deep-seek-low')
-  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash' })
+  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash', label: 'deepseek-flash' })
   expect(out.mode).toBe('fable-high/deepseek-flash')
   expect(out.warnings).toEqual(['deepseek-flash non ha livelli di effort: "-low" ignorato'])
   expect(run('ICH-1', 'model=gemini-max', 'verify=sonnet').reviewer.model).toBe('claude-gemini-4-neon')
@@ -49,17 +49,18 @@ test('un modello senza livelli ignora l\'effort indicato', () => {
 
 test('i modelli Claude vanno al tool Agent e non chiedono il proxy', () => {
   const out = resolve(parseArgs(['ICH-1', 'model=opus-high', 'verify=sonnet-low']), null)
-  expect(out.reviewer).toEqual({ type: 'trinity:reviewer', model: 'opus', effort: 'high' })
-  expect(out.verify).toEqual({ type: 'trinity:reviewer', model: 'sonnet', effort: 'low' })
+  expect(out.reviewer).toEqual({ type: 'trinity:reviewer', model: 'opus', effort: 'high', label: 'opus-high' })
+  expect(out.verify).toEqual({ type: 'trinity:reviewer', model: 'sonnet', effort: 'low', label: 'sonnet-low' })
   expect(out.mode).toBe('opus-high/sonnet-low')
   expect(out.warnings).toBeUndefined()
-  expect(run('ICH-1', 'model=fable', 'verify=claude-opus').verify).toEqual({ type: 'trinity:reviewer', model: 'opus', effort: 'high' })
+  expect(run('ICH-1', 'model=fable', 'verify=claude-opus').verify)
+    .toEqual({ type: 'trinity:reviewer', model: 'opus', effort: 'high', label: 'opus-high' })
 })
 
 test('senza effort vale high', () => {
   const out = run('ICH-1', 'model=luna', 'verify=haiku')
   expect(out.reviewer.model).toBe('claude-gpt-6-luna-high')
-  expect(out.verify).toEqual({ type: 'trinity:reviewer', model: 'haiku', effort: 'high' })
+  expect(out.verify).toEqual({ type: 'trinity:reviewer', model: 'haiku', effort: 'high', label: 'haiku-high' })
 })
 
 test('combinazioni inesistenti o ambigue', () => {

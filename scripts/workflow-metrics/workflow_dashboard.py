@@ -110,6 +110,19 @@ def by_severity(reviewer: dict, field: str, keys: tuple[str, ...]) -> list[list[
     return rows
 
 
+def reviewer_label(reviewer: dict) -> str | None:
+    """Il reviewer come `<modello>[-<effort>][/<verify>]`: la dashboard separa così le combinazioni.
+
+    `effort` e `verify` mancano nei record fino al 2026-12-13, e `effort` è null per i reviewer
+    LiteLLM, che lo hanno nell'alias: lì resta la parte che c'è.
+    """
+    model, effort, verify = reviewer.get("model"), reviewer.get("effort"), reviewer.get("verify")
+    if not isinstance(model, str):
+        return None
+    label = f"{model}-{effort}" if isinstance(effort, str) and effort else model
+    return f"{label}/{verify}" if isinstance(verify, str) and verify else label
+
+
 def review_rows(record: dict, pr: dict, prices: dict | None) -> list[dict]:
     """Una riga per reviewer di ogni round. `n` è la posizione del round nella PR, da 1."""
     rounds = [r for r in wr.rounds_of(record) or [] if isinstance(r, dict)]
@@ -123,7 +136,7 @@ def review_rows(record: dict, pr: dict, prices: dict | None) -> list[dict]:
                 "n": n,
                 "ts": start or pr["start"],
                 "mode": "fix-loop" if rnd.get("command") == FIX_LOOP else rnd.get("mode"),
-                "reviewer": reviewer.get("model"),
+                "reviewer": reviewer_label(reviewer),
                 "verdict": reviewer.get("verdict"),
                 # None: il report del reviewer mancava, la review non entra nelle medie.
                 "f": [wr.count(findings.get(s)) for s in wr.SEVERITIES] if isinstance(findings, dict) else None,

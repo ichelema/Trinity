@@ -5,7 +5,8 @@
 // Su stdout un JSON {issues, mode, reviewer, verify}; un errore va su stderr, con l'uso, ed esce con 1.
 // I modelli Claude vanno al tool Agent e girano senza LiteLLM: si risolvono senza rete. Gli altri si
 // risolvono sugli alias del proxy (GET /v1/models), la lista con cui litellm-bridge valida la riga
-// [litellm-model: …], così script e mod accettano gli stessi nomi.
+// [litellm-model: …], così script e mod accettano gli stessi nomi. review-loop-models.mjs riusa
+// resolveSpec e proxyAliases per /trinity:workflow:4_review-fix-loop.
 
 import { homedir } from 'node:os'
 
@@ -19,6 +20,8 @@ const CLAUDE = /^(?:claude-)?(fable|opus|sonnet|haiku)(?:-([a-z]+))?$/
 const CLAUDE_NAME = /^(?:claude-)?(?:fable|opus|sonnet|haiku)(?:-|$)/
 
 export class ArgError extends Error {}
+
+export const isClaude = spec => CLAUDE.test(spec)
 
 export function parseArgs(argv) {
   const issues = []
@@ -96,12 +99,14 @@ function resolveLitellm(spec, aliases) {
   return { model: `claude-${family}${pick ? `-${pick}` : ''}`, family, ignored }
 }
 
-function resolveSpec(spec, aliases) {
+// `agent` è come lanciarlo: type, model, effort (solo Claude) e label, il nome breve per mode e
+// metriche. `id` è il modello senza effort: due spec con lo stesso id sono lo stesso modello.
+export function resolveSpec(spec, aliases) {
   const claude = CLAUDE.exec(spec)
   if (claude) {
     const [, model, effort = 'high'] = claude
     if (!EFFORTS.includes(effort)) throw new ArgError(`"${spec}": l'effort di ${model} è uno tra ${EFFORTS.join(', ')}`)
-    return { agent: { type: 'trinity:reviewer', model, effort }, id: model, label: `${model}-${effort}`, warnings: [] }
+    return { agent: { type: 'trinity:reviewer', model, effort, label: `${model}-${effort}` }, id: model, warnings: [] }
   }
   if (CLAUDE_NAME.test(spec)) {
     throw new ArgError(`"${spec}": un modello Claude si scrive <modello>-<effort> (es. opus-high), `
@@ -112,7 +117,7 @@ function resolveSpec(spec, aliases) {
     ...(unverified ? [`proxy LiteLLM non raggiungibile: alias ${model} non verificato`] : []),
     ...(ignored ? [`${family} non ha livelli di effort: "-${ignored}" ignorato`] : []),
   ]
-  return { agent: { type: 'litellm-bridge:reviewer', model }, id: family, label: model.replace(/^claude-/, ''), warnings }
+  return { agent: { type: 'litellm-bridge:reviewer', model, label: model.replace(/^claude-/, '') }, id: family, warnings }
 }
 
 // `aliases`: gli alias LiteLLM senza quelli Claude; null se il proxy non ha risposto.
@@ -120,13 +125,13 @@ export function resolve({ issues, model, verify }, aliases) {
   const reviewer = resolveSpec(model, aliases)
   const verifier = resolveSpec(verify, aliases)
   if (reviewer.id === verifier.id) {
-    throw new ArgError(`reviewer (${reviewer.label}) e verify (${verifier.label}) sono lo stesso modello: `
+    throw new ArgError(`reviewer (${reviewer.agent.label}) e verify (${verifier.agent.label}) sono lo stesso modello: `
       + 'il verify serve a un secondo parere, sceglilo con verify=<modello>')
   }
   const warnings = [...reviewer.warnings, ...verifier.warnings]
   return {
     issues,
-    mode: `${reviewer.label}/${verifier.label}`,
+    mode: `${reviewer.agent.label}/${verifier.agent.label}`,
     reviewer: reviewer.agent,
     verify: verifier.agent,
     ...(warnings.length ? { warnings } : {}),
@@ -152,7 +157,7 @@ export async function proxyAliases() {
 if (import.meta.main) {
   try {
     const args = parseArgs(process.argv.slice(2))
-    const offline = CLAUDE.test(args.model) && CLAUDE.test(args.verify)
+    const offline = isClaude(args.model) && isClaude(args.verify)
     console.log(JSON.stringify(resolve(args, offline ? [] : await proxyAliases())))
   } catch (error) {
     if (!(error instanceof ArgError)) throw error

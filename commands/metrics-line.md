@@ -54,6 +54,8 @@ workflow-metrics: {"command":"2_work-simplify"}
 | --- | --- |
 | `type` | il `subagent_type` lanciato: `trinity:reviewer` o `litellm-bridge:reviewer` |
 | `model` | il `model` passato al tool Agent; per `litellm-bridge:reviewer` l'alias della riga `[litellm-model: …]` del prompt o, senza, il `litellm-model` di `agents/reviewer.md`; negli altri casi il modello della definizione dell'agente |
+| `effort` | per `trinity:reviewer` l'`effort` passato al tool Agent; per `litellm-bridge:reviewer` `null`, perché l'effort è nel nome dell'alias |
+| `verify` | il modello su cui ha girato il verify, scritto come il `label` del JSON dello script (es. `deepseek-flash`, `sonnet-high`): se un ripiego l'ha spostato, o il report dice che l'ha fatto il reviewer stesso, quello effettivo; `null` per il reviewer del round di verifica di `4_review-fix-loop`, che non ha verify |
 | `verdict` | il verdetto del report: `APPROVABILE`, `APPROVABILE CON RISERVE`, `NON APPROVABILE` o `BLOCCATO: INFORMAZIONI INSUFFICIENTI` |
 | `findings` | i finding del report per severità, con tutte e quattro le chiavi: `{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2}` |
 | `confirmed`, `plausible` | i finding con esito `CONFIRMED` e `PLAUSIBLE` |
@@ -64,7 +66,8 @@ workflow-metrics: {"command":"2_work-simplify"}
 | `triage` | che fine ha fatto ogni finding, per severità, con tutte e quattro le severità e i quattro esiti: `{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":0,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":1,"deferred":0,"discarded":0,"open":1}}`; `null` finché i finding non sono stati trattati |
 
 I conteggi sono quelli del report del reviewer, prima del triage. Se il report manca, `verdict`, i
-conteggi, `by_severity` e `triage` sono `null`.
+conteggi, `by_severity` e `triage` sono `null`. `effort` e `verify` mancano nei record fino al
+2026-12-13.
 
 `by_severity` dice quanti finding di ogni severità sono `CONFIRMED` e quanti `PLAUSIBLE`: leggi
 severità ed esito di ogni finding dal report. Controlla i totali prima di scrivere la riga: per
@@ -97,7 +100,7 @@ Il command scrive la riga due volte. La prima chiude il report, prima della doma
 `triage` compilato: nel record resta l'ultima. In una sessione headless c'è solo la prima.
 
 ```text
-workflow-metrics: {"command":"3_independent-review","mode":"fable-high/deepseek-flash","reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":1,"plausible":1}},"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":0,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":1,"deferred":0,"discarded":0,"open":1}}}]}
+workflow-metrics: {"command":"3_independent-review","mode":"fable-high/deepseek-flash","reviewers":[{"type":"trinity:reviewer","model":"fable","effort":"high","verify":"deepseek-flash","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":2},"confirmed":2,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":1,"plausible":1}},"unrealistic":1,"refuted":4,"requirements":{"met":5,"total":6},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":0,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":1,"deferred":0,"discarded":0,"open":1}}}]}
 ```
 
 ## `4_review-fix-loop`
@@ -106,7 +109,7 @@ Una riga per round, in ordine:
 
 | Campo | Valore |
 | --- | --- |
-| `round` | il numero del round, da 1 a 3 |
+| `round` | il numero del round, da 1 a `rounds` del JSON dello script (default 3) |
 | `reviewers` | i reviewer del round: `opus` e `gpt`, oppure il solo reviewer del round di verifica |
 | `fixed` | i finding corretti in questo round, compresi i `LOW` residui corretti senza nuova review |
 | `deferred` | i finding di questo round diventati una issue Linear |
@@ -118,5 +121,5 @@ trovato da tutti e due compare in entrambi, con lo stesso esito. Un `LOW` `PLAUS
 solo nel commento sulla PR e un `BLOCKER` o `HIGH` rimasto aperto sono `open`.
 
 ```text
-workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":1,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":0,"plausible":0}},"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":1,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":0,"deferred":0,"discarded":0,"open":0}}},{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":0,"plausible":1}},"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":0,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":0,"deferred":0,"discarded":1,"open":0}}}],"fixed":2,"deferred":0,"discarded":1}
+workflow-metrics: {"command":"4_review-fix-loop","round":1,"reviewers":[{"type":"trinity:reviewer","model":"fable","effort":"xhigh","verify":"deepseek-flash","verdict":"NON APPROVABILE","findings":{"BLOCKER":0,"HIGH":1,"MEDIUM":1,"LOW":0},"confirmed":2,"plausible":0,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":1,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":0,"plausible":0}},"unrealistic":0,"refuted":3,"requirements":{"met":4,"total":5},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":1,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":0,"deferred":0,"discarded":0,"open":0}}},{"type":"litellm-bridge:reviewer","model":"claude-gpt-6-2-sol-high","effort":null,"verify":"sonnet-high","verdict":"APPROVABILE CON RISERVE","findings":{"BLOCKER":0,"HIGH":0,"MEDIUM":1,"LOW":1},"confirmed":1,"plausible":1,"by_severity":{"BLOCKER":{"confirmed":0,"plausible":0},"HIGH":{"confirmed":0,"plausible":0},"MEDIUM":{"confirmed":1,"plausible":0},"LOW":{"confirmed":0,"plausible":1}},"unrealistic":2,"refuted":2,"requirements":{"met":5,"total":5},"triage":{"BLOCKER":{"fixed":0,"deferred":0,"discarded":0,"open":0},"HIGH":{"fixed":0,"deferred":0,"discarded":0,"open":0},"MEDIUM":{"fixed":1,"deferred":0,"discarded":0,"open":0},"LOW":{"fixed":0,"deferred":0,"discarded":1,"open":0}}}],"fixed":2,"deferred":0,"discarded":1}
 ```
