@@ -20,9 +20,10 @@ Una sola regola vale per CHANGELOG, messaggi di commit (vedi
 - **progetto non tracciato con Linear**: inglese.
 
 Nel CHANGELOG la regola vale per le voci e per le note di migrazione; i titoli di
-sezione standard (`Added`, `Changed`, `Fixed`…) restano in inglese. La conversazione
-con l'utente resta invece nella sua lingua. Gli esempi sotto sono di un progetto
-tracciato con Linear, in italiano.
+sezione standard (`Added`, `Changed`, `Fixed`…) restano in inglese. Se il progetto ha
+già un CHANGELOG, le voci nuove seguono la lingua di quelle che ci sono, anche quando
+è diversa dalla lingua di Git. La conversazione con l'utente resta invece nella sua
+lingua. Gli esempi sotto sono di un progetto tracciato con Linear, in italiano.
 
 ## Struttura
 
@@ -55,7 +56,9 @@ tracciato con Linear, in italiano.
 ## Regole di curatela
 
 * Tenere `[Unreleased]` sempre in cima; a ogni release diventa la nuova
-  sezione versionata e se ne ricrea uno vuoto.
+  sezione versionata e se ne ricrea uno vuoto. Lo fa `git bumpversion`, che
+  aggiorna anche i link `[Unreleased]: …/compare/vX.Y.Z...HEAD` in fondo al
+  file, se ci sono: non rinominare la sezione a mano.
 * Date `YYYY-MM-DD`; versioni dalla più recente alla meno recente.
 * Usare solo le categorie non vuote.
 * Raggruppare più commit che producono lo stesso cambiamento in una voce sola.
@@ -110,7 +113,11 @@ Omettere dal changelog, salvo che modifichi il comportamento osservabile.
 
 ## Scegliere la versione (Semantic Versioning)
 
-Decidere guardando le voci accumulate in `[Unreleased]`:
+`git bumpversion --dry-run` propone il numero dai tipi dei commit dopo l'ultimo
+tag: `!` dopo il tipo o `BREAKING CHANGE:` nel corpo portano al `MAJOR`, un
+`feat` al `MINOR`, il resto al `PATCH`. La proposta è un conteggio, non un
+giudizio: controllala sulle voci accumulate in `[Unreleased]`, con questa
+tabella.
 
 | Contenuto di Unreleased | Bump |
 |---|---|
@@ -131,7 +138,8 @@ In `0.y.z` il progetto è per convenzione "in sviluppo iniziale" e l'API non è
 stabile. I breaking change si segnano bumpando il **MINOR** (`0.6.x` → `0.7.0`),
 tenendo `1.0.0` per la prima release davvero stabile — altrimenti si arriverebbe
 a `1.0.0` per un cambiamento qualsiasi, svuotando il significato della prima
-major. Nel dubbio, breaking change in 0.x → bump MINOR.
+major. Nel dubbio, breaking change in 0.x → bump MINOR. `git bumpversion` segue
+la stessa regola e non propone mai la `1.0.0` da solo: la decide l'utente.
 
 ## Citare le issue Linear nel changelog
 

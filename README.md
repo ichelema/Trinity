@@ -300,7 +300,7 @@ rilevanza dall'hook skill-eval o a richiesta:
 | `obsidian` | vault Obsidian: note, Dataview, canvas, daily note |
 | `mise` | gestione runtime, env e task |
 | `excalidraw-skill` | **disattivata** — diagrammi su canvas live; richiede il server MCP `excalidraw` (§7) |
-| `github-pr-release` | release e versionamento: SemVer, CHANGELOG curato, commit atomici, tag e GitHub Release via `gh`; copre anche il rilascio del plugin Trinity |
+| `github-pr-release` | release e versionamento: SemVer, CHANGELOG curato, commit atomici, poi bump, tag e GitHub Release con lo script `git bumpversion` (`scripts/bin/git-bumpversion.mjs`, da collegare nel PATH come `git-bumpversion`); copre anche il rilascio del plugin Trinity |
 | `chezmoi` | gestione dei dotfile con chezmoi (template, script, cifratura, multi-macchina) |
 | `linear` | API GraphQL di Linear tramite la CLI `scripts/linear.py` |
 | `readme` | scrive o riscrive il README di un progetto in stile essenziale (antirez): poche sezioni, comandi controllati sul codice |

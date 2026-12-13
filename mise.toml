@@ -374,28 +374,3 @@ run = "setsid nohup node $HOME/.local/opt/mcp_excalidraw/dist/server.js > /tmp/e
 description = "Ferma il frontend canvas Excalidraw (porta 3000), solo se il server su :3000 è effettivamente Excalidraw."
 shell = "bash -c"
 run = "ruby scripts/stop-excalidraw.rb"
-
-# --- Release plugin --------------------------------------------------------
-# Parte meccanica della release: bump version + commit + tag LOCALE.
-# NON fa push (lo gestisce /trinity:release con conferma). Uso: mise run release 0.6.12
-[tasks.release]
-description = "Aggiorna version in .claude-plugin/plugin.json, fa il commit (chore(plugin): bump) e crea il tag vX.Y.Z locale. NON fa push. Uso: mise run release 0.6.12"
-shell = "bash -c"
-usage = 'arg "<version>" help="Nuova versione SemVer, es. 0.7.0"'
-run = """
-set -euo pipefail
-V="${usage_version:?Uso: mise run release X.Y.Z}"
-python - "$V" <<'PY'
-import json, sys
-p = ".claude-plugin/plugin.json"
-d = json.load(open(p, encoding="utf-8"))
-d["version"] = sys.argv[1]
-with open(p, "w", encoding="utf-8", newline="\\n") as f:
-    json.dump(d, f, ensure_ascii=False, indent=2)
-    f.write("\\n")
-PY
-git add .claude-plugin/plugin.json
-git commit -m "chore(plugin): bump $V"
-git tag -a "v$V" -m "release v$V"
-echo "OK: version=$V, commit e tag v$V creati (locali). Push con /trinity:release o: git push --follow-tags origin master"
-"""
