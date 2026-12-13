@@ -1,8 +1,8 @@
 // Risolve gli argomenti di /trinity:workflow:3_independent-review nel reviewer e nel verify da lanciare.
 //
-// Uso: bun review-models.mjs <issue-id...> model=<modello> verify=<modello>
+// Uso: bun review-models.mjs <issue-id...> model=<modello> verify=<modello> [since=<sha>]
 //
-// Su stdout un JSON {issues, mode, reviewer, verify}; un errore va su stderr, con l'uso, ed esce con 1.
+// Su stdout un JSON {issues, mode, reviewer, verify[, since]}; un errore va su stderr, con l'uso, ed esce con 1.
 // I modelli Claude vanno al tool Agent e girano senza LiteLLM: si risolvono senza rete. Gli altri si
 // risolvono sugli alias del proxy (GET /v1/models), la lista con cui litellm-bridge valida la riga
 // [litellm-model: …], così script e mod accettano gli stessi nomi. review-loop-models.mjs riusa
@@ -11,7 +11,9 @@
 import { homedir } from 'node:os'
 
 const LITELLM = 'http://127.0.0.1:4000'
-const USAGE = 'uso: /trinity:workflow:3_independent-review <issue-id...> model=<modello> verify=<modello>'
+const USAGE = 'uso: /trinity:workflow:3_independent-review <issue-id...> model=<modello> verify=<modello> [since=<sha>]'
+// since=: lo SHA recensito dalla review precedente; la review mirata legge solo <sha>..HEAD.
+const SHA = /^[0-9a-f]{7,40}$/
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 const LEVELS = [...EFFORTS, 'ultra']
 // I soli modelli che il parametro `model` del tool Agent accetta.
@@ -27,10 +29,13 @@ export function parseArgs(argv) {
   const issues = []
   const specs = {}
   for (const token of argv.flatMap(arg => arg.split(/\s+/)).filter(Boolean)) {
-    const option = /^(model|verify)=(.*)$/.exec(token.toLowerCase())
+    const option = /^(model|verify|since)=(.*)$/.exec(token.toLowerCase())
     if (option) {
       const [, key, spec] = option
       if (key in specs) throw new ArgError(`${key}= indicato due volte`)
+      if (key === 'since' && !SHA.test(spec)) {
+        throw new ArgError(`since= vuole lo SHA recensito, da 7 a 40 cifre esadecimali: "${spec}"`)
+      }
       if (!spec) throw new ArgError(`${key}= senza modello`)
       specs[key] = spec
     } else if (/^[a-z][a-z0-9]*-\d+$/i.test(token)) {
@@ -42,7 +47,7 @@ export function parseArgs(argv) {
   if (!issues.length) throw new ArgError("manca l'ID della issue (es. ICH-72)")
   if (!specs.model) throw new ArgError('manca model=<modello>, il modello del reviewer')
   if (!specs.verify) throw new ArgError('manca verify=<modello>, il modello del verify')
-  return { issues, model: specs.model, verify: specs.verify }
+  return { issues, model: specs.model, verify: specs.verify, ...(specs.since ? { since: specs.since } : {}) }
 }
 
 // claude-gpt-6-2-sol-high → famiglia gpt-6-2-sol, livello high; claude-deepseek-flash → livello null.
@@ -121,7 +126,7 @@ export function resolveSpec(spec, aliases) {
 }
 
 // `aliases`: gli alias LiteLLM senza quelli Claude; null se il proxy non ha risposto.
-export function resolve({ issues, model, verify }, aliases) {
+export function resolve({ issues, model, verify, since }, aliases) {
   const reviewer = resolveSpec(model, aliases)
   const verifier = resolveSpec(verify, aliases)
   if (reviewer.id === verifier.id) {
@@ -131,9 +136,10 @@ export function resolve({ issues, model, verify }, aliases) {
   const warnings = [...reviewer.warnings, ...verifier.warnings]
   return {
     issues,
-    mode: `${reviewer.agent.label}/${verifier.agent.label}`,
+    mode: `${reviewer.agent.label}/${verifier.agent.label}${since ? '+fix' : ''}`,
     reviewer: reviewer.agent,
     verify: verifier.agent,
+    ...(since ? { since } : {}),
     ...(warnings.length ? { warnings } : {}),
   }
 }

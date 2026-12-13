@@ -310,9 +310,9 @@ Crea il worktree `review+<base-name>-verify` come nel passo 1 di «Round di revi
 SHA dei fix pushati. Nel prompt passa i finding fixati, con il loro commit, e lo SHA recensito dal
 round precedente. Chiedi di leggere solo `<SHA recensito>..<SHA dei fix>`: per ogni fix, se
 risolve il suo finding per tutta la classe, se introduce un difetto e se le righe `Invariant:`,
-`Paths:`, `Outputs:` e `Protection:` del suo commit sono vere nel codice e nei test. Nessuna
-ricerca di nuovi finding fuori da quel diff. I suoi finding sono finding residui. Pulisci e
-rimuovi il worktree come nel passo 4.
+`Paths:`, `Outputs:` e `Protection:` del suo commit sono vere e complete nel codice e nei test.
+Nessuna ricerca di nuovi finding fuori da quel diff, salvo il codice che serve a questi controlli.
+I suoi finding sono finding residui. Pulisci e rimuovi il worktree come nel passo 4.
 
 ## Finding residui
 

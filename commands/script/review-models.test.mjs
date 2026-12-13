@@ -92,6 +92,20 @@ test('argomenti non validi', () => {
   expect(parseArgs(['ICH-1 ICH-2  MODEL=Opus verify=sonnet'])).toEqual({ issues: ['ICH-1', 'ICH-2'], model: 'opus', verify: 'sonnet' })
 })
 
+test('since= limita la review ai commit dei fix', () => {
+  const out = run('ICH-1', 'model=fable-high', 'verify=deepseek', 'since=7371D9E')
+  expect(out.since).toBe('7371d9e')
+  expect(out.mode).toBe('fable-high/deepseek-flash+fix')
+  const full = 'cd945436a1cac5d290b51fa720d4f605c709d87f'
+  expect(run('ICH-1', 'model=fable-high', 'verify=sonnet', `since=${full}`).since).toBe(full)
+  expect('since' in run('ICH-1', 'model=fable-high', 'verify=sonnet')).toBe(false)
+  for (const bad of ['since=', 'since=HEAD~3', 'since=7371d9', `since=${full}0`]) {
+    expect(() => parseArgs(['ICH-1', 'model=opus', 'verify=sonnet', bad])).toThrow('since= vuole lo SHA recensito')
+  }
+  expect(() => parseArgs(['ICH-1', 'model=opus', 'verify=sonnet', 'since=7371d9e', 'since=cd94543']))
+    .toThrow('since= indicato due volte')
+})
+
 test('proxy irraggiungibile: alias completi con avviso, nomi brevi in errore', () => {
   const out = resolve(parseArgs(['ICH-1', 'model=fable-xhigh', 'verify=claude-gpt-6-2-sol-high']), null)
   expect(out.verify.model).toBe('claude-gpt-6-2-sol-high')
@@ -103,6 +117,8 @@ test('da riga di comando: JSON su stdout, errore su stderr con exit 1', () => {
   const ok = Bun.spawnSync([process.execPath, SCRIPT, 'ICH-9', 'model=fable-low', 'verify=sonnet'])
   expect(ok.exitCode).toBe(0)
   expect(JSON.parse(ok.stdout.toString()).mode).toBe('fable-low/sonnet-high')
+  const fix = Bun.spawnSync([process.execPath, SCRIPT, 'ICH-9', 'model=fable-low', 'verify=sonnet', 'since=7371d9e'])
+  expect(JSON.parse(fix.stdout.toString())).toMatchObject({ mode: 'fable-low/sonnet-high+fix', since: '7371d9e' })
 
   const bad = Bun.spawnSync([process.execPath, SCRIPT, 'ICH-9', 'model=fable-low'])
   expect(bad.exitCode).toBe(1)

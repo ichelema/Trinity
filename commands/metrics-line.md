@@ -92,7 +92,7 @@ trovato da due reviewer conta per tutti e due.
 
 | Campo | Valore |
 | --- | --- |
-| `mode` | il `mode` del JSON di `commands/script/review-models.mjs`, `<reviewer>/<verify>` (es. `fable-xhigh/gpt-6-2-sol-high`); nei record fino al 2026-12-13 `hard` o `soft` |
+| `mode` | il `mode` del JSON di `commands/script/review-models.mjs`, `<reviewer>/<verify>` (es. `fable-xhigh/gpt-6-2-sol-high`), con `+fix` alla fine in una review mirata (`since=`); nei record fino al 2026-12-13 `hard` o `soft` |
 | `reviewers` | una lista con il reviewer |
 
 Il command scrive la riga due volte. La prima chiude il report, prima della domanda sui fix, con

@@ -2,12 +2,13 @@
 description:
   Review avversaria indipendente e read-only dell'implementazione di una o più issue Linear, poi
   chiede se fixare i finding
-argument-hint: <issue-id...> model=<modello> verify=<modello>
+argument-hint: <issue-id...> model=<modello> verify=<modello> [since=<sha>]
 disable-model-invocation: true
 ---
 
 Fai eseguire a un subagente una review avversaria indipendente dell'implementazione relativa alle
-issue Linear elencate in `$ARGUMENTS` (uno o più ID separati da spazi, più `model=` e `verify=`).
+issue Linear elencate in `$ARGUMENTS` (uno o più ID separati da spazi, più `model=` e `verify=`,
+e `since=` per la review mirata).
 Poi mostra il report e chiedi se fixare i finding.
 
 Non fare tu la review, nemmeno in una sessione headless (`claude -p`): la fa un subagente che parte
@@ -30,7 +31,9 @@ I token sono:
   Un modello Claude si scrive `<fable|opus|sonnet|haiku>-<effort>` (es. `sonnet-low`) e gira
   direttamente, senza LiteLLM. Gli altri sono alias del proxy LiteLLM, anche abbreviati (es.
   `gpt-sol-max`, `astra-ultra`, `deepseek`). Senza effort vale `high`; i modelli senza livelli di
-  effort (DeepSeek Flash, Gemini Neon) ignorano quello indicato.
+  effort (DeepSeek Flash, Gemini Neon) ignorano quello indicato;
+- `since=<sha>`, facoltativo: lo SHA recensito dalla review precedente della stessa PR. Con
+  `since=` la review è mirata: legge solo i commit dei fix, `<sha>..HEAD`.
 
 Se lo script esce con errore, mostra il suo messaggio e fermati: dice cosa correggere. Non tentare
 di dedurre la issue dal branch corrente o dalla cronologia Git.
@@ -38,7 +41,8 @@ di dedurre la issue dal branch corrente o dalla cronologia Git.
 Altrimenti stampa un JSON su una riga: `issues` sono gli issue ID, `mode` va nella riga
 `workflow-metrics`, `reviewer` e `verify` dicono come lanciare i due subagenti. `warnings`, se c'è,
 dice cosa lo script ha ignorato (un effort su un modello senza livelli) o non ha potuto verificare
-(il proxy LiteLLM non risponde).
+(il proxy LiteLLM non risponde). `since`, se c'è, è lo SHA della review mirata, e `mode` finisce
+con `+fix`.
 
 ## Worktree di implementazione
 
@@ -46,6 +50,12 @@ Ricava il worktree di implementazione con la stessa regola di `/2_work-issue`
 (`git worktree list --porcelain`, branch che termina esattamente con `/<base-name>`, con
 `<base-name>` ricavato dagli issue ID): ne ottieni `<wt-path>` e `<branch>`.
 `<wt-name>` è l'ultima parte di `<wt-path>`. Se il worktree non esiste, fermati.
+
+Con `since`, esegui `git -C "<wt-path>" fetch origin` e controlla il perimetro della review
+mirata: `git -C "<wt-path>" merge-base --is-ancestor <since> "origin/<branch>"` deve uscire con 0,
+e `git -C "<wt-path>" rev-parse <since>` deve dare uno SHA diverso da
+`git -C "<wt-path>" rev-parse "origin/<branch>"`. Se un controllo fallisce, mostra i due SHA e
+fermati: lo SHA non è un commit della PR, oppure dopo quel commit non ci sono fix da recensire.
 
 ## Lancio del reviewer
 
@@ -68,6 +78,14 @@ Lo script rifiuta un verify sullo stesso modello del reviewer.
 Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/review.md` e di
 seguirlo con gli argomenti `<issue-id...>`. Non creare tu il worktree di review: lo crea il
 subagente.
+
+Con `since`, aggiungi al prompt il perimetro della review mirata, come nel «Round di verifica» di
+`4_review-fix-loop.md`: «Review mirata: recensisci solo `<since>..HEAD`, i commit dei fix. Per
+ogni commit controlla se risolve il suo finding per tutta la classe, se introduce un difetto e se
+le righe `Invariant:`, `Paths:`, `Outputs:` e `Protection:` del suo corpo sono vere e complete
+nel codice e nei test. Fuori da quel diff leggi solo il codice che serve a questi controlli:
+nessuna ricerca di finding nuovi nel resto della PR.» Se nella conversazione hai i finding della
+review precedente, passali con il loro commit.
 
 ## Dopo il report
 
