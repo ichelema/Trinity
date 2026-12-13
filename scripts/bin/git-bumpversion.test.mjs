@@ -93,6 +93,14 @@ test('version.rb: cambia solo la costante VERSION', () => {
   expect(FORMATS.ruby.read('  HEADER_VERSION = "1.2.3"\n')).toBeUndefined()
 })
 
+test('CMakeLists.txt: cambia solo la versione di project()', () => {
+  const text = 'cmake_minimum_required(VERSION 4.5)\n\nproject(Ethereal VERSION 0.0.0 LANGUAGES C)\n'
+  expect(FORMATS.cmake.read(text)).toBe('0.0.0')
+  expect(FORMATS.cmake.write(text, '0.1.0')).toBe(text.replace('0.0.0', '0.1.0'))
+  expect(FORMATS.cmake.read('project(\n  my-app\n  VERSION 1.2.3\n  LANGUAGES CXX)\n')).toBe('1.2.3')
+  expect(FORMATS.cmake.read('cmake_minimum_required(VERSION 4.5.1)\nproject(App LANGUAGES C)\n')).toBeUndefined()
+})
+
 test('taglio del changelog: le voci passano sotto la versione e i link si aggiornano', () => {
   expect(cutChangelog(CHANGELOG, '0.2.0', '2026-12-13')).toBe(`# Changelog
 
@@ -411,10 +419,40 @@ test('version.rb di una gem, con un tag che non è una versione', () => {
   expect(app.read('lib/app/version.rb')).toBe('module App\n  VERSION = "0.2.0"\nend\n')
 })
 
+test('plugin.json in una sottocartella, ignorando gli esempi più in profondità', () => {
+  const manifest = version => `{\n  "name": "mod",\n  "version": "${version}"\n}\n`
+  const app = project({
+    'mod/.claude-plugin/plugin.json': manifest('0.1.0'),
+    'doc/esempi/altra/.claude-plugin/plugin.json': manifest('9.9.9'),
+  })
+  app.add('feat: a')
+  const { code, out } = app.bump('--dry-run')
+  expect(code).toBe(0)
+  expect(out).toMatch(/versione attuale\s+0\.1\.0 \(mod\/\.claude-plugin\/plugin\.json\)/)
+  expect(app.bump('0.2.0').code).toBe(0)
+  expect(app.read('mod/.claude-plugin/plugin.json')).toBe(manifest('0.2.0'))
+  expect(app.read('doc/esempi/altra/.claude-plugin/plugin.json')).toBe(manifest('9.9.9'))
+})
+
+test('versione in CMakeLists.txt', () => {
+  const cmake = version => `cmake_minimum_required(VERSION 4.5)\n\nproject(Ethereal VERSION ${version} LANGUAGES C)\n`
+  const app = project({ 'CMakeLists.txt': cmake('0.0.0') })
+  app.add('feat(build): a')
+  const { code, out } = app.bump('--dry-run')
+  expect(code).toBe(0)
+  expect(out).toMatch(/versione attuale\s+0\.0\.0 \(CMakeLists\.txt\)/)
+  expect(out).toMatch(/proposta\s+0\.1\.0/)
+  expect(app.bump('0.1.0').code).toBe(0)
+  expect(app.read('CMakeLists.txt')).toBe(cmake('0.1.0'))
+  expect(app.git('tag', '--points-at', 'HEAD')).toBe('v0.1.0')
+})
+
 test('nessun file di versione, oppure due version.rb', () => {
-  const none = project({ 'README.md': 'x\n' }).bump('--dry-run')
+  const none = project({ 'README.md': 'x\n', 'CMakeLists.txt': 'project(App LANGUAGES C)\n' }).bump('--dry-run')
   expect(none.code).toBe(1)
   expect(none.err).toContain('crea il file VERSION')
+  const mixed = project({ 'lib/a/version.rb': '  VERSION = "0.1.0"\n', 'mod/.claude-plugin/plugin.json': '{"version": "0.1.0"}\n' }).bump('--dry-run')
+  expect(mixed.err).toContain('più file di versione: lib/a/version.rb, mod/.claude-plugin/plugin.json')
   const two = project({ 'lib/a/version.rb': '  VERSION = "0.1.0"\n', 'lib/b/version.rb': '  VERSION = "0.1.0"\n' }).bump('--dry-run')
   expect(two.code).toBe(1)
   expect(two.err).toContain('più file di versione: lib/a/version.rb, lib/b/version.rb')

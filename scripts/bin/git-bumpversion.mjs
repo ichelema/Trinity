@@ -13,7 +13,8 @@
 // Il numero proposto viene dai tipi dei commit dopo l'ultimo tag vX.Y.Z: un cambio incompatibile porta al
 // MAJOR (in 0.x al MINOR), un feat al MINOR, il resto al PATCH. Il changelog non si genera dai commit: le
 // voci di [Unreleased] passano sotto la versione nuova. Senza CHANGELOG.md lo script fa solo bump e tag.
-// La versione sta in VERSION, in .claude-plugin/plugin.json oppure in lib/<nome>/version.rb.
+// La versione sta in uno di questi posti, cercati in ordine: VERSION, .claude-plugin/plugin.json,
+// lib/<nome>/version.rb oppure <nome>/.claude-plugin/plugin.json, project(… VERSION …) di CMakeLists.txt.
 //
 // Esce con 1 se un controllo ferma il rilascio, con 2 per un uso sbagliato.
 
@@ -30,6 +31,8 @@ const SECTION = /^## \[/
 const LINK = /^\[[^\]]+\]:\s*\S+/
 const COMPARE = /^\[Unreleased\]:\s*(\S+)\/compare\/(\S+?)\.\.\.HEAD\s*$/i
 const RUBY_VERSION = /^(\s*VERSION\s*=\s*)(["'])(\d+\.\d+\.\d+)\2/m
+// project(Nome VERSION 1.2.3 …), anche su più righe; non cmake_minimum_required(VERSION 4.5).
+const CMAKE_VERSION = /(\bproject\s*\(\s*[\w.-]+\s+VERSION\s+)(\d+\.\d+\.\d+)/i
 // Oltre questo numero di caratteri GitHub rifiuta il corpo di una release.
 const NOTES_LIMIT = 125000
 const ENTRY_WIDTH = 100
@@ -91,21 +94,35 @@ export const FORMATS = {
     read: text => RUBY_VERSION.exec(text)?.[3],
     write: (text, next) => text.replace(RUBY_VERSION, (_match, head, quote) => `${head}${quote}${next}${quote}`),
   },
+  cmake: {
+    read: text => CMAKE_VERSION.exec(text)?.[2],
+    write: (text, next) => text.replace(CMAKE_VERSION, (_match, head) => `${head}${next}`),
+  },
+}
+
+// I percorsi `<cartella>/<nome>/<file>` che esistono, per ogni <nome> dentro <cartella>.
+function oneLevelDown(root, folder, file) {
+  const base = join(root, folder)
+  if (!existsSync(base)) return []
+  return readdirSync(base).map(name => join(folder, name, file)).filter(path => existsSync(join(root, path)))
 }
 
 export function findVersionFile(root) {
   if (existsSync(join(root, 'VERSION'))) return { path: 'VERSION', format: FORMATS.plain }
   const plugin = '.claude-plugin/plugin.json'
   if (existsSync(join(root, plugin))) return { path: plugin, format: FORMATS.plugin }
-  const lib = join(root, 'lib')
-  const ruby = existsSync(lib)
-    ? readdirSync(lib).map(name => `lib/${name}/version.rb`).filter(path => existsSync(join(root, path)))
-    : []
-  if (ruby.length > 1) throw new BumpError(`più file di versione: ${ruby.join(', ')}`)
-  if (!ruby.length) {
-    throw new BumpError('nessun file di versione: crea il file VERSION con il numero attuale, per esempio 0.1.0')
+  // La gem in lib/<nome>/ e il plugin che sta in una sottocartella del repository.
+  const found = [
+    ...oneLevelDown(root, 'lib', 'version.rb').map(path => ({ path, format: FORMATS.ruby })),
+    ...oneLevelDown(root, '.', plugin).map(path => ({ path, format: FORMATS.plugin })),
+  ]
+  if (found.length > 1) throw new BumpError(`più file di versione: ${found.map(({ path }) => path).join(', ')}`)
+  if (found.length) return found[0]
+  const cmake = join(root, 'CMakeLists.txt')
+  if (existsSync(cmake) && FORMATS.cmake.read(readFileSync(cmake, 'utf8'))) {
+    return { path: 'CMakeLists.txt', format: FORMATS.cmake }
   }
-  return { path: ruby[0], format: FORMATS.ruby }
+  throw new BumpError('nessun file di versione: crea il file VERSION con il numero attuale, per esempio 0.1.0')
 }
 
 // Il testo di una sezione, dal titolo escluso fino alla sezione successiva o ai link in fondo.
