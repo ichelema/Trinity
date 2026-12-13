@@ -93,6 +93,9 @@ Il subagente restituisce il report e lascia il worktree di review `review+<base-
 è tua, perché cancellare `.review-tmp` può richiedere un'approvazione che un subagente non può
 ottenere.
 
+Se il subagente finisce senza report, cerca `usage_limit_reached` in fondo al suo `<output-file>`:
+se c'è, non mandargli messaggi e riporta all'utente l'ora di `resets_at`.
+
 1. Cerca il worktree `review+<base-name>` con `git worktree list --porcelain`: il suo path è
    `<rev-path>` e la sua riga `HEAD` è lo SHA recensito, che serve in «Fix dei finding». Se il
    worktree non esiste, salta il passo 2.

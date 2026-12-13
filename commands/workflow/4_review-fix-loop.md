@@ -165,6 +165,8 @@ Per ogni round:
    con le prove che servono al triage. Se manca un report
    atteso o è `BLOCCATO`, il round è incompleto: pulisci i worktree creati, conserva
    i finding validi e segnala la review da ripetere. Non dichiarare la PR pronta.
+   Se un reviewer finisce senza report, cerca `usage_limit_reached` in fondo al suo
+   `<output-file>`: se c'è, non mandargli messaggi e scrivi l'ora di `resets_at` nella segnalazione.
 4. Rimuovi i due worktree senza `--force`, leggendo e seguendo
    `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
    `disable-model-invocation: true`: non puoi invocarlo come slash command), con
