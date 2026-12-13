@@ -52,6 +52,7 @@ Per le attività in più fasi, associa a ogni fase un controllo.
 
 - Usa sintassi Unix compatibile bash/zsh (forward slash, `/dev/null`, pipe Unix): mai PowerShell o
   CMD.
+- Per un ciclo su una lista contenuta in una variabile usa un array o `bash -c '…'`.
 
 <!-- MAIN:only --> <!-- Solo sessione principale: i subagenti non installano programmi di sistema e non usano sudo. -->
 <!-- OS:linux -->
