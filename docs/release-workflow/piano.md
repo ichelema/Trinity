@@ -1,7 +1,7 @@
 # Rilascio con gli agenti — piano
 
-Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fase A chiusa, la prossima è
-la B**. Con l'approvazione valgono anche le scelte S1–S7. P1 resta aperto.
+Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A e B chiuse, la prossima
+è la C**. Con l'approvazione valgono anche le scelte S1–S7. P1 resta aperto.
 
 ## Come usare questo file
 
@@ -243,22 +243,30 @@ Output: righe leggibili per ogni passo, esito finale e exit code; nessun segreto
 
 ## Fase B — Skill e workflow (Trinity)
 
-- [ ] B1. `skills/github-pr-release/SKILL.md`: il passo 5 chiama `git bumpversion X.Y.Z` dopo il
-      `--dry-run` e la conferma del numero; i passi 6 e 7 diventano `git bumpversion --publish`
-      dopo la conferma; `allowed-tools` ammette `git bumpversion`.
-- [ ] B2. `skills/github-pr-release/references/changelog.md`: il numero lo propone lo script e si
+- [x] B1. `skills/github-pr-release/SKILL.md`: il passo 5 è `git bumpversion --dry-run` con la
+      conferma del numero, il passo 6 `git bumpversion X.Y.Z`, il passo 7 la checklist e
+      `git bumpversion --publish` dopo la conferma; `allowed-tools` ammette `git bumpversion` e
+      `gh release view`, non più `gh release create` e `awk`. Versione della skill `3.0.0`.
+      Fatto il 2026-12-13.
+- [x] B2. `skills/github-pr-release/references/changelog.md`: il numero lo propone lo script e si
       confronta con le sezioni di `[Unreleased]`; S4 sulla lingua delle voci.
       `references/trinity.md`: `git bumpversion` al posto di `mise run release`; note generate da
-      GitHub (S3).
-- [ ] B3. `mise.toml`: tolta la task `release` con il suo commento (S2).
+      GitHub (S3). Fatto il 2026-12-13.
+- [x] B3. `mise.toml`: tolta la task `release` con il suo commento (S2).
       Controllo: `ugrep -rn 'mise run release'` in Trinity senza risultati, a parte questo piano.
-- [ ] B4. `commands/workflow/2_work-issue.md`, vicino alla riga 294: se il progetto ha
-      `CHANGELOG.md`, una PR con un effetto visibile aggiunge la sua voce in `[Unreleased]`.
+      Esito del 2026-12-13: restano solo questo piano e `prova.md`, file non tracciato dell'utente;
+      `mise tasks ls` esce con 0 e non elenca `release`.
+- [x] B4. `commands/workflow/2_work-issue.md`, dopo la regola sulla lingua dei commit: se il
+      progetto ha `CHANGELOG.md`, una modifica con un effetto visibile aggiunge la sua voce in
+      `[Unreleased]`.
       Controllo: nessuna sezione rinominata o spostata; la regola non contraddice `CLAUDE.md` e
       `memory/` di notcursesruby, ratacharm, wt, hindsight-mod ed ethereal.
-- [ ] B5. `README.md` di Trinity: lo script tra gli script, la skill aggiornata.
-- [ ] B6. Commit e push su `master` di Trinity: uno per la skill con la task mise, uno per il
-      workflow.
+      Esito del 2026-12-13: un solo paragrafo aggiunto; ratacharm, wt, hindsight-mod ed ethereal
+      non citano il changelog; per notcursesruby vale la sua regola 11, come dice il paragrafo.
+- [x] B5. `README.md` di Trinity: la riga della skill cita lo script. Fatto il 2026-12-13. Il
+      README non ha un elenco degli script di `scripts/bin/`: nessun'altra riga da aggiungere.
+- [x] B6. Commit e push su `master` di Trinity: `863e731` (skill, task mise, README) e `0909a3f`
+      (workflow), del 2026-12-13.
 
 ## Fase C — Preparazione di notcursesruby
 
