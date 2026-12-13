@@ -163,6 +163,21 @@ issue. Seleziona `labels { nodes { name } }` nella query `projects`.
 Domande, riepiloghi e output a schermo restano **in italiano**. Fa eccezione la descrizione mostrata
 in conferma, che va esibita nella sua forma definitiva nella lingua delle issue.
 
+## Requisiti in conflitto
+
+Prima della conferma metti ogni criterio di accettazione contro gli altri, contro i requisiti del
+progetto che la issue tocca (la specifica del progetto, `CLAUDE.md`, le decisioni già prese) e
+contro le protezioni degli strumenti che il lavoro usa (un blocco sulle cancellazioni grandi, un
+lock, un limite, un controllo di integrità). Cerca un caso concreto in cui due regole chiedono cose
+opposte: per esempio «propaga le cancellazioni» e un blocco che ferma la cancellazione di un file
+di primo livello. Leggi i documenti che servono a questo controllo: è lettura, non lavoro sul
+codice.
+
+Per ogni conflitto chiedi all'utente quale regola vince, con il tool AskUserQuestion: ogni opzione
+mostra il suo caso peggiore, cioè l'input o la sequenza di eventi in cui fa più danni. Scrivi la
+risposta come criterio di accettazione, con il caso che la mette alla prova: così il piano di
+`/2_work-issue` e la review la trovano nella issue. Senza conflitti non aggiungere niente.
+
 ## Conferma
 
 Prima di creare la issue mostra:

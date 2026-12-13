@@ -213,7 +213,24 @@ Prima di modificare qualsiasi file mostra:
   una riga per chiamante, nel repository e nelle dipendenze, compresi quelli indiretti (lambda,
   `send`, reader generati), con il momento della chiamata, lo stato in quel momento e il test che
   lo percorre, oppure il motivo per cui la modifica non lo tocca;
+- gli invarianti, cioè le regole che devono valere sempre, ognuno con il suo test, e i casi che li
+  mettono alla prova:
+  - due requisiti, o un requisito e una protezione di uno strumento esterno, che si
+    contraddicono su un caso che la issue non decide (per esempio «propaga le cancellazioni» e
+    un blocco sulle cancellazioni grandi, quando si cancella un file di primo livello);
+  - un controllo del codice che deve dare lo stesso esito dello strumento esterno (per esempio
+    un confronto di file che lo strumento fa anche sui permessi);
+  - ogni uscita di un passo che scrive stato (rifiuto prima dello strumento, errore, conflitto,
+    interruzione fra due scritture), con lo stato che lascia;
+  - un ordine di eventi che rende vecchio un controllo prima dell'azione che protegge;
+  - un caso che le issue non decidono è una scelta dell'utente: scrivi le opzioni, ognuna con il
+    suo caso peggiore, cioè l'input o la sequenza di eventi in cui fa più danni;
 - comandi di test che intendi eseguire.
+
+Prima di mostrare il piano, lancia `trinity:deep-reasoner` con le issue, le parti della specifica
+che il piano cita e la bozza del piano, senza le tue conclusioni sui casi: il suo compito è trovare
+i casi che rompono gli invarianti, come nell'elenco sopra, non proporre un'implementazione.
+Aggiungi al piano i casi che trova, oppure scrivi in una riga perché il piano li copre già.
 
 Mostra il piano **in italiano**, anche quando la issue è scritta in inglese: il piano è output a
 schermo per l'utente, non contenuto destinato a Linear o al repository. Messaggi di commit, titolo
@@ -264,6 +281,11 @@ Per una decisione di design con trade-off reali, chiedi lo stesso quesito anche 
 Mantieni tutte le modifiche entro lo scope delle issue. Ogni riga modificata deve essere
 riconducibile a un requisito di una delle issue: le deviazioni vanno segnalate all'utente, non
 incluse in silenzio.
+
+Un test che passa solo se evita un caso (un file in più, un altro ordine, un'altra opzione) segnala
+un invariante rotto o una scelta che il piano non ha fatto: fermati e porta il caso all'utente, non
+spostarlo nella preparazione del test. Scrivi questa regola anche nel prompt dei subagenti che
+scrivono test.
 
 Sono consentiti più commit quando rappresentano modifiche logiche distinte.
 

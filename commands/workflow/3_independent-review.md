@@ -183,6 +183,9 @@ Se accetta:
   Verifica la directory effettiva prima di modificare file; se lo strumento non è
   disponibile o rifiuta il passaggio, fermati e segnala il problema, senza sostituirlo
   silenziosamente con `cd`;
+- se un finding scelto chiede una scelta dell'utente, chiedila prima del suo fix, con il tool
+  AskUserQuestion: ogni opzione mostra il suo caso peggiore, cioè l'input o la sequenza di eventi
+  in cui fa più danni (per un'opzione che toglie un blocco, il caso che il blocco fermava);
 - applica sul worktree di implementazione `<wt-path>` solo i finding scelti, leggendo e seguendo la
   sezione «Fix minimi e chirurgici» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md`,
   **esclusivamente per le regole sui fix, test, commit e push**, compresa «Causa prima del
