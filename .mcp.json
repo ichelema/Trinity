@@ -14,7 +14,8 @@
         "--output-dir",
         "${TEMP:-/tmp}/playwright-mcp",
         "--caps",
-        "devtools"
+        "devtools",
+        "--bind"
       ]
     },
     "debugger": {
