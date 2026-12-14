@@ -370,6 +370,10 @@ test.
 - [x] E2. Retain in Hindsight (bank di Trinity) delle decisioni D1–D12 e del perché. Inviato il
       2026-12-13, operazione `f5c678ec-0df5-450d-b07e-61d3fb79b88f`: completata, 13 fatti estratti,
       nessun errore (controllo del 2026-12-14).
+      Su richiesta dell'utente, il 2026-12-14 altri due retain nel bank di Trinity: il seguito del
+      lavoro (prima release, fase F, eccezione di ethereal, insidie operative), operazione
+      `4d6b05c5-292f-492b-aa24-45ad10e07501`; le preferenze dell'utente su piano, domande e
+      conferme, con il solo tag `claude-code`, operazione `a43606eb-e840-49ac-ab49-c6713c08ed25`.
 - [ ] E3. Questo file: «Stato» a concluso.
 
 ## Fase F — Gli altri progetti
