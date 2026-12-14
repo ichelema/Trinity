@@ -1,12 +1,10 @@
 # Rilascio con gli agenti — piano
 
-Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A e B chiuse, la prossima
-è la C**. Con l'approvazione valgono anche le scelte S1–S7. P1 è chiuso e D1 è già fatto.
+Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A, B, C ed F chiuse; la
+fase D è ferma al passo D2**, in attesa che l'utente confermi il numero `0.2.0`. Con
+l'approvazione valgono anche le scelte S1–S7. P1 è chiuso e D1 è già fatto.
 
-Fermo dal 2026-12-13: la fase C aspetta la chiusura del lotto 42 di notcursesruby (worktree
-`bug+ICH-725`, branch `bug/ICH-725`), aperto da un'altra sessione dopo l'approvazione del piano.
-Rinominare adesso i titoli del changelog su `master` farebbe conflitto con la voce che quel lotto
-scrive sotto «Corretto». Si riparte quando l'utente dice che il lotto è mergiato e chiuso.
+La fase C è partita il 2026-12-14, dopo la chiusura del lotto 42 di notcursesruby (PR #78).
 
 Fase F (gli altri progetti), aggiunta il 2026-12-13 e chiusa il 2026-12-14: fatti lo script,
 ratacharm, hindsight-mod, ethereal e wt.
@@ -295,20 +293,24 @@ Output: righe leggibili per ogni passo, esito finale e exit code; nessun segreto
 Prima di iniziare: `git pull --ff-only origin master`, albero pulito, nessun lotto aperto (nessun
 worktree di lotto, nessuna PR aperta). Altrimenti aspetta e dillo all'utente.
 
-- [ ] C1. `CHANGELOG.md`: `[Non rilasciato]` → `[Unreleased]`, anche nel link in fondo; `Aggiunto`
+- [x] C1. `CHANGELOG.md`: `[Non rilasciato]` → `[Unreleased]`, anche nel link in fondo; `Aggiunto`
       → `Added`; `Modificato` → `Changed`; `Rimosso` → `Removed`; `Corretto` → `Fixed`;
       `Limiti noti` → `Known limitations` (S6). Il testo delle voci non cambia.
       Controllo: il diff tocca solo le righe dei titoli e il link; `spec/gemspec_spec.rb` verde.
-- [ ] C2. Rimandi: `CLAUDE.md:27`, `memory/regole.md:46-47`, `memory/indice.md:47`,
+      Esito del 2026-12-14: 9 righe cambiate (8 titoli e il link); spec 5 esempi, 0 falliti.
+- [x] C2. Rimandi: `CLAUDE.md:27`, `memory/regole.md:46-47`, `memory/indice.md:47`,
       `memory/fase5-design.md:39`.
-      Controllo: `git grep -n 'Non rilasciato'` senza risultati.
-- [ ] C3. `CLAUDE.md`: sezione «Rilascio» (quando, comando, le due conferme della regola 13, cosa
-      controllare dopo) e riga nella tabella dei comandi.
-- [ ] C4. `.claude/skills/chiusura-lotto/SKILL.md`: `handoff.md` dice se `[Unreleased]` ha voci
-      non rilasciate, e a fine fase propone il rilascio (D6).
-- [ ] C5. `README.md:53`: `notcursesruby-*.gem` (S7).
-- [ ] C6. Commit in inglese, di sola documentazione, con `[skip ci]`; `handoff.md` da solo. Push
-      su `master`.
+      Controllo: `git grep -n 'Non rilasciato'` senza risultati. Esito del 2026-12-14: 0 risultati;
+      fatti i quattro controlli che `memory/regole.md` chiede quando cambia una regola (qui la 11).
+- [x] C3. `CLAUDE.md`: sezione «Rilascio» (quando, comando, le due conferme della regola 13, cosa
+      controllare dopo) e riga nella tabella dei comandi. Fatto il 2026-12-14.
+- [x] C4. `.claude/skills/chiusura-lotto/SKILL.md`: `handoff.md` dice l'ultima versione rilasciata
+      e se `[Unreleased]` ha voci non rilasciate; il passo 8 propone il rilascio a fine fase (D6).
+      Fatto il 2026-12-14.
+- [x] C5. `README.md:53`: `notcursesruby-*.gem` (S7). Fatto il 2026-12-14.
+- [x] C6. Commit in inglese, di sola documentazione, con `[skip ci]`. Push su `master`. Commit del
+      2026-12-14: `493b54e` (changelog, regola 11, indice), `3150914` (`CLAUDE.md` e skill di
+      chiusura), `b6c921b` (README), tutti su `origin/master`. `handoff.md` si aggiorna in D5.
 
 ## Fase D — Prima release di notcursesruby
 
@@ -319,7 +321,11 @@ Prima di iniziare: CI di `master` verde; albero pulito; nessun lotto aperto.
       al confronto `v0.1.0...master`; `git bumpversion --dry-run` nel progetto dice «ultimo tag
       v0.1.0», 941 commit dal tag (6 `feat`), proposta `0.2.0`.
 - [ ] D2. `git bumpversion --dry-run`: mostra all'utente proposta (attesa `0.2.0`), commit per tipo
-      e voci. **Stop: l'utente conferma il numero.**
+      e voci. **Stop: l'utente conferma il numero.** Prova del 2026-12-14 su `b6c921b`: proposta
+      `0.2.0`; 951 commit dopo `v0.1.0`, 6 `feat`, nessun commit con `!`; `[Unreleased]` con 132
+      voci (Added 8, Changed 9, Removed 1, Fixed 112, Known limitations 2), 96609 caratteri su
+      125000. CI di `master` verde sull'ultimo commit con codice (`8f8e90b`, run `49185537565`).
+      In attesa della conferma dell'utente.
 - [ ] D3. `git bumpversion <numero>`.
       Controllo: `bundle exec rspec spec/gemspec_spec.rb` verde; `git show --stat HEAD` tocca solo
       `lib/notcurses/version.rb` e `CHANGELOG.md`; il tag è su HEAD.
