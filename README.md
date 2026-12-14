@@ -1297,7 +1297,7 @@ launcher per mappare i tier di Claude Code ai modelli giusti (`switchModelsOnFla
 | `litellm-claude.sh` | `claude-fable` (Fable 5.2) |
 | `litellm-gpt.sh` | `claude-gpt-6-2-sol-xhigh` |
 | `litellm-deepseek.sh` | `claude-deepseek-flash` |
-| `litellm-kimi.sh` | `claude-kimi-k3-max` |
+| `litellm-kimi.sh` | `claude-kimi-k3-1-pro-max` |
 
 I launcher rimappano l'intera sessione. Per un solo subagente su GPT dentro una sessione
 Anthropic nativa c'è la mod `litellm-bridge` (chiave `litellm-model` nel frontmatter degli agenti, § 4):

@@ -11,7 +11,7 @@ const ALIASES = [
   'claude-gpt-6-3-astra-medium', 'claude-gpt-6-3-astra-ultra', 'claude-gpt-6-3-astra-xhigh',
   'claude-gpt-6-luna-high', 'claude-gpt-6-luna-low', 'claude-gpt-6-luna-max',
   'claude-gpt-6-luna-medium', 'claude-gpt-6-luna-xhigh',
-  'claude-kimi-k3-high', 'claude-kimi-k3-low', 'claude-kimi-k3-max',
+  'claude-kimi-k3-1-pro-high', 'claude-kimi-k3-1-pro-low', 'claude-kimi-k3-1-pro-max',
 ]
 const DEFAULTS = {
   rounds: 3,

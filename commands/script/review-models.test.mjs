@@ -10,7 +10,7 @@ const ALIASES = [
   'claude-gpt-6-3-astra-medium', 'claude-gpt-6-3-astra-ultra', 'claude-gpt-6-3-astra-xhigh',
   'claude-gpt-6-luna-high', 'claude-gpt-6-luna-low', 'claude-gpt-6-luna-max',
   'claude-gpt-6-luna-medium', 'claude-gpt-6-luna-xhigh',
-  'claude-kimi-k3-high', 'claude-kimi-k3-low', 'claude-kimi-k3-max',
+  'claude-kimi-k3-1-pro-high', 'claude-kimi-k3-1-pro-low', 'claude-kimi-k3-1-pro-max',
 ]
 const run = (...argv) => resolve(parseArgs(argv), ALIASES)
 const SCRIPT = `${import.meta.dir}/review-models.mjs`
@@ -66,7 +66,7 @@ test('senza effort vale high', () => {
 test('combinazioni inesistenti o ambigue', () => {
   const verify = spec => () => run('ICH-1', 'model=fable-high', `verify=${spec}`)
   expect(verify('gpt-sol-medium')).toThrow('gpt-6-2-sol ha i livelli high, xhigh, max')
-  expect(verify('kimi-medium')).toThrow('kimi-k3 ha i livelli low, high, max')
+  expect(verify('kimi-medium')).toThrow('kimi-k3-1-pro ha i livelli low, high, max')
   expect(verify('gpt')).toThrow('ambiguo tra gpt-sol, gpt-astra, gpt-luna')
   expect(verify('mistral')).toThrow('nessun modello LiteLLM corrisponde a "mistral"')
   expect(verify('high')).toThrow('manca il nome del modello')
