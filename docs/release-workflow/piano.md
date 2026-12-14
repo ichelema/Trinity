@@ -1,7 +1,8 @@
 # Rilascio con gli agenti — piano
 
 Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A, B, C ed F chiuse; la
-fase D è ferma al passo D2**, in attesa che l'utente confermi il numero `0.2.0`. Con
+fase D è ferma al passo D4**: il bump `0.2.0` è fatto in locale in notcursesruby (commit
+`685480d`, tag `v0.2.0`) e aspetta la conferma dell'utente per la pubblicazione. Con
 l'approvazione valgono anche le scelte S1–S7. P1 è chiuso e D1 è già fatto.
 
 La fase C è partita il 2026-12-14, dopo la chiusura del lotto 42 di notcursesruby (PR #78).
@@ -320,15 +321,19 @@ Prima di iniziare: CI di `master` verde; albero pulito; nessun lotto aperto.
       richiesta dell'utente: tag annotato «Release v0.1.0», presente su `origin`; GitHub risponde
       al confronto `v0.1.0...master`; `git bumpversion --dry-run` nel progetto dice «ultimo tag
       v0.1.0», 941 commit dal tag (6 `feat`), proposta `0.2.0`.
-- [ ] D2. `git bumpversion --dry-run`: mostra all'utente proposta (attesa `0.2.0`), commit per tipo
-      e voci. **Stop: l'utente conferma il numero.** Prova del 2026-12-14 su `b6c921b`: proposta
+- [x] D2. `git bumpversion --dry-run`: mostra all'utente proposta (attesa `0.2.0`), commit per tipo
+      e voci. **Stop: l'utente conferma il numero.** Confermato dall'utente il 2026-12-14: `0.2.0`.
+      Prova del 2026-12-14 su `b6c921b`: proposta
       `0.2.0`; 951 commit dopo `v0.1.0`, 6 `feat`, nessun commit con `!`; `[Unreleased]` con 132
       voci (Added 8, Changed 9, Removed 1, Fixed 112, Known limitations 2), 96609 caratteri su
       125000. CI di `master` verde sull'ultimo commit con codice (`8f8e90b`, run `49185537565`).
-      In attesa della conferma dell'utente.
-- [ ] D3. `git bumpversion <numero>`.
+- [x] D3. `git bumpversion <numero>`.
       Controllo: `bundle exec rspec spec/gemspec_spec.rb` verde; `git show --stat HEAD` tocca solo
       `lib/notcurses/version.rb` e `CHANGELOG.md`; il tag è su HEAD.
+      Esito del 2026-12-14: commit locale `685480d` «chore(release): 0.2.0», 2 file (1 riga in
+      `version.rb`; in `CHANGELOG.md` il titolo `[0.2.0] - 2026-12-14` e i due link); tag annotato
+      `v0.2.0` su HEAD; spec del gemspec 5 esempi, 0 falliti. La suite completa non è stata
+      rieseguita in locale dopo il bump: gira nella CI dopo il push. Niente è ancora pubblicato.
 - [ ] D4. **Stop: l'utente conferma la pubblicazione.** Poi `git bumpversion --publish`. Se il
       classificatore dei permessi blocca il push su `master`, lo lancia l'utente.
       Controllo: CI di `master` verde sul commit di bump; `gh release view v<numero>` mostra le
