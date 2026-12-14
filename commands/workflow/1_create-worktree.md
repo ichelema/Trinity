@@ -173,6 +173,8 @@ git -C "<percorso-assoluto>" rev-parse HEAD                # deve essere lo SHA 
 git -C "<percorso-assoluto>" status --short                # deve essere vuoto
 ```
 
+Salva l'output di `git status --short` nella variabile `worktree_status`.
+
 Non usare `cd` verso il worktree: dentro la directory del progetto il `cd` di una chiamata Bash
 resta attivo nelle chiamate successive, e allo step 2 `EnterWorktree` rifiuta la directory in cui
 la sessione si trova già («is the current working directory»).
