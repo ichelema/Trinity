@@ -1,10 +1,10 @@
 # Rilascio con gli agenti — piano
 
 Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A, B, C ed F chiuse; la
-release `v0.2.0` di notcursesruby è pubblicata il 2026-12-14, con la CI verde**. Restano due voci
-aperte: il retain nel bank di notcursesruby (D5, affidato alla prossima sessione di quel progetto)
-e la nota Obsidian (E1, bozza pronta, il server MCP di Obsidian non risponde). Con l'approvazione
-valgono anche le scelte S1–S7. P1 è chiuso.
+release `v0.2.0` di notcursesruby è pubblicata il 2026-12-14, con la CI verde; la nota Obsidian è
+nel vault**. Resta una sola voce aperta: il retain nel bank di notcursesruby (D5), affidato alla
+prossima sessione di quel progetto dal suo `handoff.md`. Quando è fatto si spuntano D5 ed E3. Con
+l'approvazione valgono anche le scelte S1–S7. P1 è chiuso.
 
 La fase C è partita il 2026-12-14, dopo la chiusura del lotto 42 di notcursesruby (PR #78).
 
@@ -357,16 +357,16 @@ test.
 
 ## Fase E — Dopo
 
-- [ ] E1. Nota nuova in Obsidian sul workflow con gli agenti: corrispondenza con il vecchio, regola
+- [x] E1. Nota nuova in Obsidian sul workflow con gli agenti: corrispondenza con il vecchio, regola
       dei numeri, come si lancia il rilascio. Collegata a `Mio workflow con Git e SmartGit`. Con le
       convenzioni del vault (skill `obsidian`).
-      Stato del 2026-12-14: il server MCP di Obsidian rifiuta la connessione, quindi la nota non è
-      nel vault. La bozza completa, dal template `Template-Atomic`, è in
-      `/home/ichelema/.claude/tmp/release-workflow/Mio workflow con Git e gli agenti AI.md`
-      (`note_id` `sLZUizC74M`). Da fare quando il server risponde: cercare che non esista già una
-      nota simile, controllare che `🌿Evergreen/Git` esista, creare la nota in `⚛️Atomic/` con il
-      testo della bozza e aggiungere il link alla nota nuova sotto «⚛️ Note Atomic» della nota
-      vecchia.
+      Fatto il 2026-12-14: `⚛️Atomic/Mio workflow con Git e gli agenti AI.md`, dal template
+      `Template-Atomic` (`note_id` `sLZUizC74M`). I suoi tre link puntano a note che esistono; la
+      nota vecchia ha il link alla nuova sotto «⚛️ Note Atomic». Il servizio `obsidian` della VPS
+      era fermo dal 2026-12-13 18:36: l'utente ha chiesto di avviarlo
+      (`systemctl --user start obsidian`), e il server MCP è tornato a rispondere sulla porta 3002.
+      La bozza resta in
+      `/home/ichelema/.claude/tmp/release-workflow/Mio workflow con Git e gli agenti AI.md`.
 - [x] E2. Retain in Hindsight (bank di Trinity) delle decisioni D1–D12 e del perché. Inviato il
       2026-12-13, operazione `f5c678ec-0df5-450d-b07e-61d3fb79b88f`: completata, 13 fatti estratti,
       nessun errore (controllo del 2026-12-14).
