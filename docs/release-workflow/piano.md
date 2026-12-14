@@ -1,9 +1,10 @@
 # Rilascio con gli agenti — piano
 
 Scritto il 2026-12-13. Stato: **approvato dall'utente il 2026-12-13; fasi A, B, C ed F chiuse; la
-fase D è ferma al passo D4**: il bump `0.2.0` è fatto in locale in notcursesruby (commit
-`685480d`, tag `v0.2.0`) e aspetta la conferma dell'utente per la pubblicazione. Con
-l'approvazione valgono anche le scelte S1–S7. P1 è chiuso e D1 è già fatto.
+release `v0.2.0` di notcursesruby è pubblicata il 2026-12-14, con la CI verde**. Restano due voci
+aperte: il retain nel bank di notcursesruby (D5, affidato alla prossima sessione di quel progetto)
+e la nota Obsidian (E1, bozza pronta, il server MCP di Obsidian non risponde). Con l'approvazione
+valgono anche le scelte S1–S7. P1 è chiuso.
 
 La fase C è partita il 2026-12-14, dopo la chiusura del lotto 42 di notcursesruby (PR #78).
 
@@ -334,12 +335,22 @@ Prima di iniziare: CI di `master` verde; albero pulito; nessun lotto aperto.
       `version.rb`; in `CHANGELOG.md` il titolo `[0.2.0] - 2026-12-14` e i due link); tag annotato
       `v0.2.0` su HEAD; spec del gemspec 5 esempi, 0 falliti. La suite completa non è stata
       rieseguita in locale dopo il bump: gira nella CI dopo il push. Niente è ancora pubblicato.
-- [ ] D4. **Stop: l'utente conferma la pubblicazione.** Poi `git bumpversion --publish`. Se il
+- [x] D4. **Stop: l'utente conferma la pubblicazione.** Poi `git bumpversion --publish`. Se il
       classificatore dei permessi blocca il push su `master`, lo lancia l'utente.
       Controllo: CI di `master` verde sul commit di bump; `gh release view v<numero>` mostra le
       note della sezione.
+      Confermato dall'utente il 2026-12-14. `git bumpversion --publish` è uscito con 0 al primo
+      lancio: `origin/master` è a `685480d`, il tag `v0.2.0` è su `origin`, la GitHub Release
+      `v0.2.0` è pubblicata (non bozza) con 96601 caratteri di note:
+      <https://github.com/ichelema/notcursesruby/releases/tag/v0.2.0>. CI di `master` sul commit di
+      bump verde, 10 job su 10 (run `49187216903`).
 - [ ] D5. `handoff.md` aggiornato (commit a parte) e retain in Hindsight nel bank di notcursesruby,
       con il formato della skill `hindsight-notcursesruby`.
+      `handoff.md`: fatto il 2026-12-14, commit `d3ac691` su `origin/master`. Retain: non fatto da
+      questa sessione, perché lo shim di Hindsight sceglie il bank dalla cartella della sessione
+      (Trinity) e scriverebbe nel bank sbagliato. Il passo 2 del «Prossimo passo» di `handoff.md`
+      lo affida alla prossima sessione di notcursesruby. Si spunta quando quella sessione lo ha
+      fatto.
 
 Push e `gh release create` veri si provano qui per la prima volta: prima c'è solo il `gh` finto dei
 test.
@@ -349,9 +360,16 @@ test.
 - [ ] E1. Nota nuova in Obsidian sul workflow con gli agenti: corrispondenza con il vecchio, regola
       dei numeri, come si lancia il rilascio. Collegata a `Mio workflow con Git e SmartGit`. Con le
       convenzioni del vault (skill `obsidian`).
-- [ ] E2. Retain in Hindsight (bank di Trinity) delle decisioni D1–D12 e del perché. Inviato il
-      2026-12-13, operazione `f5c678ec-0df5-450d-b07e-61d3fb79b88f`, ancora in elaborazione: prima
-      di spuntare controlla l'esito con `mcp__hindsight__get_operation`.
+      Stato del 2026-12-14: il server MCP di Obsidian rifiuta la connessione, quindi la nota non è
+      nel vault. La bozza completa, dal template `Template-Atomic`, è in
+      `/home/ichelema/.claude/tmp/release-workflow/Mio workflow con Git e gli agenti AI.md`
+      (`note_id` `sLZUizC74M`). Da fare quando il server risponde: cercare che non esista già una
+      nota simile, controllare che `🌿Evergreen/Git` esista, creare la nota in `⚛️Atomic/` con il
+      testo della bozza e aggiungere il link alla nota nuova sotto «⚛️ Note Atomic» della nota
+      vecchia.
+- [x] E2. Retain in Hindsight (bank di Trinity) delle decisioni D1–D12 e del perché. Inviato il
+      2026-12-13, operazione `f5c678ec-0df5-450d-b07e-61d3fb79b88f`: completata, 13 fatti estratti,
+      nessun errore (controllo del 2026-12-14).
 - [ ] E3. Questo file: «Stato» a concluso.
 
 ## Fase F — Gli altri progetti
