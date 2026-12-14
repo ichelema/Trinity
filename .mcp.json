@@ -14,7 +14,7 @@
         "--output-dir",
         "${TEMP:-/tmp}/playwright-mcp",
         "--caps",
-        "devtools",
+        "vision,pdf,devtools",
         "--bind"
       ]
     },
