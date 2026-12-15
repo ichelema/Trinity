@@ -8,7 +8,7 @@ description: >-
 model: inherit
 litellm-model: claude-deepseek-flash-max
 effort: high
-disallowedTools: mcp__hindsight__*, Agent
+tools: Read, Edit, Write, Bash, Grep, Glob, ToolSearch, Monitor, TaskStop, mcp__context7__resolve-library-id, mcp__context7__query-docs
 color: blue
 ---
 
