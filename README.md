@@ -235,7 +235,7 @@ e usano gli stessi nomi di agenti: `trinity:deep-reasoner` per le fasi ad alto r
 sé: `fast-worker` è lo stesso modello e `implementer` eredita il suo), `trinity:bulk-worker`
 per il lavoro ripetitivo in volume con una regola esatta, `trinity:scoper` per l'esplorazione iniziale di codice non
 familiare, `trinity:performance-optimizer` per l'analisi e l'ottimizzazione delle prestazioni chieste
-dall'utente, DeepSeek (`claude-deepseek-flash` via LiteLLM)
+dall'utente, DeepSeek (`claude-deepseek-flash-high` via LiteLLM)
 come pari per le decisioni ad alto rischio.
 
 **Modelli degli agenti.** `agents/deep-reasoner.md` usa l'alias `model: fable` e
@@ -266,7 +266,7 @@ LiteLLM qualsiasi (`claude-gpt-6-2-sol-high`, `-xhigh`, `-max`…): l'effort vie
 Il parametro `model` del tool Agent accetta solo gli alias Claude: il file fissa il modello
 predefinito e la riga `[litellm-model: <alias>]` nel prompt del subagente lo cambia per quella sola
 chiamata (es. `[litellm-model: claude-gpt-6-3-astra-max]`, anche solo per cambiare effort; per Gemini
-4 Neon `[litellm-model: claude-gemini-4-neon]` e per DeepSeek Flash `[litellm-model: claude-deepseek-flash]`,
+4 Neon `[litellm-model: claude-gemini-4-neon]` e per DeepSeek Flash `[litellm-model: claude-deepseek-flash-high]`,
 che senza livello nell'alias non mandano `thinking`). La mod legge gli alias validi a inizio sessione
 da `GET /v1/models` del proxy, tolti gli alias Claude (`claude-opus`, `claude-sonnet`, `claude-haiku`,
 `claude-fable` e varianti) che i launcher usano per rimappare i modelli: un modello aggiunto a
@@ -340,8 +340,8 @@ collidono con i comandi locali del progetto:
 | 2 | `2_work-issue <issue-id...> [auto [review\|loop]]` | piano, implementazione, push e PR (senza merge); con `auto`, dopo l'ok al piano prosegue da solo con 2b, 2c, review o loop (default) e pulizia dei worktree di review |
 | 2b | `2_work-simplify <issue-id...>` | facoltativo: semplifica il codice della PR senza cambiarne il comportamento (riuso, semplificazione, efficienza, profondità) |
 | 2c | `2_work-verify <issue-id...>` | facoltativo: esegue l'app e verifica end-to-end che la modifica funzioni, senza test né typecheck; verdetto PASS/FAIL/BLOCKED/SKIP |
-| 3 | `3_independent-review <issue-id...> model=<modello> verify=<modello> [since=<sha>]` | review avversaria in sola lettura del codice della PR, con verify su un secondo modello; `model=` e `verify=` scelgono modello ed effort (es. `model=fable-xhigh verify=gpt-sol-high`, `model=gpt-sol-max verify=sonnet-low`; un modello senza livelli come DeepSeek Flash ignora l'effort), risolti da `commands/script/review-models.mjs`; con `since=<sha>` la review è mirata e legge solo i commit dei fix dopo quello SHA; poi chiede se fixare i finding |
-| 4 | `4_review-fix-loop <issue-id...> [round=N] [model=…] [model2=…] [lastcheck=…]` | due review in parallelo su worktree detached, fix in loop e round di verifica finale sul diff dei fix; di default `trinity:reviewer` su Fable effort xhigh con verify su DeepSeek Flash, `litellm-bridge:reviewer` su GPT con verify su Sonnet e al massimo 3 round. Gli argomenti cambiano round (1-5), reviewer e verify delle due review e il modello del round di verifica, es. `round=3 model=fable-max,deepseek model2=gpt-sol-high,sonnet-max lastcheck=gpt-astra-max`, risolti da `commands/script/review-loop-models.mjs` |
+| 3 | `3_independent-review <issue-id...> model=<modello> verify=<modello> [since=<sha>]` | review avversaria in sola lettura del codice della PR, con verify su un secondo modello; `model=` e `verify=` scelgono modello ed effort (es. `model=fable-xhigh verify=gpt-sol-high`, `model=gpt-sol-max verify=sonnet-low`; un modello senza livelli come Gemini Neon ignora l'effort), risolti da `commands/script/review-models.mjs`; con `since=<sha>` la review è mirata e legge solo i commit dei fix dopo quello SHA; poi chiede se fixare i finding |
+| 4 | `4_review-fix-loop <issue-id...> [round=N] [model=…] [model2=…] [lastcheck=…]` | due review in parallelo su worktree detached, fix in loop e round di verifica finale sul diff dei fix; di default `trinity:reviewer` su Fable effort xhigh con verify su DeepSeek Flash effort high, `litellm-bridge:reviewer` su GPT con verify su Sonnet e al massimo 3 round. Gli argomenti cambiano round (1-5), reviewer e verify delle due review e il modello del round di verifica, es. `round=3 model=fable-max,deepseek model2=gpt-sol-high,sonnet-max lastcheck=gpt-astra-max`, risolti da `commands/script/review-loop-models.mjs` |
 | 5 | `5_remove-worktree <worktree-name>` | rimuove worktree e branch dopo il merge |
 
 La procedura che il subagente reviewer segue negli step 3 e 4 sta in
@@ -1289,8 +1289,8 @@ CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1        # attiva il picker /model pe
 
 > **Gotcha:** Claude Code filtra la discovery mostrando solo modelli il cui id inizia con `claude`
 > o `anthropic`. Gli alias LiteLLM devono rispettare questo prefisso (es.
-> `claude-deepseek-v4-pro-thinking`, `claude-gpt-5-5-high`) altrimenti non compaiono nel picker
-> `/model`. Il nome upstream nel backend può essere qualsiasi (es. `deepseek/deepseek-v4-pro`).
+> `claude-deepseek-flash-high`, `claude-gpt-5-5-high`) altrimenti non compaiono nel picker
+> `/model`. Il nome upstream nel backend può essere qualsiasi (es. `deepseek/deepseek-flash`).
 
 **Gestione dell'effort.** Claude Code invia l'effort via `/effort` nel campo
 `request.output_config.effort`, che LiteLLM diretto non mappa automaticamente. Soluzione: un
@@ -1305,7 +1305,7 @@ launcher per mappare i tier di Claude Code ai modelli giusti (`switchModelsOnFla
 |---|---|
 | `litellm-claude.sh` | `claude-fable` (Fable 5.2) |
 | `litellm-gpt.sh` | `claude-gpt-6-2-sol-xhigh` |
-| `litellm-deepseek.sh` | `claude-deepseek-flash` |
+| `litellm-deepseek.sh` | `claude-deepseek-flash-max` |
 | `litellm-kimi.sh` | `claude-kimi-k3-1-pro-max` |
 
 I launcher rimappano l'intera sessione. Per un solo subagente su GPT dentro una sessione
@@ -1313,8 +1313,9 @@ Anthropic nativa c'è la mod `litellm-bridge` (chiave `litellm-model` nel frontm
 manda al proxy `litellm_session_id` per l'affinità di cache del backend ChatGPT, lo stesso
 meccanismo che il proxy applica da solo alle sessioni dei launcher leggendo `metadata.user_id`.
 
-DeepSeek non supporta livelli graduati di effort (solo thinking on/off): due modelli distinti —
-`claude-deepseek-v4-pro` (no thinking) e `claude-deepseek-v4-pro-thinking` (thinking abilitato).
+DeepSeek Flash (V4.1, build 1214) ha il reasoning sempre attivo e tre livelli di effort:
+`claude-deepseek-flash-low`, `-high` e `-max`. Con DeepSeek LiteLLM scarta `output_config` e usa il
+`reasoning_effort` dell'alias, quindi l'effort lo decide il suffisso, non `/effort`.
 
 ---
 

@@ -50,7 +50,7 @@ export function parseArgs(argv) {
   return { issues, model: specs.model, verify: specs.verify, ...(specs.since ? { since: specs.since } : {}) }
 }
 
-// claude-gpt-6-2-sol-high → famiglia gpt-6-2-sol, livello high; claude-deepseek-flash → livello null.
+// claude-gpt-6-2-sol-high → famiglia gpt-6-2-sol, livello high; claude-gemini-4-neon → livello null.
 function split(alias) {
   const parts = alias.replace(/^claude-/, '').split('-')
   const level = LEVELS.includes(parts.at(-1)) ? parts.pop() : null
@@ -97,7 +97,7 @@ function resolveLitellm(spec, aliases) {
   // Lo stesso modello in più versioni (gpt-5-6-sol, gpt-6-2-sol): vince la più recente.
   const family = matches.sort((a, b) => compare(version(b), version(a)))[0]
   const available = levels.get(family)
-  // Un modello senza livelli (DeepSeek Flash, Gemini Neon) ignora l'effort indicato.
+  // Un modello senza livelli (Gemini Neon) ignora l'effort indicato.
   const ignored = level && !named(available).length ? level : null
   const pick = ignored ? null : level ?? (available.includes(null) ? null : 'high')
   if (!available.includes(pick)) throw new ArgError(`"${spec}": ${family} ha i livelli ${named(available).join(', ')}`)

@@ -37,7 +37,7 @@ I token sono:
 - `round=<N>`, facoltativo: il numero massimo di round di review, compreso il round di verifica,
   da 1 a 5 (default 3);
 - `model=<reviewer>[,<verify>]`, facoltativo: reviewer e verify della review `opus` (default Fable
-  effort xhigh, verify DeepSeek Flash);
+  effort xhigh, verify DeepSeek Flash effort high);
 - `model2=<reviewer>[,<verify>]`, facoltativo: reviewer e verify della review `gpt` (default il
   `litellm-model` di `agents/reviewer.md`, oggi GPT-6.2 Sol high, verify Sonnet effort high);
 - `lastcheck=<modello>`, facoltativo: il reviewer del round di verifica (default lo stesso GPT della

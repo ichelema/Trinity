@@ -20,7 +20,7 @@ export function loopDefaults(file = `${import.meta.dir}/../../agents/reviewer.md
   const frontmatter = readFileSync(file, 'utf8').split(/^---$/m)[1] ?? ''
   const gpt = /^litellm-model:\s*(\S+)/m.exec(frontmatter)?.[1]
   if (!gpt) throw new ArgError(`litellm-model non trovato in ${file}`)
-  return { rounds: 3, opus: ['fable-xhigh', 'claude-deepseek-flash'], gpt: [gpt, 'sonnet-high'], lastcheck: gpt }
+  return { rounds: 3, opus: ['fable-xhigh', 'claude-deepseek-flash-high'], gpt: [gpt, 'sonnet-high'], lastcheck: gpt }
 }
 
 function rounds(value) {

@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { loopDefaults, parseLoopArgs, resolveLoop } from './review-loop-models.mjs'
 
-// Gli alias del proxy LiteLLM al 2026-12-13, già senza gli alias Claude dei launcher.
+// Gli alias del proxy LiteLLM al 2026-12-15, già senza gli alias Claude dei launcher.
 const ALIASES = [
-  'claude-deepseek-flash', 'claude-gemini-4-neon',
+  'claude-deepseek-flash-high', 'claude-deepseek-flash-low', 'claude-deepseek-flash-max', 'claude-gemini-4-neon',
   'claude-gpt-5-6-sol-high', 'claude-gpt-5-6-sol-max', 'claude-gpt-5-6-sol-xhigh',
   'claude-gpt-6-2-sol-high', 'claude-gpt-6-2-sol-max', 'claude-gpt-6-2-sol-xhigh',
   'claude-gpt-6-3-astra-high', 'claude-gpt-6-3-astra-low', 'claude-gpt-6-3-astra-max',
@@ -15,7 +15,7 @@ const ALIASES = [
 ]
 const DEFAULTS = {
   rounds: 3,
-  opus: ['fable-xhigh', 'claude-deepseek-flash'],
+  opus: ['fable-xhigh', 'claude-deepseek-flash-high'],
   gpt: ['claude-gpt-6-2-sol-high', 'sonnet-high'],
   lastcheck: 'claude-gpt-6-2-sol-high',
 }
@@ -23,7 +23,7 @@ const run = (...argv) => resolveLoop(parseLoopArgs(argv, DEFAULTS), ALIASES)
 const SCRIPT = `${import.meta.dir}/review-loop-models.mjs`
 
 const FABLE_XHIGH = { type: 'trinity:reviewer', model: 'fable', effort: 'xhigh', label: 'fable-xhigh' }
-const DEEPSEEK = { type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash', label: 'deepseek-flash' }
+const DEEPSEEK = { type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash-high', label: 'deepseek-flash-high' }
 const SOL_HIGH = { type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-high', label: 'gpt-6-2-sol-high' }
 const SONNET_HIGH = { type: 'trinity:reviewer', model: 'sonnet', effort: 'high', label: 'sonnet-high' }
 
@@ -65,9 +65,10 @@ test('senza verify resta quello predefinito della review', () => {
 })
 
 test("l'effort su un modello senza livelli si ignora, con un avviso", () => {
-  const out = run('ICH-1', 'model=fable-high,deepseek-low')
-  expect(out.opus.verify).toEqual(DEEPSEEK)
-  expect(out.warnings).toEqual(['deepseek-flash non ha livelli di effort: "-low" ignorato'])
+  const out = run('ICH-1', 'model=fable-high,gemini-low')
+  expect(out.opus.verify.model).toBe('claude-gemini-4-neon')
+  expect(out.warnings).toEqual(['gemini-4-neon non ha livelli di effort: "-low" ignorato'])
+  expect(run('ICH-1', 'model=fable-high,deepseek-low').opus.verify.model).toBe('claude-deepseek-flash-low')
 })
 
 test('round da 1 a 5', () => {
@@ -104,7 +105,7 @@ test('proxy irraggiungibile: i default passano con un avviso, i nomi brevi no', 
   const out = resolveLoop(parseLoopArgs(['ICH-1'], DEFAULTS), null)
   expect(out.gpt.reviewer).toEqual(SOL_HIGH)
   expect(out.warnings).toEqual([
-    'proxy LiteLLM non raggiungibile: alias claude-deepseek-flash non verificato',
+    'proxy LiteLLM non raggiungibile: alias claude-deepseek-flash-high non verificato',
     'proxy LiteLLM non raggiungibile: alias claude-gpt-6-2-sol-high non verificato',
   ])
   expect(() => resolveLoop(parseLoopArgs(['ICH-1', 'lastcheck=gpt-astra-max'], DEFAULTS), null)).toThrow('proxy LiteLLM non raggiungibile')

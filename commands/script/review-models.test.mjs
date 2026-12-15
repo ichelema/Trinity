@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
 import { parseArgs, resolve } from './review-models.mjs'
 
-// Gli alias del proxy LiteLLM al 2026-12-13, già senza gli alias Claude dei launcher.
+// Gli alias del proxy LiteLLM al 2026-12-15, già senza gli alias Claude dei launcher.
 const ALIASES = [
-  'claude-deepseek-flash', 'claude-gemini-4-neon',
+  'claude-deepseek-flash-high', 'claude-deepseek-flash-low', 'claude-deepseek-flash-max', 'claude-gemini-4-neon',
   'claude-gpt-5-6-sol-high', 'claude-gpt-5-6-sol-max', 'claude-gpt-5-6-sol-xhigh',
   'claude-gpt-6-2-sol-high', 'claude-gpt-6-2-sol-max', 'claude-gpt-6-2-sol-xhigh',
   'claude-gpt-6-3-astra-high', 'claude-gpt-6-3-astra-low', 'claude-gpt-6-3-astra-max',
@@ -28,23 +28,29 @@ test('nomi brevi LiteLLM: vince la versione più recente', () => {
   const out = run('ICH-1', 'ICH-2', 'model=gpt-sol-max', 'verify=deepseek')
   expect(out.issues).toEqual(['ICH-1', 'ICH-2'])
   expect(out.reviewer).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-gpt-6-2-sol-max', label: 'gpt-6-2-sol-max' })
-  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash', label: 'deepseek-flash' })
-  expect(out.mode).toBe('gpt-6-2-sol-max/deepseek-flash')
+  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash-high', label: 'deepseek-flash-high' })
+  expect(out.mode).toBe('gpt-6-2-sol-max/deepseek-flash-high')
   expect(out.warnings).toBeUndefined()
   const verify = spec => run('ICH-1', 'model=fable-high', `verify=${spec}`).verify.model
   expect(verify('gpt-5-sol')).toBe('claude-gpt-5-6-sol-high')
-  expect(verify('deep-seek')).toBe('claude-deepseek-flash')
+  expect(verify('deep-seek')).toBe('claude-deepseek-flash-high')
   expect(verify('astra-ultra')).toBe('claude-gpt-6-3-astra-ultra')
   expect(verify('claude-gpt-6-luna-low')).toBe('claude-gpt-6-luna-low')
 })
 
 test('un modello senza livelli ignora l\'effort indicato', () => {
-  const out = run('ICH-1', 'model=fable-high', 'verify=deep-seek-low')
-  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-deepseek-flash', label: 'deepseek-flash' })
-  expect(out.mode).toBe('fable-high/deepseek-flash')
-  expect(out.warnings).toEqual(['deepseek-flash non ha livelli di effort: "-low" ignorato'])
+  const out = run('ICH-1', 'model=fable-high', 'verify=gemini-low')
+  expect(out.verify).toEqual({ type: 'litellm-bridge:reviewer', model: 'claude-gemini-4-neon', label: 'gemini-4-neon' })
+  expect(out.mode).toBe('fable-high/gemini-4-neon')
+  expect(out.warnings).toEqual(['gemini-4-neon non ha livelli di effort: "-low" ignorato'])
   expect(run('ICH-1', 'model=gemini-max', 'verify=sonnet').reviewer.model).toBe('claude-gemini-4-neon')
-  expect(run('ICH-1', 'model=fable-high', 'verify=claude-deepseek-flash-xhigh').verify.model).toBe('claude-deepseek-flash')
+})
+
+test('DeepSeek Flash ha i livelli low, high, max', () => {
+  const verify = spec => run('ICH-1', 'model=fable-high', `verify=${spec}`).verify.model
+  expect(verify('deep-seek-low')).toBe('claude-deepseek-flash-low')
+  expect(verify('deepseek-max')).toBe('claude-deepseek-flash-max')
+  expect(() => verify('claude-deepseek-flash-xhigh')).toThrow('deepseek-flash ha i livelli low, high, max')
 })
 
 test('i modelli Claude vanno al tool Agent e non chiedono il proxy', () => {
@@ -95,7 +101,7 @@ test('argomenti non validi', () => {
 test('since= limita la review ai commit dei fix', () => {
   const out = run('ICH-1', 'model=fable-high', 'verify=deepseek', 'since=7371D9E')
   expect(out.since).toBe('7371d9e')
-  expect(out.mode).toBe('fable-high/deepseek-flash+fix')
+  expect(out.mode).toBe('fable-high/deepseek-flash-high+fix')
   const full = 'cd945436a1cac5d290b51fa720d4f605c709d87f'
   expect(run('ICH-1', 'model=fable-high', 'verify=sonnet', `since=${full}`).since).toBe(full)
   expect('since' in run('ICH-1', 'model=fable-high', 'verify=sonnet')).toBe(false)

@@ -31,7 +31,7 @@ I token sono:
   Un modello Claude si scrive `<fable|opus|sonnet|haiku>-<effort>` (es. `sonnet-low`) e gira
   direttamente, senza LiteLLM. Gli altri sono alias del proxy LiteLLM, anche abbreviati (es.
   `gpt-sol-max`, `astra-ultra`, `deepseek`). Senza effort vale `high`; i modelli senza livelli di
-  effort (DeepSeek Flash, Gemini Neon) ignorano quello indicato;
+  effort (Gemini Neon) ignorano quello indicato;
 - `since=<sha>`, facoltativo: lo SHA recensito dalla review precedente della stessa PR. Con
   `since=` la review è mirata: legge solo i commit dei fix, `<sha>..HEAD`.
 
