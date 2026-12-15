@@ -1,11 +1,12 @@
 ---
 name: implementer
 description: >-
-  Usalo per implementare un piano già approvato che lascia aperte scelte locali — logica non banale
-  su più file, struttura interna, casi limite. Gira sul modello della sessione. Non per design o
-  trade-off (quelli vanno a deep-reasoner) né per una soluzione già decisa senza scelte aperte
-  (quella va a fast-worker).
+  Usalo per implementare un piano già approvato (o una sua unità coerente di codice e relativi
+  test) — logica non banale su più file, struttura interna, casi limite e scelte locali aperte.
+  Non per design o trade-off (quelli vanno a deep-reasoner) né per piccoli edit meccanici o
+  puntuali già definiti (quelli vanno a fast-worker).
 model: inherit
+litellm-model: claude-deepseek-flash-max
 effort: high
 disallowedTools: mcp__hindsight__*, Agent
 color: blue
