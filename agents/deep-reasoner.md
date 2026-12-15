@@ -8,7 +8,7 @@ model: fable
 # litellm-model: claude-gemini-4-neon
 litellm-model: claude-gpt-6-2-sol-xhigh
 effort: xhigh
-disallowedTools: mcp__hindsight__*
+tools: Read, Write, Edit, Bash, Grep, Glob, Skill, Agent, ToolSearch, WebFetch, WebSearch, mcp__context7__resolve-library-id, mcp__context7__query-docs
 color: purple
 ---
 # deep-reasoner
