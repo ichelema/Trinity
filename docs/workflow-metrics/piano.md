@@ -251,7 +251,7 @@ Regole per assegnare le righe di un transcript a una PR, come le applica lo scri
   di attesa dell'utente resta fuori.
 - `review.reviewers` elenca i subagenti di primo livello con `reviewer` nel tipo, lanciati nelle
   fasi `3_independent-review` e `4_review-fix-loop`.
-- Le righe `workflow-metrics` (formato in `commands/workflow/metrics-line.md`) si leggono dal testo
+- Le righe `workflow-metrics` (formato in `commands/metrics-line.md`) si leggono dal testo
   dell'assistente. Una riga vale solo nel tratto del command che nomina nel campo `command`: una
   riga d'esempio scritta in un altro tratto non conta. `effort_estimate` è l'ultima riga valida di
   `1_create-worktree`; `review.rounds` ha le righe di `3_independent-review` e
@@ -303,7 +303,7 @@ progetto. Nessun command cambia.
 
 **Passi.**
 
-1. Fissa il formato della riga in un solo posto: `commands/workflow/metrics-line.md`, una riga che
+1. Fissa il formato della riga in un solo posto: `commands/metrics-line.md`, una riga che
    comincia con `workflow-metrics:` seguita da un oggetto JSON.
 2. `1_create-worktree` scrive la riga con l'effort stimato.
 3. `3_independent-review` scrive la riga con: modello del reviewer, modo, verdetto, finding per

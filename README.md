@@ -85,7 +85,7 @@ Eventi registrati dal plugin:
 | Evento | Matcher | Comandi |
 |---|---|---|
 | `SessionStart` | — | attende il server Hindsight sulla VPS (apre il tunnel SSH se `HINDSIGHT_SSH_TUNNEL` è impostata) · **inietta `core-behavior.md`** · **inietta `CLAUDE_<MODELLO>.md`** (§4.1) · inietta mental model · **cattura il modello** (`capture-model.sh`, §3.1) |
-| `UserPromptSubmit` | — | skill-eval · Hindsight **recall** (che prima consuma il consenso e valuta per il retain il turno precedente: gate → POST o domanda) · failcheck |
+| `UserPromptSubmit` | — | Hindsight **recall** (che prima consuma il consenso e valuta per il retain il turno precedente: gate → POST o domanda) · failcheck |
 | `PostToolUse` | `mcp__plugin_trinity_excalidraw__export_scene` | esporta canvas Excalidraw → vault Obsidian (inattivo finché il server `excalidraw` è disattivato) |
 | `Stop` | — | suono di fine |
 | `MessageDisplay` | — | **riscrittura in italiano semplice** (`gate.sh` → `rewrite.sh`, §3.1) |
@@ -104,9 +104,14 @@ Esempio — un hook del plugin (da `hooks/hooks.json`):
 Gli script `.sh`/`.py`/`.rb` referenziati stanno in `hooks/` e `hooks/hindsight/`; risolvono i propri 
 fratelli relativamente alla loro posizione, quindi il plugin è rilocabile.
 
-### Caricamento skill via skill-eval
+### Caricamento skill via skill-eval (non attivo)
 
-A ogni prompt l'hook `UserPromptSubmit` esegue **`perl hooks/skill-eval/skill-eval.pl`**, un motore 
+> **Stato:** dal 2026-10-05 (commit `e2d51de`) nessun hook avvia skill-eval: lo sostituisce la mod
+> `jev-skill-suggestion`. Il motore e le regole restano in `hooks/skill-eval/`, ma
+> `skill-rules.json` non è più allineato alle skill presenti. Il resto della sezione descrive il
+> motore com'era quando `hooks/hooks.json` lo collegava.
+
+A ogni prompt l'hook `UserPromptSubmit` eseguiva **`perl hooks/skill-eval/skill-eval.pl`**, un motore 
 Perl con zero dipendenze (regex native + `JSON::PP` core). Il motore analizza il testo del prompt e, se trova corrispondenze 
 sufficienti, inietta nel contesto del modello un blocco `Skills matched for this prompt` con le skill 
 più rilevanti — così Claude sa quali skill caricare senza che l'utente debba invocarle a mano.
@@ -292,7 +297,7 @@ Linux o con modelli senza file è un no-op.
 ## 5. Skill incluse
 
 In `skills/` (11 attive; `excalidraw-skill` è disattivata, file `SKILL.md.disabled`), attivate per
-rilevanza dall'hook skill-eval o a richiesta:
+rilevanza (dalla mod `jev-skill-suggestion`, che ha sostituito l'hook skill-eval) o a richiesta:
 
 | Skill | Uso |
 |---|---|
@@ -1218,7 +1223,7 @@ Con questi tre pezzi a posto l'avvio è un comando solo:
 
 **`callbacks.py` — perché è necessario per il recall Hindsight.**
 
-Quando un hook `UserPromptSubmit` (hindsight-recall, skill-eval) ha qualcosa da dire al modello,
+Quando un hook `UserPromptSubmit` (hindsight-recall) ha qualcosa da dire al modello,
 stampa un JSON con `additionalContext`. Claude Code prende quel testo e lo inserisce nella
 request come messaggio **`role:system` inline**, mescolato tra i messaggi `user`/`assistant`:
 
@@ -1257,7 +1262,7 @@ request.messages = [user, system,        request.messages = [user, assistant,
 ```
 
 ChatGPT accetta `instructions` come campo nativo per il contesto di sistema. Con questo fix
-recall Hindsight, skill-eval e qualsiasi altro `additionalContext` degli hook arrivano
+recall Hindsight e qualsiasi altro `additionalContext` degli hook arrivano
 correttamente al modello.
 
 > **Dettaglio:** nel pre-call hook il campo `model` è ancora l'**alias** LiteLLM
@@ -1321,7 +1326,7 @@ Trinity/
 ├── skills/                  8 skill attive
 ├── hooks/
 │   ├── hooks.json           registrazione hook (sostituisce "hooks" di settings.json)
-│   ├── skill-eval/          suggerimento skill (skill-eval.pl + skill-rules.json/schema)
+│   ├── skill-eval/          suggerimento skill (skill-eval.pl + skill-rules.json/schema), non collegato a hooks.json
 │   ├── bin/                  script helper: inject-*.sh, play-sound.sh, windows-toast.*
 │   └── hindsight/           recall, retain, ensure-up (tunnel verso la VPS), failcheck, mental model, lib, mcp (shim per-progetto), ops, tools
 │       └── benchmark/       benchmark embedding/reranker/recall (sviluppo)

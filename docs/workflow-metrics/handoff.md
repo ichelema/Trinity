@@ -13,7 +13,7 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   corretti. La regola «sottoinsieme» (commit `2393984`) è arrivata dopo la review e nessun
   reviewer l'ha letta.
 - Fase 2 (ICH-616): PR #106 mergiata il 2026-11-30 (`4a1ac29`). Formato in
-  `commands/workflow/metrics-line.md`, 11 test verdi. La review (`3_independent-review` soft) ha
+  `commands/metrics-line.md`, 11 test verdi. La review (`3_independent-review` soft) ha
   dato 2 finding, tutti corretti. Issue chiusa a mano in Done il 2026-11-30, su richiesta
   dell'utente. Il criterio «review vera» è verificato il 2026-11-30: il record della PR #107 ha in
   `review.rounds` la riga della sua `3_independent-review`, e `effort_estimate` è `Medium`.
@@ -51,7 +51,7 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   [piano.md](piano.md), «Record»; 16 test verdi in `test_workflow_metrics.py`. I record già salvati
   restano con le regole vecchie.
 - 2026-12-09: la riga dei reviewer ha il campo `by_severity`, i finding divisi per severità ed
-  esito (`commands/workflow/metrics-line.md`, commit `58bebde`). Lo script non è cambiato: copia
+  esito (`commands/metrics-line.md`, commit `58bebde`). Lo script non è cambiato: copia
   l'oggetto del reviewer così com'è. I record già salvati dei 6 progetti hanno ricevuto il campo
   dove si poteva ricostruire senza dubbi, dai totali o dalla tabella dei finding nel transcript: 99
   reviewer su 130. Restano senza i 15 senza conteggi, 2 con totali incoerenti nella riga
@@ -70,7 +70,7 @@ fatti controllati e le fasi sono in [piano.md](piano.md).
   `test_workflow_metrics.py`). I record delle 9 PR toccate sono stati rigenerati: hindsight-mod
   #58, #61, #63, #64; notcursesruby #60, #65, #66; ratacharm #37, #41.
 - 2026-12-09: la riga dei reviewer ha il campo `triage`, l'esito finale di ogni finding per
-  severità: `fixed`, `deferred`, `discarded`, `open` (`commands/workflow/metrics-line.md`).
+  severità: `fixed`, `deferred`, `discarded`, `open` (`commands/metrics-line.md`).
   `3_independent-review` scrive la riga due volte: alla fine del report con `triage` `null`, e
   dopo i fix o il rifiuto dell'utente con `triage` compilato; nel record resta l'ultima, perché la
   risposta alla domanda sui fix è il risultato di un tool e non chiude il command.
