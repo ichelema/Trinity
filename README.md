@@ -309,6 +309,10 @@ rilevanza (dalla mod `jev-skill-suggestion`, che ha sostituito l'hook skill-eval
 | `chezmoi` | gestione dei dotfile con chezmoi (template, script, cifratura, multi-macchina) |
 | `linear` | API GraphQL di Linear tramite la CLI `scripts/linear.py` |
 | `readme` | scrive o riscrive il README di un progetto in stile essenziale (antirez): poche sezioni, comandi controllati sul codice |
+| `adhd` | ideazione divergente in parallelo: più rami isolati con cornici cognitive diverse, poi punteggio, raggruppamento e approfondimento dei migliori; parte solo su invocazione dell'utente |
+| `deep-research` | ricerca approfondita su più fonti con report finale citato (revisioni della letteratura, confronti tra tecnologie, analisi di mercato o di dati) |
+| `mcp-debugger` | debug passo-passo (breakpoint, stack trace, variabili, espressioni) tramite il server MCP `debugger` (§7) |
+| `terminal-browser` | browser reale nel terminale: apre una pagina in uno split accanto alla conversazione e pilota la tab aperta (snapshot, click, fill, eval) |
 
 ---
 
