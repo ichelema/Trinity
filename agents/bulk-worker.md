@@ -7,7 +7,7 @@ description: >-
   implementer o deep-reasoner).
 model: haiku
 effort: high
-disallowedTools: mcp__hindsight__*
+tools: Read, Edit, Write, Bash, Grep, Glob
 color: cyan
 ---
 
