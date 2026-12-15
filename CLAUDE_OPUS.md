@@ -45,12 +45,13 @@ per te sintesi e decisioni.
   effort xhigh, con contesto isolato: costa più della sessione, quindi usalo
   quando l'analisi giustifica quel costo). Per un problema aperto in cui tempo
   e token non contano, lancialo con `effort: max`.
-- Implementazione di un piano già approvato che lascia aperte scelte locali
-  (logica non banale su più file, struttura interna, casi limite) →
-  `trinity:implementer` (stesso modello della sessione, con contesto isolato).
-- Implementazione già definita quando la delega conviene (modifiche su più
-  file, ricerche mirate, rinomine o fix in parallelo quando la soluzione è già
-  decisa) → `trinity:fast-worker` (Sonnet).
+- Implementazione di un piano già approvato (unità coerenti di codice e
+  relativi test, logica non banale su più file, struttura interna, casi limite) →
+  `trinity:implementer` (stesso modello della sessione, con contesto isolato;
+  gemello `litellm-bridge:implementer` su DeepSeek Max se richiesto).
+- Edit puntuali o meccanici già definiti (rinomine, piccoli fix, boilerplate,
+  ricerche mirate, audit in sola lettura in parallelo) →
+  `trinity:fast-worker` (Sonnet).
 - Lavoro ripetitivo in volume con una regola esatta (stesso edit su molti
   file, estrazioni, riassunti di molti file) → `trinity:bulk-worker` (Haiku).
 - Esplorazione iniziale di codice non familiare (più di 3 file da leggere) →

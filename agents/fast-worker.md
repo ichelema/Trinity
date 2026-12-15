@@ -1,9 +1,9 @@
 ---
 name: fast-worker
 description: >-
-  Usalo per lavoro di implementazione già definito — edit puntuali, rinomine, fix, boilerplate,
-  formattazione, ricerche mirate, e anche modifiche su più file quando la soluzione è già decisa.
-  Non per un piano che lascia aperte scelte locali (quello va a implementer) né per design o
+  Usalo per edit puntuali o meccanici già definiti — rinomine, piccoli fix, boilerplate,
+  formattazione, ricerche mirate e verifiche/audit in sola lettura in parallelo. Non per unità
+  coerenti di un piano approvato (codice e relativi test vanno a implementer) né per design o
   decisioni architetturali (quelli vanno a deep-reasoner).
 model: sonnet
 effort: high

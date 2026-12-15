@@ -99,11 +99,12 @@ Mantieni il tuo contesto snello.
 
 - Tieni su di te analisi, design e decisioni complesse.
 - Fasi ad alto ragionamento  -> delega a `trinity:deep-reasoner` (claude-gpt-6-2-sol-xhigh)
-- Implementazione di un piano già approvato che lascia aperte scelte locali
-  (logica non banale su più file, struttura interna, casi limite)
-                             -> delega a `trinity:implementer` (modello della sessione)
-- Implementazione già definita (edit puntuali, rinomine, fix, ricerche mirate,
-  anche modifiche su più file quando la soluzione è già decisa)
+- Implementazione di un piano già approvato (unità coerenti di codice e
+  relativi test, logica non banale su più file, struttura interna, casi limite)
+                             -> delega a `trinity:implementer` (modello della sessione;
+                                `litellm-bridge:implementer` se richiesto)
+- Edit puntuali o meccanici già definiti (rinomine, piccoli fix, boilerplate,
+  ricerche mirate, audit in sola lettura in parallelo)
                              -> delega a `trinity:fast-worker` (claude-gpt-6-2-sol-high)
 - Lavoro ripetitivo in volume (stesso edit su molti file con regola esatta,
   estrazioni, riassunti)     -> delega a `trinity:bulk-worker` (claude-gpt-6-luna-high)
