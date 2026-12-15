@@ -7,7 +7,7 @@ description: >-
   decisioni architetturali (quelli vanno a deep-reasoner).
 model: sonnet
 effort: high
-disallowedTools: mcp__hindsight__*
+tools: Read, Edit, Write, Bash, Grep, Glob
 color: green
 ---
 
