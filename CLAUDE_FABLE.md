@@ -109,6 +109,9 @@ per te sintesi e decisioni.
   (es. `[litellm-model: claude-gpt-6-3-astra-max]`); se l'utente non indica
   l'effort, aggiungi comunque quello di default dell'agente (`-xhigh`, oppure
   `-high` per il reviewer, es. `[litellm-model: claude-gpt-6-3-astra-xhigh]`).
+  Se il modello non ha quel livello usa il più vicino verso l'alto: DeepSeek
+  Flash e Kimi hanno solo `-low`, `-high` e `-max` (`-xhigh` diventa `-max`),
+  Gemini Neon non ha suffisso (`claude-gemini-4-neon`).
   Mai chiamare LiteLLM direttamente al posto dell'agente.
 
 ### Handoff
