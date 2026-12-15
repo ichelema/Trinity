@@ -1323,7 +1323,7 @@ Trinity/
 ├── .mcp.json                server MCP (playwright, ticktick, obsidian; excalidraw disattivato — hindsight a scope user, §7)
 ├── mise.toml                env + task (servizio Hindsight della VPS, Control Plane, backup, benchmark, check)
 ├── commands/                slash command (/trinity:*)
-├── skills/                  8 skill attive
+├── skills/                  11 skill attive, più le 14 di mattpocock-skills/
 ├── hooks/
 │   ├── hooks.json           registrazione hook (sostituisce "hooks" di settings.json)
 │   ├── skill-eval/          suggerimento skill (skill-eval.pl + skill-rules.json/schema), non collegato a hooks.json
