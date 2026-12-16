@@ -126,8 +126,7 @@ usarli.
   voluminosi di build/test/install se non servono alla diagnosi.
 <!-- OS:linux -->
 - Per cercare nei file usa `ugrep` (contenuto, anche per filtrare in pipeline) e `bfs` (nomi e
-  percorsi) in Bash, al posto dei tool Grep e Glob (sovrascrive la preferenza di default per
-  Grep/Glob).
+  percorsi) in Bash.
 <!-- /OS:linux -->
 <!-- OS:windows -->
 - Per cercare nei file usa i tool Grep e Glob; in Bash usa `grep` (anche per filtrare in pipeline)

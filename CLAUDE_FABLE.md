@@ -7,12 +7,9 @@ decisioni complesse.
 - Se il piano non c'è e il task non è banale, mostralo e attendi conferma prima
   di eseguire (in modalità *Esecuzione autonoma* procedi subito dopo averlo
   definito).
-- Per i task in più parti tieni una checklist con lo strumento dei task e
-  aggiornala mentre procedi.
 
 ## Agisci con ciò che hai
 
-- Quando hai abbastanza informazioni per agire, agisci.
 - Non ricavare di nuovo fatti già stabiliti nella conversazione.
 - Non rimettere in discussione una decisione che l'utente ha già preso.
 
@@ -100,8 +97,7 @@ per te sintesi e decisioni.
 - Analisi o ottimizzazione delle prestazioni chiesta dall'utente (latenza,
   throughput, memoria, con misure prima e dopo) →
   `trinity:performance-optimizer` (eredita il modello della sessione).
-- Modello non-Claude → agenti `litellm-bridge:*` (gemelli degli agenti Trinity
-  via LiteLLM, stesso prompt, GPT di default): usali solo quando il command o
+- Modello non-Claude → agenti `litellm-bridge:*`: usali solo quando il command o
   l'utente chiede un modello non-Claude (review indipendente, secondo parere),
   mai in automatico. Se l'utente chiede un modello o effort specifico (es.
   «con astra max»), inserisci nel prompt la riga

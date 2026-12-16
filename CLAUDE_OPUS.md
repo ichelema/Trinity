@@ -7,8 +7,6 @@ decisioni complesse.
 - Se il piano non c'è e il task non è banale, mostralo e attendi conferma prima
   di eseguire (in modalità *Esecuzione autonoma* procedi subito dopo averlo
   definito).
-- Per i task in più parti tieni una checklist con lo strumento dei task e
-  aggiornala mentre procedi.
 
 ## Quando fermarti
 
