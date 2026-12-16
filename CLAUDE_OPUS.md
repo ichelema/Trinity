@@ -57,8 +57,7 @@ per te sintesi e decisioni.
 - Analisi o ottimizzazione delle prestazioni chiesta dall'utente (latenza,
   throughput, memoria, con misure prima e dopo) →
   `trinity:performance-optimizer` (stesso modello della sessione).
-- Modello non-Claude → agenti `litellm-bridge:*` (gemelli degli agenti Trinity
-  via LiteLLM, stesso prompt, GPT di default): usali solo quando il command o
+- Modello non-Claude → agenti `litellm-bridge:*`: usali solo quando il command o
   l'utente chiede un modello non-Claude (review indipendente, secondo parere),
   mai in automatico. Se l'utente chiede un modello o effort specifico (es.
   «con astra max»), inserisci nel prompt la riga
