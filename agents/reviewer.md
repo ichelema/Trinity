@@ -9,6 +9,7 @@ model: opus
 litellm-model: claude-gpt-6-2-sol-high
 effort: high
 tools: Read, Write, Grep, Glob, Bash, Skill, Agent, mcp__context7__resolve-library-id, mcp__context7__query-docs
+skills-allowed: trinity:linear, context7*, @progetto
 color: red
 ---
 # reviewer
