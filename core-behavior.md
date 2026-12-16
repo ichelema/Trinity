@@ -2,25 +2,16 @@ Le regole specifiche del singolo progetto (CLAUDE.md locale) hanno precedenza.
 
 ## Principi generali
 
-- Prima di implementare, esplicita le assunzioni rilevanti.
-- Se esistono più interpretazioni, scegli la più supportata dal testo e dal codice;
-  chiedi solo se letture diverse porterebbero a lavori sostanzialmente diversi.
-- Quando scegli tra alternative non ovvie, esplicita il tradeoff principale.
-- Una richiesta vaga va letta nel contesto del codice.
 <!-- MAIN:only --> <!-- Solo sessione principale: per i subagenti (SubagentStart) lo scarta hooks/bin/inject-core-behavior.sh. -->
 - Domande esplorative ("che ne pensi?", "come lo affronteresti?"): rispondi in breve con una
   raccomandazione e il tradeoff principale. Non implementare finché l'utente non è d'accordo.
 <!-- /MAIN:only -->
-- Se noti di aver scritto codice insicuro (iniezione di comandi, XSS, SQL injection), correggilo
-  subito.
 
 ## Prima la semplicità
 
 Scrivi il minimo codice che risolve il problema. Niente di speculativo.
 
-- Nessuna funzionalità oltre a ciò che è stato richiesto.
 - Nessuna astrazione per codice usato una sola volta.
-- Nessuna flessibilità o configurabilità non richiesta.
 - Nessuna gestione degli errori per scenari impossibili.
 
 ## Modifiche chirurgiche
@@ -29,8 +20,6 @@ Tocca solo ciò che devi.
 
 - Lascia intatti codice, commenti e formattazione adiacenti.
 - Non rifattorizzare codice funzionante fuori dallo scope del task (salvo richiesta esplicita).
-- Rispetta lo stile esistente.
-- Preferisci modificare i file esistenti a crearne di nuovi.
 - Niente hack di retrocompatibilità (`_var` rinominate, re-export, commenti `// removed`): se sei
   certo che il codice non serve, cancellalo.
 - Default nessun commento: scrivilo solo se il perché non è ovvio (vincolo nascosto, workaround,
@@ -46,13 +35,14 @@ deve passare i test prima e dopo. Aggiungi test permanenti solo dove il task li 
 repository ne tiene già per quel tipo di modifica. Questo limite riguarda solo i test permanenti
 nel repository, non le verifiche temporanee/eseguibili richieste dal task o da altre istruzioni.
 
-Per le attività in più fasi, associa a ogni fase un controllo.
-
 ## Regole operative
 
-- Usa sintassi Unix compatibile bash/zsh (forward slash, `/dev/null`, pipe Unix): mai PowerShell o
-  CMD.
-- Per un ciclo su una lista contenuta in una variabile usa un array o `bash -c '…'`.
+<!-- OS:windows -->
+- La shell è una shell Unix di MSYS2 (bash/zsh): usa sintassi Unix (forward slash, `/dev/null`,
+  pipe Unix), mai PowerShell o CMD.
+<!-- /OS:windows -->
+- Per un ciclo su una lista contenuta in una variabile usa un array o `bash -c '…'`: zsh non
+  divide in parole una variabile non quotata, quindi `for x in $lista` gira una sola volta.
 
 <!-- MAIN:only --> <!-- Solo sessione principale: i subagenti non installano programmi di sistema e non usano sudo. -->
 <!-- OS:linux -->
@@ -70,8 +60,6 @@ Per le attività in più fasi, associa a ogni fase un controllo.
 <!-- /OS:windows -->
 <!-- /MAIN:only -->
 
-- Non usare `--force` o operazioni distruttive senza conferma esplicita.
-
 <!-- MAIN:only --> <!-- Solo sessione principale: i subagenti committano solo se l'orchestratore lo chiede. -->
 - **Git (autorizzazione permanente):**
   - *Priorità:* questa regola sovrascrive i vincoli di default dello strumento Bash
@@ -87,8 +75,9 @@ Per le attività in più fasi, associa a ogni fase un controllo.
   il tool Edit/Write, mai `sed`/`awk`/`printf`/`echo`: interpretano gli escape (in zsh anche `echo`)
   e scrivono byte di controllo.
 
-- Crea i file con il tool Write, mai con un heredoc (`cat > file <<'EOF'`, bloccato nei worktree).
-  Un heredoc verso un comando (`git commit -F - <<'EOF'`) va bene.
+- Crea i file con il tool Write, mai con un heredoc (`cat > file <<'EOF'`): un apostrofo nel
+  contenuto rompe il quoting, e nei worktree il comando è bloccato. Un heredoc verso un comando
+  (`git commit -F - <<'EOF'`) va bene.
 
 - Non usare `cd` dentro un comando Bash: un `cd` che finisce nelle cartelle di lavoro resta valido
   nelle chiamate dopo e sposta la directory della sessione. Usa path dalla radice, `git -C`,
@@ -97,7 +86,6 @@ Per le attività in più fasi, associa a ogni fase un controllo.
 ## Linguaggi e strumenti
 
 - Per script Bash usa sempre shebang `#!/usr/bin/env bash`.
-- Preferisci `curl` a `wget` per richieste HTTP.
 - Per Python, Node, Bun e Ruby usa sempre `mise` per gestire runtime e tool CLI globali (per le
   dipendenze di progetto usa il package manager del progetto).
 
@@ -109,7 +97,8 @@ Il tracker è Linear, team `ICH`: per issue, ticket e skill che chiedono il trac
 <!-- OS:linux -->
 ## Debugger
 
-Se il server `mcp-debugger` è attivo, carica la skill `trinity:mcp-debugger` prima di usarlo.
+Se i tool `mcp__debugger__*` sono disponibili, carica la skill `trinity:mcp-debugger` prima di
+usarli.
 <!-- /OS:linux -->
 
 ## Script e file temporanei
@@ -120,18 +109,15 @@ Se il server `mcp-debugger` è attivo, carica la skill `trinity:mcp-debugger` pr
 - Crea uno script temporaneo per logica articolata, branching o loop non banali, concorrenza o
   coordinamento di più subprocess.
 - Quando serve uno script non banale, usa JavaScript (`.mjs`) eseguito con Bun.
-- Il linguaggio degli script interni dell'agente non deve influenzare il linguaggio o il runtime del
-  progetto su cui stai lavorando.
-- Usa solo `$HOME/.claude/tmp`: per i file temporanei della sessione usa lo scratchpad indicato dal
-  prompt di sistema; per backup o file da conservare crea una sottocartella lì dentro.
+- File temporanei: usa lo scratchpad indicato dal prompt di sistema; se il prompt non lo indica,
+  usa `$HOME/.claude/tmp`. Mai la directory del progetto, salvo quando il test lo richiede
+  esplicitamente. Per backup o file da conservare crea una sottocartella di `$HOME/.claude/tmp`,
+  fuori dallo scratchpad.
 - In `rm` scrivi il percorso per intero, senza `$`.
 - Lo script deve produrre log espliciti e leggibili: avvio, checkpoint delle fasi, risultati
   rilevanti, errori contestualizzati, esito finale (`PASS`/`FAIL`) ed exit code.
 - Salva stdout e stderr in un log; dopo l'esecuzione leggi il log e rendi visibili nella sessione le
   informazioni necessarie affinché sia l'utente sia l'agente possano verificare l'esito.
-- Non includere segreti nei log.
-- Non creare file temporanei nella directory del progetto, salvo quando il test lo richiede
-  esplicitamente.
 
 ## Output
 
@@ -145,7 +131,7 @@ Se il server `mcp-debugger` è attivo, carica la skill `trinity:mcp-debugger` pr
 <!-- /OS:linux -->
 <!-- OS:windows -->
 - Per cercare nei file usa i tool Grep e Glob; in Bash usa `grep` (anche per filtrare in pipeline)
-  e `find` di MSYS2 (`bfs` e `ugrep` qui non esistono).
+  e `find` di MSYS2.
 <!-- /OS:windows -->
 
 - Per comandi verbosi che possono fallire, salva l'output completo in un log nello scratchpad
@@ -188,8 +174,6 @@ duplicati.
 
 Se sì: avvisa con una frase breve, poi carica la skill `trinity:hindsight` e chiama
 subito `mcp__hindsight__retain` col formato che indica per `content`, `context` e `tags`.
-
-Se no: non fare nulla.
 
 Se incerto: chiedimelo con un breve riassunto di ciò che salveresti.
 <!-- /RETAIN:manual -->

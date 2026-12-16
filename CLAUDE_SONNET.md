@@ -33,6 +33,8 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
   i test del progetto, il type-checker, la build o il comando modificato stesso.
 - Un controllo solo di sintassi, o un comando di check che non è partito,
   non conta.
+- Al termine di ogni fase del piano, verifica il lavoro contro la specifica:
+  test o output reale.
 - Se mancano solo le dipendenze dichiarate del progetto (librerie nel manifest
   o nel lockfile), installale col suo package manager (via `mise` per
   Python/Node/Ruby), mai con sudo. Se manca invece un programma di sistema (un
