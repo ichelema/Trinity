@@ -5,6 +5,7 @@ description: >-
   analizzare o migliorare le prestazioni di codice esistente (latenza, throughput, memoria):
   profila, individua i colli di bottiglia e applica ottimizzazioni misurate.
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill, mcp__context7__resolve-library-id, mcp__context7__query-docs
+skills-allowed: context7*, @progetto, !*hindsight*
 model: inherit
 ---
 
