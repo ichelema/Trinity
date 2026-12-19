@@ -6,8 +6,8 @@ description: >-
   se il task lo chiede esplicitamente.
 model: fable
 # litellm-model: claude-gemini-4-neon
-litellm-model: claude-gpt-6-2-sol-xhigh
-effort: xhigh
+litellm-model: claude-gpt-6-2-sol-high
+effort: high
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill, Agent, ToolSearch, WebFetch, WebSearch, mcp__context7__resolve-library-id, mcp__context7__query-docs
 skills-allowed: trinity:linear, context7*, @progetto, !*hindsight*
 color: purple

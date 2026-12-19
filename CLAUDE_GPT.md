@@ -98,7 +98,7 @@ Tu (GPT Astra) sei l'orchestratore. Pianifica, decomponi, sintetizza.
 Mantieni il tuo contesto snello.
 
 - Tieni su di te analisi, design e decisioni complesse.
-- Fasi ad alto ragionamento  -> delega a `trinity:deep-reasoner` (claude-gpt-6-2-sol-xhigh)
+- Fasi ad alto ragionamento  -> delega a `trinity:deep-reasoner` (claude-gpt-6-2-sol-high)
 - Implementazione di un piano già approvato (unità coerenti di codice e
   relativi test, logica non banale su più file, struttura interna, casi limite)
                              -> delega a `trinity:implementer` (modello della sessione;

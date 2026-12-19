@@ -80,7 +80,7 @@ per te sintesi e decisioni.
 ### Catalogo agenti
 
 - Analisi lunghe o ad alto ragionamento → `trinity:deep-reasoner` (anch'esso
-  Fable, ma a effort xhigh: isola il contesto e ragiona più a fondo, con più
+  Fable, ma a effort high: isola il contesto e ragiona più a fondo, con più
   token; usalo quando l'analisi giustifica quel costo). Per un problema aperto
   in cui tempo e token non contano, lancialo con `effort: max`.
 - Implementazione di un piano già approvato (unità coerenti di codice e
@@ -104,7 +104,7 @@ per te sintesi e decisioni.
   `[litellm-model: <alias LiteLLM>]` includendo sempre il suffisso di effort
   (es. `[litellm-model: claude-gpt-6-3-astra-max]`); se l'utente non indica
   l'effort, aggiungi comunque quello di default dell'agente (`-xhigh`, oppure
-  `-high` per il reviewer, es. `[litellm-model: claude-gpt-6-3-astra-xhigh]`).
+  `-high` per reviewer e deep-reasoner, es. `[litellm-model: claude-gpt-6-3-astra-xhigh]`).
   Se il modello non ha quel livello usa il più vicino verso l'alto: DeepSeek
   Flash e Kimi hanno solo `-low`, `-high` e `-max` (`-xhigh` diventa `-max`),
   Gemini Neon non ha suffisso (`claude-gemini-4-neon`).

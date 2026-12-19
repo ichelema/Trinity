@@ -232,7 +232,7 @@ che il piano cita e la bozza del piano, senza le tue conclusioni sui casi: il su
 i casi che rompono gli invarianti, come nell'elenco sopra, non proporre un'implementazione.
 Passagli `effort` secondo l'effort che `1_create-worktree` ha stimato in questa sessione (riga
 «Effort» della tabella o riga `workflow-metrics`): `Low` → `medium`, `Medium` → `high`, `High` →
-nessun `effort`, cioè l'`xhigh` dell'agente. Se la stima non c'è, falla tu dalla bozza del piano
+nessun `effort`, cioè l'`high` dell'agente. Se la stima non c'è, falla tu dalla bozza del piano
 con i criteri di «Stima dell'effort» in `1_create-worktree.md`.
 Aggiungi al piano i casi che trova, oppure scrivi in una riga perché il piano li copre già.
 
