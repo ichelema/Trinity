@@ -79,6 +79,14 @@ Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/r
 seguirlo con gli argomenti `<issue-id...>`. Non creare tu il worktree di review: lo crea il
 subagente.
 
+Se il progetto affida a te il monitoraggio della CI, segui tu la run in parallelo
+alla review, inclusi eventuali rilanci. Aggiungi al prompt del reviewer:
+«La CI la segue l’orchestratore. Non interrogare né attendere GitHub Actions.
+Esegui i test locali previsti e passa lo stesso vincolo a chi fa il verify.»
+Se un check fallisce, verifica che riguardi lo SHA recensito e analizza il log.
+Se serve il reviewer, passagli solo il nome del check e l’estratto pertinente,
+senza segreti.
+
 Con `since`, aggiungi al prompt il perimetro della review mirata, come nel «Round di verifica» di
 `4_review-fix-loop.md`: «Review mirata: recensisci solo `<since>..HEAD`, i commit dei fix. Per
 ogni commit controlla se risolve il suo finding per tutta la classe, se introduce un difetto e se

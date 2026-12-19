@@ -150,6 +150,14 @@ Per ogni round:
    Nei prompt chiedi solo i test mirati a riprodurre i candidati, non la suite completa:
    quella la esegue il coordinatore, una volta per round, prima dei fix.
 
+   Se il progetto affida a te il monitoraggio della CI, segui tu la run in parallelo
+   alla review, inclusi eventuali rilanci. Aggiungi al prompt di ogni reviewer:
+   «La CI la segue l’orchestratore. Non interrogare né attendere GitHub Actions.
+   Esegui i test locali previsti e passa lo stesso vincolo a chi fa il verify.»
+   Se un check fallisce, verifica che riguardi lo SHA recensito e analizza il log.
+   Se serve il reviewer, passagli solo il nome del check e l’estratto pertinente,
+   senza segreti.
+
    Dal secondo round aggiungi a entrambi i prompt la lista degli scarti dei round precedenti (vedi
    «Triage dei finding»), uno per riga con file, simbolo o snippet e motivo, e questa istruzione:
    «Se un tuo candidato coincide con uno di questi scarti, controlla il motivo nel codice attuale:
