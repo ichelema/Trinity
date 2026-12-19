@@ -179,9 +179,8 @@ In una sessione headless non chiedere e non modificare nulla.
 
 Chiedi solo dopo aver scritto nella risposta il formato breve, con la tabella dei finding: la
 domanda non sostituisce il report. Chiedi all'utente, con il tool AskUserQuestion, se fixare i
-finding. Ripeti la tabella dei finding nel campo `question` della domanda, con le stesse colonne
-del formato breve (`#`, severità, esito, `file:riga`, problema → effetto, fix), e poi la domanda;
-non citare soltanto i numeri. Le opzioni sono «Fixa tutti i finding» (raccomandata) e «Non fixare». Con «Other»
+finding. Nella domanda cita i finding solo con i numeri della tabella (`#1`, `#2`…), senza
+descriverli. Le opzioni sono «Fixa tutti i finding» (raccomandata) e «Non fixare». Con «Other»
 l'utente può indicare i numeri dei finding da fixare. Se rifiuta, scrivi la riga finale (sotto,
 «Riga finale») e fermati.
 
