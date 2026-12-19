@@ -218,7 +218,8 @@ scrivi `(solo dalla issue)` nel motivo.
 
 Alla fine stampa esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi,
 seguita dal prossimo passo e dalla riga `workflow-metrics` con l'effort: leggi e segui
-`${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`.
+`${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md` fino a «Riga di chiusura» inclusa.
+Riusa questa sezione nei passi successivi finché è nel contesto.
 
 ```
 ┌────────────────────────┬──────────────────────────────────────────────────────────┐

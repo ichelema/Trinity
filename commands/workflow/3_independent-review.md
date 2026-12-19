@@ -108,9 +108,13 @@ se c'è, non mandargli messaggi e riporta all'utente l'ora di `resets_at`.
    `<rev-path>` e la sua riga `HEAD` è lo SHA recensito, che serve in «Fix dei finding». Se il
    worktree non esiste, salta il passo 2.
 2. Rimuovi il worktree senza `--force`: leggi e segui
-   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
+   solo le parti pertinenti di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
    `disable-model-invocation: true`, non puoi invocarlo come slash command) con `$worktree_name` =
    `review+<base-name>`. La sessione non è mai entrata in quel worktree: non serve `ExitWorktree`.
+   Leggi dall’inizio fino al passo 2 di «Rimozione» incluso. Se l’ispezione conferma
+   `detached`, salta i passi 3 e 4, «Chiusura del lavoro nel progetto» e «Metriche».
+   Mantieni «Directory orfana» se serve, «Verifica finale» e «Report finale».
+   Riusa le istruzioni già nel contesto, non gli esiti dei controlli.
    Se `.review-tmp/` è in `.gitignore`, `git worktree remove` la cancella da solo. Altrimenti
    (`git worktree remove` rifiuta il worktree per file non tracciati in `.review-tmp/`), cancella
    prima `<rev-path>/.review-tmp/` (solo se creata da questa review) e ripeti la rimozione. Scrivi `rm -rf` con il path
@@ -124,7 +128,8 @@ se c'è, non mandargli messaggi e riporta all'utente l'ora di `resets_at`.
 3. Mostra il report. In una sessione headless mostralo senza cambiarlo. Nella sessione dell'utente
    riscrivilo nel formato breve, senza cambiare verdetto, finding ed esiti.
 4. In tutti e due i casi chiudi il report con la riga `workflow-metrics`, prima della domanda sui
-   fix: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`. I conteggi
+   fix: di `${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md` leggi e segui solo «Regole»,
+   «Reviewer» e `3_independent-review`. Riusa le sezioni già nel contesto. I conteggi
    vengono dal report del subagente, non dal formato breve. In questa riga `triage` è `null`: i
    finding non sono ancora stati trattati.
 
@@ -139,9 +144,10 @@ quest'ordine:
 
 1. Il verdetto in grassetto e una frase con il motivo principale.
 2. **Cosa fai ora**: da 1 a 3 azioni numerate, ognuna aperta da un verbo all'imperativo. Metti
-   ogni comando da lanciare in un blocco di codice con il tag del linguaggio. Con `APPROVABILE` e
+   ogni comando da lanciare in un blocco di codice non indentato (a colonna 0) con il tag del
+   linguaggio, senza spazi iniziali nella riga del comando. Con `APPROVABILE` e
    nessun'altra azione, scrivi due azioni: «Fai il merge della PR» con
-   `gh pr merge "<branch>" --merge`, poi, dopo il merge,
+   `! gh pr merge "<branch>" --merge`, poi, dopo il merge,
    `/trinity:workflow:5_remove-worktree <wt-name>`. Non anticipare
    la domanda sui fix: se è l'unica azione, ometti «Cosa fai ora».
    Con `BLOCCATO`, scrivi cosa deve fornire l'utente.
@@ -173,8 +179,9 @@ In una sessione headless non chiedere e non modificare nulla.
 
 Chiedi solo dopo aver scritto nella risposta il formato breve, con la tabella dei finding: la
 domanda non sostituisce il report. Chiedi all'utente, con il tool AskUserQuestion, se fixare i
-finding. Nella domanda cita i finding solo con i numeri della tabella (`#1`, `#2`…), senza
-descriverli. Le opzioni sono «Fixa tutti i finding» (raccomandata) e «Non fixare». Con «Other»
+finding. Ripeti la tabella dei finding nel campo `question` della domanda, con le stesse colonne
+del formato breve (`#`, severità, esito, `file:riga`, problema → effetto, fix), e poi la domanda;
+non citare soltanto i numeri. Le opzioni sono «Fixa tutti i finding» (raccomandata) e «Non fixare». Con «Other»
 l'utente può indicare i numeri dei finding da fixare. Se rifiuta, scrivi la riga finale (sotto,
 «Riga finale») e fermati.
 
@@ -233,8 +240,14 @@ Per la colonna Commit segui solo la regola dei link del «Report finale» di
 `2_work-simplify.md`: SHA breve collegato al diff su Linear per i fix
 pubblicati; senza URL della review o senza push, SHA breve in testo semplice.
 Elenca ogni finding aperto con numero originale e motivo, inclusi quelli non
-selezionati, e ogni finding scartato perché non reale, con la prova. Non proporre
-il passo successivo: merge o altra review restano una scelta dell'utente.
+selezionati, e ogni finding scartato perché non reale, con la prova.
+
+Solo dopo il push riuscito di almeno un fix, prima della riga finale, mostra in un
+blocco `text` il comando facoltativo per la review mirata, senza eseguirlo:
+`/trinity:workflow:3_independent-review <issue-id...> model=<modello> verify=<modello> since=<sha>`.
+Mantieni gli ID nello stesso ordine e i valori originali di `model=` e `verify=`.
+Usa un solo `since=` con lo SHA completo recensito in questo giro, prima dei fix,
+non il vecchio `since=` né lo SHA appena pushato. Non proporre il merge.
 
 ### Riga finale
 

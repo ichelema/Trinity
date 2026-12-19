@@ -331,9 +331,9 @@ solo esiti e azioni, il resto resta nel registro. In quest'ordine:
      `file:riga` quando disponibili;
    - solo a review completata e senza `BLOCKER` o `HIGH` aperti (riga `[esito]`),
      per le PR `✓` o `⚠` (per queste ultime, dopo aver risolto le questioni), i comandi in
-     un blocco:
+     un blocco non indentato, con la riga del comando senza spazi iniziali:
      ```bash
-     gh pr merge "<branch>" --merge
+     ! gh pr merge "<branch>" --merge
      ```
      poi `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`;
    - per ogni issue `✗`, il comando della riga `[interruzione]`;

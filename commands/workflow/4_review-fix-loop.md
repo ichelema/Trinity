@@ -176,9 +176,14 @@ Per ogni round:
    Se un reviewer finisce senza report, cerca `usage_limit_reached` in fondo al suo
    `<output-file>`: se c'è, non mandargli messaggi e scrivi l'ora di `resets_at` nella segnalazione.
 4. Rimuovi i due worktree senza `--force`, leggendo e seguendo
-   `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
+   solo le parti pertinenti di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/5_remove-worktree.md` (ha
    `disable-model-invocation: true`: non puoi invocarlo come slash command), con
-   `$worktree_name` = `<review-wt-path>`. Se `.review-tmp/` è in `.gitignore`, `git worktree
+   `$worktree_name` = `<review-wt-path>`.
+   Leggi dall’inizio fino al passo 2 di «Rimozione» incluso. Se l’ispezione conferma
+   `detached`, salta i passi 3 e 4, «Chiusura del lavoro nel progetto» e «Metriche».
+   Mantieni «Directory orfana» se serve, «Verifica finale» e «Report finale».
+   Riusa le istruzioni già nel contesto, non gli esiti dei controlli.
+   Se `.review-tmp/` è in `.gitignore`, `git worktree
    remove` la cancella da solo. Altrimenti (`git worktree remove` rifiuta il worktree per file non
    tracciati in `.review-tmp/`), cancella prima `.review-tmp/` con un solo `rm -rf` e ripeti la
    rimozione. Scrivi i due path assoluti per intero, senza variabili, cicli o `$(…)`: un hook di
@@ -391,13 +396,15 @@ Indica «PR in draft» solo se lo è davvero. Ometti le sezioni vuote.
   alla issue Linear creata come `[<issue-id>](<url>)`.
 - **Trade-off:** solo se introdotti da un fix.
 
-Solo con la PR pronta, suggerisci `gh pr merge "<branch>" --merge` e, dopo il
+Solo con la PR pronta, suggerisci `! gh pr merge "<branch>" --merge` (in un blocco di codice non
+indentato, con la riga del comando senza spazi iniziali) e, dopo il
 merge, `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`.
 Chiudi con il link al commento sulla PR, se pubblicato, come `[commento sulla PR](<url>)`: lì restano i dettagli
 e i falsi positivi. Nella prosa non elencare round o worktree rimossi.
 
 Dopo il link scrivi le righe `workflow-metrics`, una per ogni round eseguito: leggi e segui
-`${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md`. Per ogni reviewer compila anche
+`${CLAUDE_PLUGIN_ROOT}/commands/metrics-line.md` solo per «Regole», «Reviewer» e
+`4_review-fix-loop`. Riusa le sezioni già nel contesto. Per ogni reviewer compila anche
 `triage`: l'esito di ognuno dei suoi finding dopo triage, fix e «Finding residui». Tieni i conteggi
 e gli esiti di ogni round mentre procedi: alla fine del loop i report dei round precedenti possono
 non essere più nel contesto.
