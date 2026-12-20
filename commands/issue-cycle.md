@@ -2,7 +2,8 @@
 description:
   Ciclo completo e senza presidio di una o più issue Linear, una dopo l'altra; per ogni issue
   worktree, implementazione fino alla PR, semplificazione, verifica, review singola o loop di review
-  e fix, pulizia dei worktree di review e commento su Linear; alla fine report. Non fa il merge.
+  e fix, pulizia dei worktree di review, auto-merge se il repository lo prevede e commento su
+  Linear; alla fine report.
 argument-hint: <review|loop> <source-branch> <issue-id...>
 disable-model-invocation: true
 ---
@@ -12,7 +13,9 @@ issue gli step di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/`. Gli step hanno
 `disable-model-invocation: true`: non puoi invocarli come slash command. Per ogni step leggi il
 file e seguilo con gli argomenti indicati qui al posto di `$ARGUMENTS`.
 
-Il merge resta all'utente: questo command non lo fa mai.
+Questo command non fa mai il merge da sé. Al massimo attiva l'auto-merge di GitHub (step 6), che fa
+il merge solo quando i check richiesti dal repository, review compresa, sono verdi. Senza auto-merge
+il merge resta all'utente.
 
 ## Gestione della sessione e del worktree
 
@@ -129,7 +132,7 @@ issue corrente:
 - [interruzione] step <N>: <motivo> — riprendi con <comando>
 - [fallito] step <N>: <operazione> — completa con <comando>
 - [esito] PR <url>, semplificazione <n> fix, verifica <verdetto>, review <round> round, <n> fix,
-  residui <severità e destinazione di ognuno>
+  residui <severità e destinazione di ognuno>, auto-merge <attivo|non attivato: motivo>
 ```
 
 Il tag decide dove la voce finisce nel report finale:
@@ -183,6 +186,21 @@ crea e rimuovi solo il worktree della review `opus`, lancia solo quell'agente, s
 verify DeepSeek (il verify gira su Sonnet), e usa solo il suo report, senza attendere GPT. Ripeti il controllo all'inizio della review di ogni issue: il proxy
 può partire o fermarsi durante il ciclo.
 
+### Auto-merge
+
+L'auto-merge dello step 6 è disponibile solo se il repository lo consente e se le regole del branch
+di default, verso cui lo step 2 apre la PR, richiedono lo status `trinity/review`. Senza quel
+requisito GitHub farebbe il merge senza aspettare la review.
+
+```bash
+gh api "repos/{owner}/{repo}" --jq '.allow_auto_merge, .default_branch'
+gh api "repos/{owner}/{repo}/rules/branches/<default>" --jq 'any(.[]; .type == "required_status_checks" and any(.parameters.required_status_checks[]; .context == "trinity/review"))'
+```
+
+Il primo comando stampa due righe: `true` se l'auto-merge è consentito, poi il branch di default da
+mettere al posto di `<default>`. Se la prima riga o il secondo comando non danno `true`, l'auto-merge
+non è disponibile: salta lo step 6 per tutte le issue, con il motivo solo nella riga `[esito]`.
+
 ## Ciclo per issue
 
 Lavora le issue in serie, nell'ordine ricevuto, una alla volta. Inizia la issue seguente solo
@@ -191,7 +209,8 @@ diverse.
 
 Ogni issue ha il suo worktree, il suo branch e la sua PR, e parte da `<source-branch>`. Nei passi
 sotto, `<issue-id>` è la issue corrente. Se la issue è bloccata da un'altra issue della lista, il
-suo codice non è nel branch (nessun merge): applica la regola dello step 2 sulle dipendenze.
+suo codice non è nel branch finché la sua PR non è mergiata: applica la regola dello step 2 sulle
+dipendenze.
 
 All'inizio di ogni issue aggiungi al registro l'intestazione `## <issue-id>`. Alla fine del ciclo,
 anche dopo un'interruzione, aggiungi la riga `[esito]`.
@@ -281,7 +300,7 @@ Lo stesso vale se un agente atteso non consegna il report: la review resta incom
 ### Step 5 — pulizia dei worktree di review
 
 Non fare il merge e non rimuovere il worktree di implementazione: lo step 5 rifiuta un branch non
-mergiato, e il merge resta all'utente.
+mergiato, e il merge lo fa l'utente o l'auto-merge dello step 6.
 
 Controlla con `git worktree list --porcelain` i path esatti dei worktree detached creati per
 questa review. Non rimuovere residui preesistenti o di provenienza incerta: segnalali.
@@ -297,8 +316,27 @@ rimuovere nulla e annotalo come `[fallito]`; mai `--force`.
 Non chiamare `ExitWorktree` per cancellare un worktree di review: non è stato
 attivato dalla sessione principale. Usa la rimozione Git prevista dallo step 5,
 passando il path esatto, con la sessione fuori dal worktree di implementazione.
-Terminata la pulizia dei review worktree, completa il commento Linear e il
-registro. Non rimuovere mai il worktree di implementazione in questo ciclo.
+Terminata la pulizia dei review worktree, prosegui con lo step 6, poi completa il
+commento Linear e il registro. Non rimuovere mai il worktree di implementazione in questo ciclo.
+
+### Step 6 — auto-merge
+
+Attiva l'auto-merge solo se valgono tutte queste condizioni:
+
+- l'auto-merge è disponibile («Auto-merge» nei controlli iniziali);
+- allo step 3 o 4 hai pubblicato lo status `trinity/review` con `success`;
+- il registro della issue non ha righe `[questione]` né `[interruzione]`: sono cose che l'utente
+  deve guardare prima del merge.
+
+```bash
+gh pr merge "<branch>" --auto --merge
+```
+
+GitHub fa il merge appena i check richiesti sono verdi; se lo sono già, `gh` lo fa subito. Usa
+`--merge`, non `--squash` né `--rebase`: `5_remove-worktree` riconosce un branch mergiato solo se i
+suoi commit sono nel branch di default. Se una condizione manca, non attivarlo: il merge resta
+all'utente. Scrivi l'esito nella riga `[esito]`; se il comando fallisce, annotalo come `[fallito]`
+con il comando che lo ripete.
 
 ### Commento su Linear
 
@@ -307,8 +345,11 @@ issue del progetto Linear, con
 `linear.py`, costruito dalle righe del registro sotto `## <issue-id>`: link della PR (se esiste),
 esito di semplificazione, verifica e review, decisioni prese in autonomia, questioni aperte e, se
 il ciclo è interrotto, lo step raggiunto e il motivo. Chiudi con
-`Non mergiato: il merge resta all'utente.` oppure `Not merged: merge is left to the user.` Se la
-pubblicazione fallisce, annotala come `[fallito]` con il comando che la ripete.
+`Auto-merge attivo: GitHub fa il merge quando i check richiesti sono verdi.` oppure
+`Auto-merge enabled: GitHub merges once the required checks pass.` se lo step 6 l'ha attivato,
+altrimenti con `Non mergiato: il merge resta all'utente.` oppure
+`Not merged: merge is left to the user.` Se la pubblicazione fallisce, annotala come `[fallito]` con
+il comando che la ripete.
 
 Regole Linear valide per tutto il ciclo:
 
@@ -328,13 +369,16 @@ solo esiti e azioni, il resto resta nel registro. In quest'ordine:
    - `✗ ICH-327 interrotta allo step 2c — <motivo in una frase>`
 
    `✗` ha precedenza se il ciclo è interrotto; altrimenti usa `⚠` se ci sono `[questione]`
-   e `✓` se non ce ne sono. Le issue escluse dallo scope vanno in una sola riga:
+   e `✓` se non ce ne sono. Con l'auto-merge attivo, al posto di «pronta per il merge» scrivi
+   «auto-merge attivo». Le issue escluse dallo scope vanno in una sola riga:
    `Escluse: <issue-id> (<motivo>)`.
 2. **Cosa fai ora**: le azioni numerate, nell'ordine in cui farle:
    - per ogni issue `⚠`, prima le sue righe `[questione]`, come decisione o azione, con
      `file:riga` quando disponibili;
+   - per le PR con l'auto-merge attivo (riga `[esito]`) nessun comando di merge, solo
+     `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`, da lanciare dopo il merge;
    - solo a review completata e senza `BLOCKER` o `HIGH` aperti (riga `[esito]`),
-     per le PR `✓` o `⚠` (per queste ultime, dopo aver risolto le questioni), i comandi in
+     per le altre PR `✓` o `⚠` (per queste ultime, dopo aver risolto le questioni), i comandi in
      un blocco non indentato, con la riga del comando senza spazi iniziali:
      ```bash
      ! gh pr merge "<branch>" --merge
