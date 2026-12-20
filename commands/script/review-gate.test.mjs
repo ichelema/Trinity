@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test'
-import { ArgError, RunError, enableAutoMerge, parseArgs, publishStatus, registryBlockers, statusFor } from './review-gate.mjs'
+import {
+  ArgError, RunError, enableAutoMerge, failedCheck, parseArgs, publishStatus, registryBlockers, statusFor,
+} from './review-gate.mjs'
 
 const SHA = 'a'.repeat(40)
 const OTHER = 'b'.repeat(40)
@@ -25,6 +27,26 @@ const pr = (over = {}) => ({
   number: 7, state: 'OPEN', isDraft: false, baseRefName: 'master', headRefOid: SHA, autoMergeRequest: null, ...over,
 })
 const NO_PR = fail('no pull requests found for branch "feat"\n')
+const AUTO = { autoMergeRequest: { mergeMethod: 'MERGE' } }
+// La PR vista dall'attesa di --wait: auto-merge attivo, review verde, ci-ok (richiesto) ancora in corso.
+const poll = (over = {}) => ({
+  number: 7, state: 'OPEN', mergeStateStatus: 'BLOCKED', ...AUTO,
+  statusCheckRollup: [
+    { __typename: 'StatusContext', context: 'trinity/review', state: 'SUCCESS' },
+    { __typename: 'CheckRun', name: 'ci-ok', status: 'IN_PROGRESS', conclusion: '' },
+  ],
+  ...over,
+})
+// Orologio finto: sleep fa avanzare il tempo e registra le attese.
+const fakeClock = () => {
+  const clock = { t: 0, sleeps: [] }
+  clock.now = () => clock.t
+  clock.sleep = ms => {
+    clock.sleeps.push(ms)
+    clock.t += ms
+  }
+  return clock
+}
 
 const status = (...argv) => parseArgs(['status', '--branch', 'feat', '--sha', SHA, '--repo', REPO, ...argv])
 const automerge = (...argv) => parseArgs(['automerge', '--branch', 'feat', '--repo', REPO, ...argv])
@@ -60,9 +82,12 @@ test('parseArgs: status e automerge', () => {
   expect(parseArgs(['status', '--branch=feat', `--sha=${SHA.toUpperCase()}`, '--blocking=2', '--incomplete', '--dry-run']))
     .toEqual({ command: 'status', branch: 'feat', repo: null, dryRun: true, sha: SHA, blocking: 2, incomplete: true })
   expect(parseArgs(['automerge', '--branch', 'improvments/ICH-1', '--registry', '/tmp/r.md', '--issue', 'ICH-1'])).toEqual({
-    command: 'automerge', branch: 'improvments/ICH-1', repo: null, dryRun: false, registry: '/tmp/r.md', issue: 'ICH-1',
+    command: 'automerge', branch: 'improvments/ICH-1', repo: null, dryRun: false, registry: '/tmp/r.md', issue: 'ICH-1', wait: null,
   })
-  expect(automerge()).toEqual({ command: 'automerge', branch: 'feat', repo: REPO, dryRun: false, registry: null, issue: null })
+  expect(automerge()).toEqual({
+    command: 'automerge', branch: 'feat', repo: REPO, dryRun: false, registry: null, issue: null, wait: null,
+  })
+  expect(automerge('--wait', '540')).toMatchObject({ wait: 540 })
 })
 
 test('parseArgs: errori', () => {
@@ -90,6 +115,9 @@ test('parseArgs: errori', () => {
   expect(error(['automerge', '--branch', 'feat', '--issue', 'ICH-1'])).toContain('insieme')
   expect(error(['automerge', '--branch', 'feat', '--registry', 'r.md', '--issue', 'ICH'])).toContain('ICH-72')
   expect(error(['automerge', '--branch', 'feat', '--repo', 'demo'])).toContain('<owner>/<repo>')
+  expect(error(['automerge', '--branch', 'feat', '--wait', '0'])).toContain('--wait vuole i secondi')
+  expect(error(['automerge', '--branch', 'feat', '--wait', '9m'])).toContain('--wait vuole i secondi')
+  expect(error(['status', '--branch', 'feat', '--wait', '540'])).toContain('non riconosciuto')
 })
 
 test('statusFor: verde solo senza bloccanti e con la review completa', () => {
@@ -215,6 +243,81 @@ test('automerge: già attivo, dry-run e merge che fallisce', () => {
   expect(() => enableAutoMerge(automerge(), gh)).toThrow('Auto merge is not allowed')
   expect(() => enableAutoMerge(automerge('--registry', '/nessun/registro.md', '--issue', 'ICH-1'), gate()))
     .toThrow('registro non leggibile: /nessun/registro.md (ENOENT)')
+})
+
+test('failedCheck: solo i check richiesti con un esito definitivo non verde', () => {
+  const required = ['ci-ok', 'trinity/review']
+  const run = (name, conclusion) => ({ __typename: 'CheckRun', name, status: conclusion ? 'COMPLETED' : 'IN_PROGRESS', conclusion })
+  expect(failedCheck(poll().statusCheckRollup, required)).toBeNull()
+  expect(failedCheck([run('ci-ok', 'SUCCESS'), run('lint', 'FAILURE')], required)).toBeNull()
+  expect(failedCheck([run('ci-ok', 'CANCELLED')], required)).toBe('il check richiesto ci-ok è fallito (CANCELLED)')
+  expect(failedCheck([{ __typename: 'StatusContext', context: 'trinity/review', state: 'FAILURE' }], required))
+    .toBe('il check richiesto trinity/review è fallito (FAILURE)')
+  expect(failedCheck([{ __typename: 'StatusContext', context: 'ci-ok', state: 'PENDING' }], required)).toBeNull()
+})
+
+test('automerge --wait: aspetta il merge che GitHub fa con i check richiesti verdi', () => {
+  const clock = fakeClock()
+  const gh = gate({ prs: [pr(), pr(AUTO), poll(), poll(), poll({ state: 'MERGED' })] })
+  expect(enableAutoMerge(automerge('--wait', '540'), gh, undefined, clock))
+    .toEqual({ command: 'automerge', enabled: true, merged: true, pr: 7 })
+  expect(clock.sleeps).toEqual([20_000, 20_000])
+  expect(gh.calls.at(-1)).toBe(`pr view feat -R ${REPO} --json number,state,mergeStateStatus,autoMergeRequest,statusCheckRollup`)
+})
+
+test('automerge --wait: si ferma appena la PR non può più arrivare al merge da sola', () => {
+  const stop = (...polls) => {
+    const clock = fakeClock()
+    const result = enableAutoMerge(automerge('--wait', '540'), gate({ prs: [pr(), pr(AUTO), ...polls] }), undefined, clock)
+    expect(result).toMatchObject({ enabled: true, merged: false, blocked: true })
+    return [result.reason, clock.sleeps.length]
+  }
+  const failedCi = { __typename: 'CheckRun', name: 'ci-ok', status: 'COMPLETED', conclusion: 'FAILURE' }
+  expect(stop(poll(), poll({ statusCheckRollup: [failedCi] }))).toEqual(['il check richiesto ci-ok è fallito (FAILURE)', 1])
+  expect(stop(poll({ mergeStateStatus: 'DIRTY' }))).toEqual(['la PR #7 ha conflitti con il branch di destinazione', 0])
+  expect(stop(poll({ state: 'CLOSED' }))).toEqual(['la PR #7 è stata chiusa', 0])
+  expect(stop(poll({ autoMergeRequest: null }))).toEqual(["l'auto-merge della PR #7 è stato disattivato", 0])
+})
+
+test('automerge --wait: allo scadere esce con pending, senza superare il tempo dato', () => {
+  const clock = fakeClock()
+  const lint = { __typename: 'CheckRun', name: 'lint', status: 'COMPLETED', conclusion: 'FAILURE' }
+  const polls = Array.from({ length: 4 }, () => poll({ statusCheckRollup: [lint] }))
+  expect(enableAutoMerge(automerge('--wait', '50'), gate({ prs: [pr(), pr(AUTO), ...polls] }), undefined, clock)).toEqual({
+    command: 'automerge', enabled: true, merged: false, pending: true, pr: 7,
+    reason: 'attesa scaduta: GitHub non ha ancora fatto il merge della PR #7',
+  })
+  expect(clock.sleeps).toEqual([20_000, 20_000, 10_000])
+})
+
+test('automerge --wait: aspetta anche con l\'auto-merge già attivo, non aspetta dopo un merge immediato', () => {
+  let clock = fakeClock()
+  expect(enableAutoMerge(automerge('--wait', '540'), gate({ prs: [pr(AUTO), poll({ state: 'MERGED' })] }), undefined, clock))
+    .toEqual({ command: 'automerge', enabled: true, alreadyEnabled: true, merged: true, pr: 7 })
+  clock = fakeClock()
+  const gh = gate({ prs: [pr(), pr({ state: 'MERGED' })] })
+  expect(enableAutoMerge(automerge('--wait', '540'), gh, undefined, clock))
+    .toEqual({ command: 'automerge', enabled: true, merged: true, pr: 7 })
+  expect(clock.sleeps).toEqual([])
+  expect(gh.calls.filter(call => call.startsWith('pr view'))).toHaveLength(2)
+})
+
+test('automerge: una PR già mergiata, per esempio al rilancio dopo pending, dà merged', () => {
+  const gh = gate({ prs: [pr({ state: 'MERGED' })] })
+  expect(enableAutoMerge(automerge('--wait', '540'), gh, undefined, fakeClock()))
+    .toEqual({ command: 'automerge', merged: true, alreadyMerged: true, pr: 7 })
+  expect(gh.calls.some(call => call.startsWith('pr merge'))).toBe(false)
+})
+
+test('automerge --wait: un errore di gh si riprova al giro seguente, alla scadenza esce', () => {
+  const blip = fail('HTTP 502: Bad Gateway\n')
+  let clock = fakeClock()
+  expect(enableAutoMerge(automerge('--wait', '540'), gate({ prs: [pr(), pr(AUTO), blip, poll({ state: 'MERGED' })] }), undefined, clock))
+    .toMatchObject({ enabled: true, merged: true })
+  expect(clock.sleeps).toEqual([20_000])
+  clock = fakeClock()
+  expect(() => enableAutoMerge(automerge('--wait', '20'), gate({ prs: [pr(), pr(AUTO), blip, blip] }), undefined, clock))
+    .toThrow('HTTP 502: Bad Gateway')
 })
 
 test('CLI: argomenti sbagliati escono con 1 e l\'uso su stderr', () => {
