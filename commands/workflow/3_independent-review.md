@@ -137,6 +137,26 @@ Se la pulizia fallisce o resta in attesa di un'approvazione, non raccontare cosa
 formato breve metti i comandi che la completano in «Cosa fai ora»; in una sessione headless
 aggiungi una riga con quei comandi sotto il report.
 
+## Status `trinity/review`
+
+Lo status è il semaforo che il ruleset del repository può richiedere per il merge: GitHub ne legge
+solo il colore, il giudizio resta della review. Pubblicalo dopo la riga `workflow-metrics` e prima
+della domanda sui fix, sullo SHA recensito letto al passo 1 di «Dopo il report» (se manca, il
+commit di «Perimetro analizzato» del report):
+
+- `success` se il verdetto non è `BLOCCATO` e non ci sono finding `BLOCKER` o `HIGH`;
+- `failure` negli altri casi.
+
+```bash
+gh api "repos/{owner}/{repo}/statuses/<sha>" -f state=<success|failure> -f context=trinity/review -f description="<esito in breve>"
+```
+
+`description` resta entro 140 caratteri, ad esempio `nessun finding bloccante` o
+`2 finding bloccanti (BLOCKER/HIGH)`. Lo status vale solo per il suo commit: dopo un push il nuovo
+HEAD resta senza status, e quindi bloccato, finché una review non lo pubblica. Se la pubblicazione
+fallisce, non ripeterla: metti il comando in «Cosa fai ora» (in una sessione headless, una riga
+sotto il report).
+
 ## Formato breve
 
 Resta entro circa 15 righe di testo: la tabella dei finding e i blocchi di codice non contano. In

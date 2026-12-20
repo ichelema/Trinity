@@ -265,6 +265,10 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
   dopo i fix non lanciare una nuova review. Per i fix rientra nel worktree di
   implementazione con `EnterWorktree(path: "<wt-path>")` ed esci con
   `ExitWorktree(action: "keep")` dopo il push, prima dello step 5.
+  Dopo il triage e gli eventuali fix pubblica lo status `trinity/review` sullo SHA di
+  `origin/<branch>`, leggendo e seguendo solo la sezione «Status `trinity/review`» di
+  `3_independent-review.md`: `success` se la review è avvenuta e non restano `BLOCKER` o `HIGH`
+  aperti, `failure` altrimenti. Se la pubblicazione fallisce, annotala come `[fallito]`.
 - `loop`: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md` con
   `<issue-id>`. Un finding che non si risolve con un fix minimo va annotato come
   `[questione]`, non in una domanda. Entrate e uscite dal worktree di implementazione
