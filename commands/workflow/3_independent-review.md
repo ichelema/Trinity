@@ -153,9 +153,9 @@ gh api "repos/{owner}/{repo}/statuses/<sha>" -f state=<success|failure> -f conte
 
 `description` resta entro 140 caratteri, ad esempio `nessun finding bloccante` o
 `2 finding bloccanti (BLOCKER/HIGH)`. Lo status vale solo per il suo commit: dopo un push il nuovo
-HEAD resta senza status, e quindi bloccato, finché una review non lo pubblica. Se la pubblicazione
-fallisce, non ripeterla: metti il comando in «Cosa fai ora» (in una sessione headless, una riga
-sotto il report).
+HEAD resta senza status, e quindi bloccato, finché non viene pubblicato di nuovo, come fa «Fix dei
+finding» dopo il push dei fix. Se la pubblicazione fallisce, non ripeterla: metti il comando in
+«Cosa fai ora» (in una sessione headless, una riga sotto il report).
 
 ## Formato breve
 
@@ -235,6 +235,12 @@ Se accetta:
 - se cercando la causa trovi la prova che un finding non è reale (la riga che lo contraddice, la
   guard che lo gestisce o l'invariante che lo rende impossibile), non fixarlo: scrivi la prova in
   una riga.
+
+Dopo il push riuscito di almeno un fix, ripubblica lo status `trinity/review` sullo SHA appena
+pushato (`git -C "<wt-path>" rev-parse HEAD`), con il comando di «Status `trinity/review`»:
+`success` se tra i finding aperti (sotto, «Riga finale») non restano `BLOCKER` o `HIGH`, `failure`
+altrimenti. Così la review mirata resta facoltativa. Se la pubblicazione fallisce, scrivi il
+comando nella chiusura dei fix.
 
 Prima di chiudere i fix, ferma gli eventuali processi avviati. Se **questo comando**
 ha usato `EnterWorktree`, esci con `ExitWorktree` e `action: "keep"` soltanto a
