@@ -186,21 +186,6 @@ crea e rimuovi solo il worktree della review `opus`, lancia solo quell'agente, s
 verify DeepSeek (il verify gira su Sonnet), e usa solo il suo report, senza attendere GPT. Ripeti il controllo all'inizio della review di ogni issue: il proxy
 può partire o fermarsi durante il ciclo.
 
-### Auto-merge
-
-L'auto-merge dello step 6 è disponibile solo se il repository lo consente e se le regole del branch
-di default, verso cui lo step 2 apre la PR, richiedono lo status `trinity/review`. Senza quel
-requisito GitHub farebbe il merge senza aspettare la review.
-
-```bash
-gh api "repos/{owner}/{repo}" --jq '.allow_auto_merge, .default_branch'
-gh api "repos/{owner}/{repo}/rules/branches/<default>" --jq 'any(.[]; .type == "required_status_checks" and any(.parameters.required_status_checks[]; .context == "trinity/review"))'
-```
-
-Il primo comando stampa due righe: `true` se l'auto-merge è consentito, poi il branch di default da
-mettere al posto di `<default>`. Se la prima riga o il secondo comando non danno `true`, l'auto-merge
-non è disponibile: salta lo step 6 per tutte le issue, con il motivo solo nella riga `[esito]`.
-
 ## Ciclo per issue
 
 Lavora le issue in serie, nell'ordine ricevuto, una alla volta. Inizia la issue seguente solo
@@ -285,9 +270,10 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
   implementazione con `EnterWorktree(path: "<wt-path>")` ed esci con
   `ExitWorktree(action: "keep")` dopo il push, prima dello step 5.
   Dopo il triage e gli eventuali fix pubblica lo status `trinity/review` sullo SHA di
-  `origin/<branch>`, leggendo e seguendo solo la sezione «Status `trinity/review`» di
-  `3_independent-review.md`: `success` se la review è avvenuta e non restano `BLOCKER` o `HIGH`
-  aperti, `failure` altrimenti. Se la pubblicazione fallisce, annotala come `[fallito]`.
+  `origin/<branch>`, con lo script della sezione «Status `trinity/review`» di
+  `3_independent-review.md` (leggi solo quella sezione): `--blocking` uguale ai `BLOCKER` e `HIGH`
+  rimasti aperti, più `--incomplete` se la review non è avvenuta. Se lo status non viene
+  pubblicato, annotalo come `[fallito]` con il motivo e il comando.
 - `loop`: leggi e segui `${CLAUDE_PLUGIN_ROOT}/commands/workflow/4_review-fix-loop.md` con
   `<issue-id>`. Un finding che non si risolve con un fix minimo va annotato come
   `[questione]`, non in una domanda. Entrate e uscite dal worktree di implementazione
@@ -321,22 +307,15 @@ commento Linear e il registro. Non rimuovere mai il worktree di implementazione 
 
 ### Step 6 — auto-merge
 
-Attiva l'auto-merge solo se valgono tutte queste condizioni:
-
-- l'auto-merge è disponibile («Auto-merge» nei controlli iniziali);
-- allo step 3 o 4 hai pubblicato lo status `trinity/review` con `success`;
-- il registro della issue non ha righe `[questione]` né `[interruzione]`: sono cose che l'utente
-  deve guardare prima del merge.
-
 ```bash
-gh pr merge "<branch>" --auto --merge
+bun "${CLAUDE_PLUGIN_ROOT}/commands/script/review-gate.mjs" automerge --branch "<branch>" --registry "<path del registro>" --issue <issue-id>
 ```
 
-GitHub fa il merge appena i check richiesti sono verdi; se lo sono già, `gh` lo fa subito. Usa
-`--merge`, non `--squash` né `--rebase`: `5_remove-worktree` riconosce un branch mergiato solo se i
-suoi commit sono nel branch di default. Se una condizione manca, non attivarlo: il merge resta
-all'utente. Scrivi l'esito nella riga `[esito]`; se il comando fallisce, annotalo come
-`[questione]` con l'errore, senza il comando: il report non propone comandi di merge.
+Lo script attiva l'auto-merge solo se repository, regole del branch di default, PR, status
+`trinity/review` sulla sua HEAD e registro della issue (nessuna riga `[questione]` o
+`[interruzione]`) lo consentono. Nella riga `[esito]` scrivi `auto-merge attivo` se nel JSON
+`enabled` è `true`, altrimenti `auto-merge non attivato: <reason>`. Se esce con errore, annota
+`error` come `[questione]`, senza il comando: il report non propone comandi di merge.
 
 ### Commento su Linear
 

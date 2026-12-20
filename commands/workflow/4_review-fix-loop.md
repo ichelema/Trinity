@@ -377,9 +377,10 @@ Accanto a ogni finding fixato o aperto scrivi l'esito del verify, `CONFIRMED` o 
 ## Report finale
 
 Prima del report pubblica lo status `trinity/review` sullo SHA di `origin/<branch>` dopo l'ultimo
-push: `success` con **PRONTA PER IL MERGE**, `failure` con **NON PRONTA**. Per comando e regole
-leggi e segui solo la sezione «Status `trinity/review`» di
-`${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`.
+push, con lo script della sezione «Status `trinity/review`» di
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md` (leggi solo quella sezione):
+`--blocking 0` con **PRONTA PER IL MERGE**; con **NON PRONTA**, `--blocking` uguale ai `BLOCKER` e
+`HIGH` aperti più `--incomplete`, così lo status non è mai verde.
 
 Apri con **PRONTA PER IL MERGE** oppure **NON PRONTA** e il motivo in una frase.
 Indica «PR in draft» solo se lo è davvero. Ometti le sezioni vuote.
