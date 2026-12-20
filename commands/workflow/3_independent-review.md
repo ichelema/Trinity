@@ -166,9 +166,8 @@ quest'ordine:
 2. **Cosa fai ora**: da 1 a 3 azioni numerate, ognuna aperta da un verbo all'imperativo. Metti
    ogni comando da lanciare in un blocco di codice non indentato (a colonna 0) con il tag del
    linguaggio, senza spazi iniziali nella riga del comando. Con `APPROVABILE` e
-   nessun'altra azione, scrivi due azioni: «Fai il merge della PR» con
-   `! gh pr merge "<branch>" --merge`, poi, dopo il merge,
-   `/trinity:workflow:5_remove-worktree <wt-name>`. Non anticipare
+   nessun'altra azione, scrivi una sola azione: «Dopo il merge, rimuovi il worktree» con
+   `/trinity:workflow:5_remove-worktree <wt-name>`. Non proporre comandi di merge. Non anticipare
    la domanda sui fix: se è l'unica azione, ometti «Cosa fai ora».
    Con `BLOCCATO`, scrivi cosa deve fornire l'utente.
 3. **Finding**, solo se ce ne sono: una tabella markdown con una riga per finding, ordinata per

@@ -335,8 +335,8 @@ gh pr merge "<branch>" --auto --merge
 GitHub fa il merge appena i check richiesti sono verdi; se lo sono già, `gh` lo fa subito. Usa
 `--merge`, non `--squash` né `--rebase`: `5_remove-worktree` riconosce un branch mergiato solo se i
 suoi commit sono nel branch di default. Se una condizione manca, non attivarlo: il merge resta
-all'utente. Scrivi l'esito nella riga `[esito]`; se il comando fallisce, annotalo come `[fallito]`
-con il comando che lo ripete.
+all'utente. Scrivi l'esito nella riga `[esito]`; se il comando fallisce, annotalo come
+`[questione]` con l'errore, senza il comando: il report non propone comandi di merge.
 
 ### Commento su Linear
 
@@ -375,15 +375,10 @@ solo esiti e azioni, il resto resta nel registro. In quest'ordine:
 2. **Cosa fai ora**: le azioni numerate, nell'ordine in cui farle:
    - per ogni issue `⚠`, prima le sue righe `[questione]`, come decisione o azione, con
      `file:riga` quando disponibili;
-   - per le PR con l'auto-merge attivo (riga `[esito]`) nessun comando di merge, solo
-     `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`, da lanciare dopo il merge;
-   - solo a review completata e senza `BLOCKER` o `HIGH` aperti (riga `[esito]`),
-     per le altre PR `✓` o `⚠` (per queste ultime, dopo aver risolto le questioni), i comandi in
-     un blocco non indentato, con la riga del comando senza spazi iniziali:
-     ```bash
-     ! gh pr merge "<branch>" --merge
-     ```
-     poi `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`;
+   - solo a review completata e senza `BLOCKER` o `HIGH` aperti (riga `[esito]`), per le PR `✓`
+     o `⚠` (per queste ultime, dopo aver risolto le questioni), con o senza auto-merge,
+     `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`, da lanciare dopo il merge. Non
+     proporre comandi di merge;
    - per ogni issue `✗`, il comando della riga `[interruzione]`;
    - per ogni riga `[fallito]`, il comando che completa l'operazione.
 3. **Da sapere**: solo le righe `[decisione]` che l'utente può voler cambiare (per esempio

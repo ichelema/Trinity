@@ -401,9 +401,9 @@ Indica «PR in draft» solo se lo è davvero. Ometti le sezioni vuote.
   alla issue Linear creata come `[<issue-id>](<url>)`.
 - **Trade-off:** solo se introdotti da un fix.
 
-Solo con la PR pronta, suggerisci `! gh pr merge "<branch>" --merge` (in un blocco di codice non
-indentato, con la riga del comando senza spazi iniziali) e, dopo il
-merge, `/trinity:workflow:5_remove-worktree <prefix>+<base-name>`.
+Solo con la PR pronta, suggerisci da lanciare dopo il merge
+`/trinity:workflow:5_remove-worktree <prefix>+<base-name>` (in un blocco di codice non indentato,
+con la riga del comando senza spazi iniziali). Non proporre comandi di merge.
 Chiudi con il link al commento sulla PR, se pubblicato, come `[commento sulla PR](<url>)`: lì restano i dettagli
 e i falsi positivi. Nella prosa non elencare round o worktree rimossi.
 
