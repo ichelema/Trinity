@@ -82,7 +82,9 @@ In particolare:
 
 - non modificare, creare, eliminare o rinominare file fuori da `<rev-path>/.review-tmp/`, l'unico
   posto per i file di appoggio (script, output di test, benchmark);
-- in `rm` scrivi il percorso di `.review-tmp/` per intero, senza `$`;
+- in `rm` scrivi il percorso di `.review-tmp/` per intero, senza `$`; per i repository Git di prova
+  crea sottocartelle di `.review-tmp/` con un nome fisso, non con `mktemp` né nello scratchpad: un
+  `rm` su una variabile presa da `$(mktemp …)` resta in attesa di una conferma che nessuno dà;
 - non applicare fix, patch o refactoring;
 - non eseguire formatter, linter con auto-fix, code generator, migration o aggiornamenti di
   snapshot;

@@ -76,8 +76,10 @@ Non eliminare il worktree: `keep` ne conserva branch, file e directory.
 
 Non modificare, creare o cancellare file nel worktree e non fare commit, salvo il salvataggio della
 ricetta descritto nel report. File di appoggio, log e catture vanno in una cartella temporanea fuori
-dal worktree, sotto `~/.claude/tmp/` (`mktemp -d "$HOME/.claude/tmp/verify.XXXXXX"`): Blast Radius
-lascia cancellare senza conferma solo lì.
+dal worktree, sotto `~/.claude/tmp/`, con un nome scritto per intero e non con `mktemp`
+(`V=~/.claude/tmp/verify-<issue-id>; mkdir -p "$V"`, con `~` e non `$HOME`): Blast Radius lascia cancellare senza
+conferma solo lì, e solo se la variabile ha un valore letterale; un `rm` su una variabile presa da
+`$(mktemp …)` va in coda per la conferma dell'utente.
 
 ## 1. Perimetro
 
