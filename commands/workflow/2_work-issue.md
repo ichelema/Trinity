@@ -362,14 +362,18 @@ nessuna transizione di stato avviene.
 
 Con più issue, una magic word per ogni issue, ciascuna sulla propria riga.
 
-**Per collegare senza chiudere** — issue correlate, parent, contesto: `ref` / `refs` / `references`
-/ `part of` / `related to` / `relates to` / `contributes to` / `toward` / `towards`.
+**Per collegare senza chiudere** una issue del command che la PR non esaurisce: `ref` / `refs` /
+`references` / `part of` / `related to` / `relates to` / `contributes to` / `toward` / `towards`.
 
     Refs ICH-100
 
 Usa la forma non-closing quando la PR contribuisce a una issue senza esaurirla: la magic word
 sbagliata chiude lavoro ancora aperto, e riaprirlo a mano perde la traccia dell'automazione. Non
 usare mai una magic word verso una issue già chiusa: la riapre.
+
+Non citare nel titolo o nel corpo una issue fuori da quelle del command, neanche con la forma
+non-closing: l'automazione GitHub → Linear porta a In Progress anche una issue citata con `Refs`,
+per esempio una issue correlata, parent o di contesto.
 
 La PR deve contenere:
 
