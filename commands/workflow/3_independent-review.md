@@ -158,6 +158,20 @@ un esito da segnalare entra in «Cosa fai ora». Usa lo SHA completo recensito l
 manca, il commit di «Perimetro analizzato» del report). Chi richiama questa sezione da un altro
 command la pubblica nel momento e sullo SHA che indica quel command.
 
+## Condizioni di merge
+
+Suggerisci il passo dopo il merge solo quando valgono tre condizioni:
+
+- nessun finding `BLOCKER` o `HIGH` aperto della review;
+- i controlli verdi sull'ultimo commit della PR: la CI, se il repository ne ha una, seguita fino
+  alla fine se è ancora in corso; senza CI, i test e i linter della riga «Prove»;
+- nessun `FAIL` o `BLOCKED` aperto di `2_work-verify`, se il suo esito è nella sessione. Se un fix
+  arrivato dopo il verify cambia quello che l'utente vede (schermo, messaggi, documentazione), il
+  passo successivo è rilanciare `2_work-verify` sull'ultimo commit.
+
+Queste condizioni cambiano solo il suggerimento all'utente. Lo status `trinity/review` resta l'esito
+della review: una CI o un verify ancora da completare non lo cambiano.
+
 ## Formato breve
 
 Resta entro circa 15 righe di testo: la tabella dei finding e i blocchi di codice non contano. In
@@ -166,9 +180,10 @@ quest'ordine:
 1. Il verdetto in grassetto e una frase con il motivo principale.
 2. **Cosa fai ora**: da 1 a 3 azioni numerate, ognuna aperta da un verbo all'imperativo. Metti
    ogni comando da lanciare in un blocco di codice non indentato (a colonna 0) con il tag del
-   linguaggio, senza spazi iniziali nella riga del comando. Con `APPROVABILE` e
-   nessun'altra azione, scrivi una sola azione: «Dopo il merge, rimuovi il worktree» con
-   `/trinity:workflow:5_remove-worktree <wt-name>`. Non proporre comandi di merge. Non anticipare
+   linguaggio, senza spazi iniziali nella riga del comando. Con `APPROVABILE`, nessun'altra azione
+   e le «Condizioni di merge» soddisfatte, scrivi una sola azione: «Dopo il merge, rimuovi il
+   worktree» con `/trinity:workflow:5_remove-worktree <wt-name>`; se una condizione manca, l'azione
+   è soddisfarla. Non proporre comandi di merge. Non anticipare
    la domanda sui fix: se è l'unica azione, ometti «Cosa fai ora».
    Con `BLOCCATO`, scrivi cosa deve fornire l'utente.
 3. **Finding**, solo se ce ne sono: una tabella markdown con una riga per finding, ordinata per
