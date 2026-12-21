@@ -316,6 +316,18 @@ Quando l'implementazione è terminata:
    `git -C "<wt-path>" commit -m "..."`.
 4. Esegui il push: `git -C "<wt-path>" push -u origin "<branch>"`.
 
+Per il controllo del passo 3 non rileggere per intero il diff del codice che hai scritto tu: è già
+nel tuo contesto, e il diff completo lo rileggono `2_work-simplify` e la review. Per file e
+perimetro bastano lo `status` del passo 3 e questo riepilogo, con `<default>` ricavato come in
+«Pull Request»:
+
+```bash
+git -C "<wt-path>" diff --stat --merge-base "<default>"   # commit e modifiche non committate
+```
+
+Apri il diff di un solo file solo per un dubbio preciso. Il codice scritto da un subagente invece
+non è nel tuo contesto: leggi sempre il suo diff.
+
 Se i test falliscono, mostra l'output completo dell'errore prima di tentare un fix. Non aprire la PR
 con i test rossi senza dirlo esplicitamente.
 
