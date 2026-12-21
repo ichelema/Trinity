@@ -79,8 +79,9 @@ Nel prompt digli di leggere `${CLAUDE_PLUGIN_ROOT}/commands/workflow/subagents/r
 seguirlo con gli argomenti `<issue-id...>`. Non creare tu il worktree di review: lo crea il
 subagente.
 
-Se il progetto affida a te il monitoraggio della CI, segui tu la run in parallelo
-alla review, inclusi eventuali rilanci. Aggiungi al prompt del reviewer:
+Se il repository ha una CI, seguila tu in parallelo alla review, inclusi eventuali rilanci, come
+dice «Durante la review» di `${CLAUDE_PLUGIN_ROOT}/commands/ci.md`. Aggiungi al prompt
+del reviewer:
 «La CI la segue l’orchestratore. Non interrogare né attendere GitHub Actions.
 Esegui i test locali previsti e passa lo stesso vincolo a chi fa il verify.»
 Se un check fallisce, verifica che riguardi lo SHA recensito e analizza il log.
@@ -266,7 +267,8 @@ Durante le richieste di approvazione o le pause recuperabili resta nel worktree.
 Non cancellare mai il worktree di implementazione.
 
 Chiudi con il numero di finding corretti e pubblicati sulla PR, l'esito di
-test e lint e il numero di finding aperti. Se i controlli falliscono, apri con
+test e lint, lo stato della CI come dice «Dopo un push» di `ci.md` e il numero
+di finding aperti. Se i controlli falliscono, apri con
 **Push non eseguito** e mostra l'errore. Se il push fallisce, segnalalo:
 un commit locale non è un fix pubblicato.
 

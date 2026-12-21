@@ -465,6 +465,9 @@ Aggiungi una riga in fondo alla tabella solo per queste anomalie:
 - `Decisioni`: il commento con le decisioni del piano non è stato pubblicato, con il motivo;
 - `Branch`: il push non è avvenuto, con il motivo.
 
+Se il repository ha una CI, aggiungi sempre la riga `CI`: lo stato della run sull'ultimo commit,
+senza aspettarla, come dice «Dopo un push» di `${CLAUDE_PLUGIN_ROOT}/commands/ci.md`.
+
 Non mettere in tabella worktree, branch pushato, elenco dei commit e magic words. Il prossimo passo
 è uno solo: ogni command della catena stampa il proprio passo successivo.
 

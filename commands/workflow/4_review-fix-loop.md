@@ -150,8 +150,9 @@ Per ogni round:
    Nei prompt chiedi solo i test mirati a riprodurre i candidati, non la suite completa:
    quella la esegue il coordinatore, una volta per round, prima dei fix.
 
-   Se il progetto affida a te il monitoraggio della CI, segui tu la run in parallelo
-   alla review, inclusi eventuali rilanci. Aggiungi al prompt di ogni reviewer:
+   Se il repository ha una CI, seguila tu in parallelo alla review, inclusi eventuali rilanci,
+   come dice «Durante la review» di `${CLAUDE_PLUGIN_ROOT}/commands/ci.md`. Aggiungi al
+   prompt di ogni reviewer:
    «La CI la segue l’orchestratore. Non interrogare né attendere GitHub Actions.
    Esegui i test locali previsti e passa lo stesso vincolo a chi fa il verify.»
    Se un check fallisce, verifica che riguardi lo SHA recensito e analizza il log.

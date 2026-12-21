@@ -41,6 +41,9 @@ Se il working tree non è pulito, fermati ed elenca i file: non decidere da solo
 `git checkout .`, `git reset --hard` o `git stash`. Se gli SHA differiscono (commit non pushati o
 push di altri) o la PR non esiste, fermati e mostralo.
 
+Se il repository ha una CI, segui poi il «Controllo senza attesa» di
+`${CLAUDE_PLUGIN_ROOT}/commands/ci.md`.
+
 Dalla PR ricavi la base `<base>` (`baseRefName`) e il comportamento voluto (titolo e corpo): quel
 comportamento non si tocca. Se `gh` non risponde, usa come base il branch di default, ricavato come
 in `/2_work-issue` («Pull Request»).
@@ -131,9 +134,10 @@ Per ogni fix, o gruppo di fix con lo stesso motivo:
    cancella i file nuovi che ha creato e segna il finding come saltato: una semplificazione che
    rompe un test cambia il comportamento.
 
-Alla fine esegui la suite completa e i controlli rilevanti del progetto. Se sono verdi, esegui il
-push con `git -C "<wt-path>" push origin "<branch>"`. Se sono rossi, non fare il push: fermati e
-mostra l'output completo.
+Alla fine esegui la suite completa e i controlli rilevanti del progetto, e ripeti il «Controllo
+senza attesa» della CI. Se sono verdi e la CI non ha run rosse, esegui il push con
+`git -C "<wt-path>" push origin "<branch>"`. Se sono rossi, non fare il push: fermati e mostra
+l'output completo.
 
 Dopo il push, se un fix ha rinominato, spostato in un altro file o tolto un punto citato nella
 tabella «voce → punto» del corpo della PR, aggiorna quella riga.
@@ -141,6 +145,7 @@ tabella «voce → punto» del corpo della PR, aggiorna quella riga.
 ## Report finale
 
 Apri con gli ID delle issue, il numero di fix e l'esito effettivo del push.
+Dopo un push, aggiungi lo stato della CI come dice «Dopo un push» di `ci.md`.
 Indica i comandi di test e il loro esito finale. Se i test finali
 falliscono, apri con **Push non eseguito: test falliti**, mostra l'output
 completo e non suggerire il passo successivo.
