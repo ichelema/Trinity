@@ -362,8 +362,11 @@ nulla e annota
 Dopo la rimozione, per ogni anomalia della tabella finale dello step annota `[fallito]` con
 l'azione che la completa, non con `5_remove-worktree`: il worktree non c'è più. Per esempio branch
 locale mantenuto (`git branch -d <branch>` dopo l'allineamento del default branch), default branch
-non allineato (`git merge --ff-only --no-overwrite-ignore <default>` nel checkout principale),
-record delle metriche non committato o non pushato, chiusura del lavoro da fare.
+non allineato (con il checkout principale sul default branch,
+`git -C "<repo-root>" merge --ff-only --no-overwrite-ignore <default>` dopo aver risolto l'errore
+mostrato; con il checkout su un altro branch,
+`git -C "<repo-root>" fetch origin <default senza origin/>:<default senza origin/>`, che non cambia
+branch), record delle metriche non committato o non pushato, chiusura del lavoro da fare.
 
 ### Commento su Linear
 

@@ -271,11 +271,11 @@ export function enableAutoMerge(opts, gh = realGh, readFile = readRegistry, cloc
     return no(`${reason}: auto-merge già attivo disattivato`)
   }
   if (reason) return no(reason)
-  if (opts.dryRun) return { command: 'automerge', enabled: false, dryRun: true, pr: pr.number }
   const result = { command: 'automerge', enabled: true, pr: pr.number }
-  if (pr.autoMergeRequest) {
-    result.alreadyEnabled = true
-  } else {
+  if (pr.autoMergeRequest) result.alreadyEnabled = true
+  // --dry-run riporta lo stato reale senza cambiarlo e senza aspettare.
+  if (opts.dryRun) return { ...result, enabled: Boolean(pr.autoMergeRequest), dryRun: true }
+  if (!pr.autoMergeRequest) {
     // --match-head-commit: se un push ha spostato la HEAD dopo il controllo dello status, GitHub rifiuta.
     const args = ['pr', 'merge', number, '-R', repo, '--auto', '--merge', '--match-head-commit', pr.headRefOid]
     mutate(gh, args, `attivazione dell'auto-merge della PR #${number}`)

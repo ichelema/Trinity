@@ -250,6 +250,11 @@ test('automerge: già attivo, dry-run e merge che fallisce', () => {
   gh = gate()
   expect(enableAutoMerge(automerge('--dry-run'), gh)).toEqual({ command: 'automerge', enabled: false, dryRun: true, pr: 7 })
   expect(gh.calls.some(call => call.startsWith('pr merge'))).toBe(false)
+  // Con l'auto-merge già attivo e in regola, --dry-run lo riporta attivo, senza aspettare.
+  gh = gate({ prs: [pr(AUTO)] })
+  expect(enableAutoMerge(automerge('--dry-run', '--wait', '540'), gh, undefined, fakeClock()))
+    .toEqual({ command: 'automerge', enabled: true, alreadyEnabled: true, dryRun: true, pr: 7 })
+  expect(gh.calls.some(call => call.startsWith('pr merge') || call.startsWith('pr view 7'))).toBe(false)
   // Il messaggio d'errore nomina l'operazione, non l'invocazione di merge da rilanciare.
   gh = gate({ merge: fail('GraphQL: Auto merge is not allowed for this repository (enablePullRequestAutoMerge)\n') })
   expect(() => enableAutoMerge(automerge(), gh)).toThrow(
