@@ -262,6 +262,12 @@ review ricostruisce il contratto da Linear: una decisione che resta solo nel pia
 la vede. Senza righe di questo tipo non pubblicare nulla. Vale anche in modo `auto`: è un commento
 diverso da quello di `issue-cycle`, che resta escluso.
 
+Se un acceptance criterion si rivela sbagliato o impossibile, prima o durante l'implementazione,
+non cambiarlo da solo: proponi all'utente il testo nuovo e, dopo la conferma, aggiorna la sezione
+`Acceptance criteria` della issue con la mutation `issueUpdate` dello stesso script. In modo `auto`
+non chiedere: annota il criterio come `[questione]` nel registro e non contarlo tra i requisiti
+coperti.
+
 In modo `auto` aggiungi al piano la catena che seguirà dopo la PR (sezione «Modo auto») e la
 modalità di review: dopo l'ok non farai altre domande.
 
