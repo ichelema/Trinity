@@ -376,8 +376,10 @@ Accanto a ogni finding fixato o aperto scrivi l'esito del verify, `CONFIRMED` o 
 
 ## Report finale
 
-Prima del report pubblica lo status `trinity/review` sullo SHA di `origin/<branch>` dopo l'ultimo
-push, con lo script della sezione «Status `trinity/review`» di
+Prima del report pubblica lo status `trinity/review` sullo SHA di HEAD del worktree di
+implementazione (`git -C "<wt-path>" rev-parse HEAD`), cioè quello dell'ultimo push dei fix o,
+senza fix, quello recensito: non rileggerlo da `origin/<branch>`, che un push di altri può spostare
+su codice mai recensito. Usa lo script della sezione «Status `trinity/review`» di
 `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md` (leggi solo quella sezione):
 `--blocking 0` con **PRONTA PER IL MERGE**; con **NON PRONTA**, `--blocking` uguale ai `BLOCKER` e
 `HIGH` aperti più `--incomplete`, così lo status non è mai verde.

@@ -133,7 +133,8 @@ issue corrente:
 - [interruzione] step <N>: <motivo> — riprendi con <comando>
 - [fallito] step <N>: <operazione> — completa con <comando>
 - [esito] PR <url>, semplificazione <n> fix, verifica <verdetto>, review <round> round, <n> fix,
-  residui <severità e destinazione di ognuno>, auto-merge <eseguito|attivo|non attivato: motivo>
+  residui <severità e destinazione di ognuno>,
+  auto-merge <eseguito|attivo|bloccato: motivo|non attivato: motivo|non verificato>
 ```
 
 Il tag decide dove la voce finisce nel report finale:
@@ -261,6 +262,17 @@ prima dello step 3/4, come in «Gestione della sessione e del worktree».
 
 Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un contesto pulito.
 
+Prima della review sospendi l'auto-merge che la PR avesse già, per esempio da un ciclo precedente:
+con lo status verde della review GitHub farebbe il merge prima dei controlli dello step 6, che lo
+riattiva se passano.
+
+```bash
+bun "${CLAUDE_PLUGIN_ROOT}/commands/script/review-gate.mjs" hold --branch "<branch>"
+```
+
+Se nel JSON `disabled` è `true`, annotalo come `[decisione]`. Se esce con errore, annota `error`
+come `[questione]`: un auto-merge rimasto attivo può fare il merge senza i controlli dello step 6.
+
 - `review`: lancia il reviewer come dicono le sezioni «Validazione degli argomenti» e «Lancio del
   reviewer» di `${CLAUDE_PLUGIN_ROOT}/commands/workflow/3_independent-review.md`, con gli
   argomenti `<issue-id> model=fable-xhigh verify=gpt-sol-high`: `trinity:reviewer` su Fable,
@@ -270,8 +282,10 @@ Non fare tu la review: hai scritto il codice, e il reviewer deve partire da un c
   dopo i fix non lanciare una nuova review. Per i fix rientra nel worktree di
   implementazione con `EnterWorktree(path: "<wt-path>")` ed esci con
   `ExitWorktree(action: "keep")` dopo il push, prima dello step 5.
-  Dopo il triage e gli eventuali fix pubblica lo status `trinity/review` sullo SHA di
-  `origin/<branch>`, con lo script della sezione «Status `trinity/review`» di
+  Dopo il triage e gli eventuali fix pubblica lo status `trinity/review` sullo SHA di HEAD del
+  worktree di implementazione (`git -C "<wt-path>" rev-parse HEAD`), cioè quello recensito o
+  quello dell'ultimo push dei fix: non rileggerlo da `origin/<branch>`, che un push di altri può
+  spostare su codice mai recensito. Usa lo script della sezione «Status `trinity/review`» di
   `3_independent-review.md` (leggi solo quella sezione): `--blocking` uguale ai `BLOCKER` e `HIGH`
   rimasti aperti, più `--incomplete` se la review non è avvenuta. Se lo status non viene
   pubblicato, annotalo come `[fallito]` con il motivo e il comando.
@@ -320,11 +334,12 @@ come la CI è ancora in corso, lo script lo aspetta per 9 minuti. Lancialo con i
 chiamata Bash a `600000`; se nel JSON `pending` è `true`, rilancia lo stesso comando, al massimo 3
 lanci in tutto (circa mezz'ora).
 
-Nella riga `[esito]` scrivi `auto-merge eseguito` se `merged` è `true`, `auto-merge attivo` se
-`enabled` è `true`, altrimenti `auto-merge non attivato: <reason>`. Se `blocked` è `true` (check
-richiesto fallito, conflitti, PR chiusa o auto-merge disattivato), annota anche `reason` come
-`[questione]`: la PR non arriverà al merge da sola. Se esce con errore, annota `error` come
-`[questione]`, senza il comando: il report non propone comandi di merge.
+Nella riga `[esito]` scrivi, nell'ordine: `auto-merge eseguito` se `merged` è `true`;
+`auto-merge bloccato: <reason>` se `blocked` è `true` (check richiesto fallito, conflitti, PR
+chiusa o auto-merge disattivato), annotando anche `reason` come `[questione]`: la PR non arriverà
+al merge da sola; `auto-merge attivo` se `enabled` è `true`; altrimenti
+`auto-merge non attivato: <reason>`. Se esce con errore, scrivi `auto-merge non verificato` e
+annota `error` come `[questione]`.
 
 ### Step 7 — rimozione del worktree di implementazione
 
@@ -344,6 +359,12 @@ ancora, lascialo e annotalo come `[decisione]`. Dove lo step si fermerebbe a chi
 nulla e annota
 `[fallito] step 7: rimozione del worktree (<motivo>) — completa con /trinity:workflow:5_remove-worktree <prefix>+<base-name>`.
 
+Dopo la rimozione, per ogni anomalia della tabella finale dello step annota `[fallito]` con
+l'azione che la completa, non con `5_remove-worktree`: il worktree non c'è più. Per esempio branch
+locale mantenuto (`git branch -d <branch>` dopo l'allineamento del default branch), default branch
+non allineato (`git merge --ff-only --no-overwrite-ignore <default>` nel checkout principale),
+record delle metriche non committato o non pushato, chiusura del lavoro da fare.
+
 ### Commento su Linear
 
 A fine ciclo, anche dopo un'interruzione, pubblica sulla issue un commento breve, nella lingua delle
@@ -351,9 +372,9 @@ issue del progetto Linear, con
 `linear.py`, costruito dalle righe del registro sotto `## <issue-id>`: link della PR (se esiste),
 esito di semplificazione, verifica e review, decisioni prese in autonomia, questioni aperte e, se
 il ciclo è interrotto, lo step raggiunto e il motivo. Chiudi con `PR mergiata.` oppure
-`PR merged.` se lo step 6 ha fatto il merge, con
+`PR merged.` se la riga `[esito]` dice `auto-merge eseguito`, con
 `Auto-merge attivo: GitHub fa il merge quando i check richiesti sono verdi.` oppure
-`Auto-merge enabled: GitHub merges once the required checks pass.` se l'ha solo attivato,
+`Auto-merge enabled: GitHub merges once the required checks pass.` se dice `auto-merge attivo`,
 altrimenti con `Non mergiato: il merge resta all'utente.` oppure
 `Not merged: merge is left to the user.` Se la pubblicazione fallisce, annotala come `[fallito]` con
 il comando che la ripete.

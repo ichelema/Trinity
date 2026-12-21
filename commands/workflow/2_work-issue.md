@@ -124,9 +124,9 @@ senza un ingresso `EnterWorktree`, esci invece con il `cd` descritto in «Entrat
 worktree esistente».
 
 In modalità manuale esci dopo la verifica finale della PR. In modalità `auto` non uscire dopo
-la sola PR: resta nel worktree durante gli step successivi che vi lavorano, poi esci al termine
-della catena, **prima** di un eventuale step che rimuova fisicamente il worktree. Se uno step
-successivo prevede già l'uscita, non ripeterla.
+la sola PR: resta nel worktree durante gli step successivi che vi lavorano (2b e 2c), poi esci
+**prima** della review, come dice «Modo auto». Se uno step successivo prevede già l'uscita, non
+ripeterla.
 
 Se sei entrato con `EnterWorktree`, non tentare di ripristinare la directory principale con `cd`
 o con operazioni Git: l'uscita dalla sessione-worktree è responsabilità di `ExitWorktree`. Questo
@@ -402,8 +402,7 @@ git -C "<wt-path>" log --oneline "<default>".."<branch>"
 In modo manuale, ferma gli eventuali processi in background ed esci come indicato in
 «Permanenza e uscita»: `ExitWorktree(action: "keep")`, oppure il `cd` verso `<repo-root>` se la
 sessione è nel worktree senza ingresso. In modo `auto` **non uscire
-qui**: prosegui nella catena e uscirai alla sua conclusione, prima di qualsiasi rimozione fisica
-del worktree.
+qui**: prosegui nella catena e uscirai prima della review, come dice «Modo auto».
 
 In modo `auto` la tabella si stampa solo alla fine di «Modo auto». Alla fine stampa
 esclusivamente questa tabella, sostituendo i segnaposto con i valori effettivi, seguita dal
@@ -467,14 +466,15 @@ Il lancio di `2_work-issue auto` autorizza lo step 7 come il lancio di `issue-cy
 pubblicare il commento su Linear di `issue-cycle` e non fare mai il merge da te: al massimo lo
 step 6 attiva l'auto-merge di GitHub.
 
-Prima dello step 7, e comunque al termine della catena anche se interrotta, ferma i processi
+Prima dello step 3 o 4, e comunque al termine della catena anche se interrotta, ferma i processi
 avviati per il lavoro ed esci con `ExitWorktree(action: "keep")` se l'ingresso è attivo; se la
 sessione è nel worktree senza ingresso, esci con il `cd` verso `<repo-root>` di «Permanenza e
-uscita». Lo step 5 rimuove solo i worktree detached della review; quello di implementazione lo
-rimuove solo lo step 7, a PR mergiata.
+uscita». Review e rimozione dei worktree si fanno da fuori: per i fix della review singola rientra
+ed esci come dice lo step 3 di `issue-cycle`. Lo step 5 rimuove solo i worktree detached della
+review; quello di implementazione lo rimuove solo lo step 7, a PR mergiata.
 
 Poi stampa la tabella di «Verifica finale» senza il blocco «Prossimo passo», con in fondo la riga
-`Merge`: `mergiata` se la riga `[esito]` dice `auto-merge eseguito`, altrimenti
-`auto-merge attivo` o `auto-merge non attivato: <motivo>` come nella riga `[esito]`. Seguono le
+`Merge`: `mergiata` se la riga `[esito]` dice `auto-merge eseguito`, altrimenti il suo valore
+`auto-merge …` (attivo, bloccato, non attivato o non verificato). Seguono le
 sezioni «Cosa fai ora» e «Da sapere» e la riga «Dettagli» del «Report finale» di `issue-cycle`,
 costruite rileggendo il registro. Chiudi con la riga `workflow-metrics` di chiusura.

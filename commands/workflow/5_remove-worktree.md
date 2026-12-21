@@ -180,14 +180,16 @@ appena aggiornato dal `fetch`. Portalo avanti, solo in fast-forward:
 ```bash
 default="<default>"; branch_name="${default#origin/}"   # origin/master -> master
 if [ "$(git -C "<repo-root>" symbolic-ref -q --short HEAD)" = "$branch_name" ]; then
-  git -C "<repo-root>" merge --ff-only "<default>"
+  git -C "<repo-root>" merge --ff-only --no-overwrite-ignore "<default>"
 fi
 ```
 
 Fallo prima del passo 4: `git branch -d` accetta il branch solo se è già contenuto in `HEAD` (il
 suo upstream remoto è già stato cancellato da GitHub). Se il worktree principale è su un altro
-branch, non fare checkout: salta il passo e segnalalo nella tabella finale. Se `merge --ff-only`
-fallisce (storia divergente o modifiche locali che verrebbero sovrascritte), non forzare: mostra
+branch, non fare checkout: salta il passo e segnalalo nella tabella finale. Senza
+`--no-overwrite-ignore`, Git sovrascriverebbe in silenzio un file ignorato del checkout principale
+che la PR ha iniziato a tracciare. Se `merge --ff-only` fallisce (storia divergente, modifiche
+locali o file ignorati che verrebbero sovrascritti), non forzare e non toccare quei file: mostra
 l'errore e prosegui.
 
 ### 4. Elimina il branch (solo worktree con branch)

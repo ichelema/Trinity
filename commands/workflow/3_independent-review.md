@@ -139,19 +139,24 @@ aggiungi una riga con quei comandi sotto il report.
 
 ## Status `trinity/review`
 
-Lo status è il semaforo che il ruleset del repository può richiedere per il merge. Pubblicalo dopo
-la riga `workflow-metrics` e prima della domanda sui fix, sullo SHA completo recensito letto al
-passo 1 di «Dopo il report» (se manca, il commit di «Perimetro analizzato» del report):
+Lo status è il semaforo che il ruleset del repository può richiedere per il merge:
 
 ```bash
 bun "${CLAUDE_PLUGIN_ROOT}/commands/script/review-gate.mjs" status --branch "<branch>" --sha <sha> --blocking <n>
 ```
 
 `<n>` è il numero di finding `BLOCKER` e `HIGH` aperti; aggiungi `--incomplete` se la review non è
-avvenuta (verdetto `BLOCCATO`, report mancante). Colore, testo e controllo che `<sha>` sia la HEAD
-della PR li fa lo script. Se nel JSON `published` è `false`, o se esce con errore, non ripetere:
-metti `reason` o `error` e il comando in «Cosa fai ora» (in una sessione headless, una riga sotto
-il report).
+avvenuta (verdetto `BLOCCATO`, report mancante). Con `since` la review mirata vede solo i fix: `<n>`
+conta anche i `BLOCKER` e `HIGH` della review precedente che i fix non chiudono, e se quei finding
+non sono nella conversazione aggiungi `--incomplete`, perché il verde coprirebbe finding mai
+riverificati. Colore, testo e controllo che `<sha>` sia la HEAD della PR li fa lo script. Se nel
+JSON `published` è `false`, o se esce con errore, non ripetere: metti `reason` o `error` e il
+comando in «Cosa fai ora» (in una sessione headless, una riga sotto il report).
+
+In questo command pubblicalo dopo il passo 2 di «Dopo il report» e prima di mostrare il report, così
+un esito da segnalare entra in «Cosa fai ora». Usa lo SHA completo recensito letto al passo 1 (se
+manca, il commit di «Perimetro analizzato» del report). Chi richiama questa sezione da un altro
+command la pubblica nel momento e sullo SHA che indica quel command.
 
 ## Formato breve
 
