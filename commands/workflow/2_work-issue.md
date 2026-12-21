@@ -1,7 +1,8 @@
 ---
 description:
   Prende in carico una o più issue Linear e le implementa nel worktree creato allo step 1, fino alla
-  PR (senza merge); con auto, dopo l'ok al piano prosegue da solo fino alla review
+  PR (senza merge); con auto, dopo l'ok al piano prosegue da solo fino alla review, all'auto-merge
+  se il repository lo prevede e alla rimozione del worktree se la PR è mergiata
 argument-hint: <issue-id...> [auto [review|loop]]
 disable-model-invocation: true
 ---
@@ -389,7 +390,7 @@ command della catena indica il proprio passo successivo, fino alla review
 resta all'utente.
 
 In modo `auto` non ti fermi qui: dopo la «Verifica finale» prosegui con «Modo auto».
-Il merge resta comunque all'utente.
+Il merge comunque non lo fai tu: al massimo lo step 6 di `issue-cycle` attiva l'auto-merge di GitHub.
 
 ## Verifica finale
 
@@ -453,21 +454,27 @@ Solo con `<mode>` = `auto`. Dopo l'ok al piano l'utente non è più davanti al P
 domande. Da lì in poi segui `${CLAUDE_PLUGIN_ROOT}/commands/issue-cycle.md`:
 
 - le regole di «Esecuzione senza presidio» e del «Registro»: crea il registro subito dopo l'ok al
-  piano, con intestazione `# 2_work-issue auto <review-mode>`; «il ciclo della issue
-  corrente» è questa catena;
+  piano, con intestazione `# 2_work-issue auto <review-mode>` seguita da `## <primo issue-id>`,
+  sotto cui vanno tutte le righe; «il ciclo della issue corrente» è questa catena, e alla sua fine
+  aggiungi la riga `[esito]`;
 - prima della review, «Proxy LiteLLM» e l'ultimo paragrafo di «Modello di
   implementazione»;
-- dopo la «Verifica finale», nell'ordine, gli step 2b, 2c, 3 o 4 e 5 di «Ciclo per issue», con
-  `<review-mode>` come modalità di review e tutti gli issue ID di questo command al posto di
-  `<issue-id>`.
+- dopo la «Verifica finale», nell'ordine, gli step 2b, 2c, 3 o 4, 5, 6 e 7 di «Ciclo per issue»,
+  con `<review-mode>` come modalità di review e tutti gli issue ID di questo command al posto di
+  `<issue-id>`; allo step 6 `--issue` è il primo issue ID, quello dell'intestazione del registro.
 
-Non pubblicare il commento su Linear di `issue-cycle` e non fare mai il merge.
+Il lancio di `2_work-issue auto` autorizza lo step 7 come il lancio di `issue-cycle`. Non
+pubblicare il commento su Linear di `issue-cycle` e non fare mai il merge da te: al massimo lo
+step 6 attiva l'auto-merge di GitHub.
 
-Al termine della catena, anche se interrotta, ferma i processi avviati per il lavoro ed esci
-con `ExitWorktree(action: "keep")` se l'ingresso è attivo; se la sessione è nel worktree senza
-ingresso, esci con il `cd` verso `<repo-root>` di «Permanenza e uscita». Qui lo step 5 rimuove
-solo i worktree detached della review, mai quello di implementazione.
+Prima dello step 7, e comunque al termine della catena anche se interrotta, ferma i processi
+avviati per il lavoro ed esci con `ExitWorktree(action: "keep")` se l'ingresso è attivo; se la
+sessione è nel worktree senza ingresso, esci con il `cd` verso `<repo-root>` di «Permanenza e
+uscita». Lo step 5 rimuove solo i worktree detached della review; quello di implementazione lo
+rimuove solo lo step 7, a PR mergiata.
 
-Poi stampa la tabella di «Verifica finale» senza il blocco «Prossimo passo», seguita dalle sezioni
-«Cosa fai ora» e «Da sapere» e dalla riga «Dettagli» del «Report finale» di `issue-cycle`,
+Poi stampa la tabella di «Verifica finale» senza il blocco «Prossimo passo», con in fondo la riga
+`Merge`: `mergiata` se la riga `[esito]` dice `auto-merge eseguito`, altrimenti
+`auto-merge attivo` o `auto-merge non attivato: <motivo>` come nella riga `[esito]`. Seguono le
+sezioni «Cosa fai ora» e «Da sapere» e la riga «Dettagli» del «Report finale» di `issue-cycle`,
 costruite rileggendo il registro. Chiudi con la riga `workflow-metrics` di chiusura.
