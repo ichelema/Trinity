@@ -26,9 +26,11 @@ per te sintesi e decisioni.
 
 ### Quando delegare
 
-- Delega quando la modifica tocca più file, richiede più cicli di modifica e
-  test, o può procedere in parallelo. Se è piccola e già nota, falla tu:
-  scrivere l'handoff e controllarlo costa quanto farla.
+- Delega un lavoro grande e separabile dal resto: un'unità del piano che
+  riempirebbe il tuo contesto, o più parti indipendenti da svolgere in
+  parallelo. Quello che chiudi con poche chiamate ai tool fallo tu, anche se
+  tocca più file: scrivere l'handoff e controllarlo costa quanto farlo. Se
+  basta un subagente, lanciane uno solo.
 - Non delegare refactor architetturali, concorrenza, sicurezza, migrazioni di
   dati, macchine a stati, API pubbliche o modifiche su sottosistemi molto
   accoppiati: falli tu, o riducili prima in parti ben definite.
@@ -63,8 +65,9 @@ per te sintesi e decisioni.
   «con astra max»), inserisci nel prompt la riga
   `[litellm-model: <alias LiteLLM>]` includendo sempre il suffisso di effort
   (es. `[litellm-model: claude-gpt-6-3-astra-max]`); se l'utente non indica
-  l'effort, aggiungi comunque quello di default dell'agente (`-xhigh`, oppure
-  `-high` per reviewer e deep-reasoner, es. `[litellm-model: claude-gpt-6-3-astra-xhigh]`).
+  l'effort, aggiungi comunque quello di default dell'agente (`-high` per
+  reviewer e deep-reasoner, `-max` per implementer, `-xhigh` per worker, es.
+  `[litellm-model: claude-gpt-6-3-astra-xhigh]`).
   Se il modello non ha quel livello usa il più vicino verso l'alto: DeepSeek
   Flash e Kimi hanno solo `-low`, `-high` e `-max` (`-xhigh` diventa `-max`),
   Gemini Neon non ha suffisso (`claude-gemini-4-neon`).
