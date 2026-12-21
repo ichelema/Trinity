@@ -383,9 +383,13 @@ Usa la forma non-closing quando la PR contribuisce a una issue senza esaurirla: 
 sbagliata chiude lavoro ancora aperto, e riaprirlo a mano perde la traccia dell'automazione. Non
 usare mai una magic word verso una issue già chiusa: la riapre.
 
-Non citare nel titolo o nel corpo una issue fuori da quelle del command, neanche con la forma
-non-closing: l'automazione GitHub → Linear porta a In Progress anche una issue citata con `Refs`,
-per esempio una issue correlata, parent o di contesto.
+Non citare con una magic word una issue fuori da quelle del command: né nel titolo, né nel corpo, né
+nei messaggi dei commit, neanche con la forma non-closing. L'automazione GitHub → Linear collega
+alla PR ogni issue citata così e ne cambia lo stato: con `Refs` la porta a In Progress, anche se è
+una issue correlata, parent o di contesto. Un collegamento nato da un commit non si toglie a mano,
+perché ogni sync della PR rilegge i messaggi dei commit. Se una issue esterna serve a capire la PR,
+scrivila nel corpo in una riga `Related: ICH-…`: `Related:` non è una magic word, mentre
+`Related to` lo è. Nel titolo non citarla mai.
 
 La PR deve contenere:
 
