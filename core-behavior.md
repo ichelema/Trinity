@@ -68,6 +68,9 @@ nel repository, non le verifiche temporanee/eseguibili richieste dal task o da a
     lavori a metà o con test falliti).
   - *Come:* aggiungi i file per nome (mai `git add -A` o `.`), controlla `git status`, poi fai
     commit e push sul branch corrente (anche `main`/`master`) senza chiedere conferma.
+  - *CI:* `[skip ci]` solo in un commit di sola documentazione. GitHub guarda solo l'ultimo commit
+    di un push o di una PR: se il push contiene codice, il suo ultimo commit non ha `[skip ci]`,
+    altrimenti la CI non parte per nessun commit del push.
   - *Branch:* crea un nuovo branch solo se richiesto esplicitamente.
 <!-- /MAIN:only -->
 
