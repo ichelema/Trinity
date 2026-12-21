@@ -371,9 +371,9 @@ gh pr create -R "<owner/repo>" --base "<default senza origin/>" --head "<branch>
 
 ### Magic words
 
-Poiché il branch non contiene l'ID nel formato riconosciuto da Linear, il collegamento PR → issue
-dipende interamente dalle magic words nel titolo o nel corpo. Senza, la PR resta scollegata e
-nessuna transizione di stato avviene.
+Il nome del branch non chiude la issue: con l'ID nel branch e solo `Refs` nel corpo, il
+collegamento resta di riferimento e la issue non va a Done al merge. Collegamento e chiusura
+dipendono dalle magic words nel titolo, nel corpo e nei messaggi dei commit.
 
 **Per chiudere** la issue al merge: `close` / `closes` / `fix` / `fixes` / `resolve` / `resolves` /
 `complete` / `completes` / `implement` / `implements` (anche nelle forme `-d` e `-ing`).
@@ -391,6 +391,10 @@ Con più issue, una magic word per ogni issue, ciascuna sulla propria riga.
 Usa la forma non-closing quando la PR contribuisce a una issue senza esaurirla: la magic word
 sbagliata chiude lavoro ancora aperto, e riaprirlo a mano perde la traccia dell'automazione. Non
 usare mai una magic word verso una issue già chiusa: la riapre.
+
+Linear riconosce una magic word anche dentro una frase: «…and close ICH-97» chiude ICH-97 al
+merge, anche se un'altra riga del corpo dice `Refs ICH-97`. Nel testo libero non scrivere un verbo
+di chiusura subito prima di un ID: scrivi per esempio «ICH-97 resta aperta finché…».
 
 Non citare con una magic word una issue fuori da quelle del command: né nel titolo, né nel corpo, né
 nei messaggi dei commit, neanche con la forma non-closing. L'automazione GitHub → Linear collega
