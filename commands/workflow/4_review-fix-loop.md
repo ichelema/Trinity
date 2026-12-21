@@ -290,6 +290,8 @@ Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
     esito possibile;
   - `Protection:` se il fix toglie o allenta un blocco, un controllo, una validazione o un
     rifiuto, il caso peggiore che ora passa, con un test scritto prima del fix;
+- se il fix rinomina, sposta in un altro file o toglie un punto citato nella tabella «voce → punto»
+  del corpo della PR, dopo il push aggiorna quella riga;
 - commit nella lingua di Git del progetto Linear, uno per fix logico;
 - prima del push rilancia test e controlli pertinenti; se falliscono non pushare
   né avviare un round sul vecchio SHA, e segnala il blocco. Se passano, pusha i fix.

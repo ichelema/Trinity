@@ -135,6 +135,9 @@ Alla fine esegui la suite completa e i controlli rilevanti del progetto. Se sono
 push con `git -C "<wt-path>" push origin "<branch>"`. Se sono rossi, non fare il push: fermati e
 mostra l'output completo.
 
+Dopo il push, se un fix ha rinominato, spostato in un altro file o tolto un punto citato nella
+tabella «voce → punto» del corpo della PR, aggiorna quella riga.
+
 ## Report finale
 
 Apri con gli ID delle issue, il numero di fix e l'esito effettivo del push.

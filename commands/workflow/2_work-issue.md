@@ -308,8 +308,11 @@ Quando l'implementazione è terminata:
 
 1. Esegui i test e i controlli rilevanti sul worktree: `mise -C "<wt-path>" run <task>`
    se il progetto li definisce, altrimenti il comando di test con path assoluti sotto `<wt-path>`.
-2. Verifica che ogni requisito della checklist e ogni riga della mappa dei chiamanti siano
-   coperti.
+2. Verifica che ogni voce del piano abbia il punto del diff che la realizza: ogni requisito della
+   checklist, ogni riga della mappa dei chiamanti, ogni modifica prevista e ogni decisione
+   pubblicata su Linear. Se manca una voce, completa il codice. Se una voce è realizzata in modo
+   diverso, allinea il codice al piano, oppure fai confermare all'utente il testo nuovo e aggiorna
+   il commento su Linear; in modo `auto` annota la differenza come `[questione]` nel registro.
 3. Controlla `git -C "<wt-path>" status --short --untracked-files=all`: se ci sono file non
    correlati alle issue, fermati e segnalali. Poi crea i commit mancanti aggiungendo i file per
    nome, mai con `git add -A` o `git add .`: `git -C "<wt-path>" add <file>...` e
@@ -396,7 +399,15 @@ La PR deve contenere:
 - riepilogo conciso;
 - dettagli di implementazione importanti;
 - test eseguiti;
-- riferimento a ogni issue.
+- riferimento a ogni issue;
+- la tabella «voce → punto».
+
+La tabella «voce → punto» collega ogni voce del passo 2 di «Implementazione» al punto del diff che
+la realizza. Cita file e nome, senza numeri di riga: il metodo, la funzione o la costante
+(`Parser#parse`, `build_index`) e la spec con la sua descrizione (`spec/parser_spec.rb`
+«rifiuta…»). Usa un numero di riga solo per un punto senza nome, per esempio una chiave di
+configurazione: con i numeri di riga la tabella va ricalcolata a ogni commit. I commit successivi la
+aggiornano solo se rinominano, spostano in un altro file o tolgono un punto citato.
 
 Titolo e descrizione della PR vanno scritti nella lingua di Git del progetto Linear. Linear usa il
 titolo della PR come titolo dell'attachment agganciato alla issue: quando la lingua delle issue è
