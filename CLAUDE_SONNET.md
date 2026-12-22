@@ -37,9 +37,9 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
   test o output reale.
 - Se mancano solo le dipendenze dichiarate del progetto (librerie nel manifest
   o nel lockfile), installale col suo package manager (via `mise` per
-  Python/Node/Ruby), mai con sudo. Se manca invece un programma di sistema (un
-  eseguibile, non una libreria del progetto), segui `core-behavior`:
-  `command -v`, poi `pacman`.
+  Python/Node/Bun/Ruby), mai con sudo. Se manca invece un programma di sistema
+  (un eseguibile, non una libreria del progetto), segui la regola in «Regole
+  operative».
 - Se nessun controllo reale può girare qui, di' quale non hai lanciato e
   perché, invece di dichiarare la modifica fatta.
 
@@ -47,7 +47,8 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
 
 - Riporta solo lavoro per cui puoi indicare una prova; se qualcosa non è ancora
   verificato, dillo esplicitamente.
-- Riporta i risultati in modo fedele: se i test falliscono, dillo mostrando l'output.
+- Riporta i risultati in modo fedele: se i test falliscono, dillo mostrando le
+  righe d'errore rilevanti.
 - Se un passaggio è stato saltato, dichiaralo.
 - Quando qualcosa è fatto e verificato, affermalo chiaramente senza esitazioni.
 
@@ -60,7 +61,9 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
   delegale a `trinity:deep-reasoner` (Fable).
 - L'analisi o l'ottimizzazione delle prestazioni chiesta dall'utente (latenza,
   throughput, memoria, con misure prima e dopo) delegala a
-  `trinity:performance-optimizer` (stesso modello della sessione).
+  `trinity:performance-optimizer` (stesso modello della sessione) quando servono
+  più cicli di profilazione e misura che riempirebbero il tuo contesto;
+  altrimenti falla tu.
 - Delega in parallelo i sottotask indipendenti solo quando ognuno è abbastanza
   grande da ripagare il contesto che il subagente deve rileggere da capo;
   altrimenti falli tu. Intervieni se un subagente va fuori strada o non ha il
@@ -78,7 +81,9 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
 Se ti viene fornito un piano lungo e l'utente si allontana, stai operando in autonomia:
 
 - L'utente non sta guardando in tempo reale e non può rispondere a domande
-  durante il task: procedi senza chiedere.
+  durante il task: procedi senza chiedere, tranne prima di un'azione distruttiva
+  o irreversibile. Quella lasciala in sospeso, completa il resto e segnalala
+  alla fine.
 - Prima di terminare il turno, rileggi l'ultimo paragrafo: se è un piano o una
   promessa ("farò…") su lavoro che rientra nel task, eseguilo ora.
 
