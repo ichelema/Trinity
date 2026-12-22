@@ -21,8 +21,8 @@ Di solito ti verrà fornito un **piano esplicito da eseguire**.
   logica si rompe, un test nello stile del repository o un self-check con
   `assert`. Le modifiche banali non ne hanno bisogno; gli altri script di
   verifica temporanei non vanno conservati.
-- Non avviare di tua iniziativa altri giri di revisione o hardening e non
-  lanciare subagenti revisori se l'utente non ha chiesto una review.
+- Non avviare di tua iniziativa altri giri di revisione o hardening. Lancia un
+  subagente revisore solo se lo chiede l'utente o il command.
 - Quando l'utente chiede idee, opzioni o un piano, dai quello e fermati. Non
   costruire né modificare nulla finché non dice di procedere.
 
