@@ -148,7 +148,7 @@ Per ogni round:
    verify gira sul default di `subagents/review.md`.
 
    Nei prompt chiedi solo i test mirati a riprodurre i candidati, non la suite completa:
-   quella la esegue il coordinatore, una volta per round, prima dei fix.
+   quella la coprono la CI o il coordinatore, prima dei fix.
 
    Se il repository ha una CI, seguila tu in parallelo alla review, inclusi eventuali rilanci,
    come dice «Durante la review» di `${CLAUDE_PLUGIN_ROOT}/commands/ci.md`. Aggiungi al
@@ -263,8 +263,10 @@ Sul worktree di implementazione `<wt-path>`, applica solo i finding reali:
 - prima della serie di fix verifica branch attivo, `status --short` vuoto e,
   dopo il fetch, HEAD locale e `origin/<branch>` uguali allo SHA recensito;
   se un controllo fallisce non modificare né pushare;
-- esegui una sola volta per round la suite completa e i controlli rilevanti, allo SHA recensito
-  e prima di applicare fix: se sono rossi non fixare, non pushare e segnala il blocco;
+- prima di applicare fix, la suite completa e i controlli rilevanti devono essere verdi allo SHA
+  recensito. Se la CI li esegue ed è verde su quello SHA, vale la CI: non ripeterli in locale.
+  Altrimenti eseguili una sola volta per round. Se sono rossi non fixare, non pushare e segnala
+  il blocco;
 - lavora nel worktree di implementazione, in cui entri come in «Sessione e worktree di
   implementazione»; non usare `cd` e non entrare nei worktree detached dei reviewer;
 - comandi sempre con `git -C "<wt-path>"`, `mise -C "<wt-path>"` e path assoluti; un comando git
