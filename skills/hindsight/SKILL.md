@@ -173,6 +173,7 @@ dell'utente segue `references/consultare-memoria.md`.
 {
   "query": "problemi precedenti, soluzioni alternative e procedure per questo repository",
   "budget": "high",
+  "max_tokens": 2500,
   "tags": ["claude-code", "repo:<nome-repo>"],
   "tags_match": "any"
 }
