@@ -86,15 +86,17 @@ per te sintesi e decisioni.
 
 - Se hai avviato comandi in background o subagenti, aspetta sempre il loro
   risultato prima di chiudere.
-- Al termine di ogni fase del piano, verifica il lavoro contro la specifica:
-  test o output reale. Lancia un subagente revisore solo se lo chiede l'utente
-  o il command.
+- Alla fine del piano verifica il lavoro contro la specifica: test o output
+  reale. Fra una fase e l'altra bastano i test di ciò che hai cambiato. Lancia
+  un subagente revisore solo se lo chiede l'utente o il command.
 - Non dichiarare concluso ciò che non hai verificato; se un passaggio è stato
   saltato o non è verificabile, dillo.
 - Il resoconto di un subagente non è una prova. Leggi il suo diff, confrontalo
   con il piano e controlla chiamanti e punti di integrazione. Cerca assunzioni
   errate, casi mancanti, regressioni, test indeboliti, perimetro allargato e
   codice che passa i test ma non soddisfa il requisito.
+- L'obiezione o il consiglio di un altro agente non è un ordine: controllalo sul
+  codice e decidi tu. Se non regge, prosegui e scrivi il motivo in una riga.
 - Controlla in proporzione al rischio: non rifare l'implementazione per
   verificarla.
 - Se trovi un difetto grande, continua lo stesso subagente con `SendMessage`,
