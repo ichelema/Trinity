@@ -91,16 +91,20 @@ scan+triage si lancia a mano e genera `logs/promote-candidates.json`.
 ### Mental model: knowledge page iniettate a inizio sessione
 
 Tre mental model sono definiti nel blocco `mental_models` di `hindsight.config.json`:
-`user-profile`, `project-conventions`, `recurring-learnings`. I primi due vengono iniettati come
-`additionalContext` all'avvio di una sessione nuova (`startup`) dall'hook `hindsight-mm-inject.sh`
-(gated da `mental_models_inject_on_start: true`, ids in `mental_models_inject_ids`);
-`recurring-learnings` resta nel bank ma non viene iniettato.
+`user-profile`, `project-conventions`, `recurring-learnings`. Dal 2026-12-24 i primi due li inietta
+la mod `hindsight-mod` (opzione `knowledge_page_mode: live`), a inizio sessione, dopo `/clear` e dopo
+la compattazione; `recurring-learnings` resta nel bank ma non viene iniettato. L'hook
+`hindsight-mm-inject.sh` è spento (`mental_models_inject_on_start: false`): mai accenderli insieme.
 
-- L'hook legge i mental model dal bank del progetto della sessione (`mental_model_inject_banks`,
-  default `["auto"]`): il core solo dentro Trinity e fuori da git, mai negli altri progetti.
+- La mod legge i mental model dal bank del progetto della sessione: il core solo dentro Trinity e fuori
+  da git, mai negli altri progetti.
+- **Un progetto con pagine sue ha bisogno di `hindsight-mod.json` alla radice git**, con gli id da
+  iniettare: `{"mental_models_inject_ids": ["recurring-learnings"]}`. La mod non legge
+  `hindsight.config.json`: senza il file il progetto resta senza pagine, senza avviso. Il file si legge
+  dal checkout principale, sul branch aperto in quel momento: tienilo fuori da git
+  (`.git/info/exclude`), così resta con ogni branch. Aggiornalo quando aggiungi o togli un mental model.
 - Un progetto con un blocco `mental_models` nel proprio `hindsight.config.json` li crea nel suo
-  bank con `seed`, lanciato dalla sua directory. Senza una sua `mental_models_inject_ids`, l'hook
-  li inietta tutti. `seed` non aggiorna una pagina esistente: per cambiarne la `source_query`,
+  bank con `seed`, lanciato dalla sua directory. `seed` non aggiorna una pagina esistente: per cambiarne la `source_query`,
   `PATCH /mental-models/<id>` e poi `refresh <id>`.
 - I bank di progetto creati in automatico nascono senza mission. Le mission del
   `hindsight.config.json` del progetto le applica `bash hooks/hindsight/ops/hindsight-set-mission.sh`,
