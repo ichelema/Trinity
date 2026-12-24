@@ -874,7 +874,14 @@ refresh_mental_model — si auto-recuperano al ciclo successivo). L'avviso arriv
 `additionalContext` nel contesto del modello. Controllato dal flag `failcheck_enabled` (di
 default `true`, indipendente da `recall_enabled`/`retain_enabled`).
 
-**Mental model — iniezione a SessionStart.** Oltre al recall real-time per prompt, Hindsight
+**Mental model — iniezione a SessionStart.** Dal 2026-12-24 le pagine di inizio sessione le dà la mod
+`hindsight-mod` (repo `ichelema/hindsight-mod`, opzione `knowledge_page_mode: live`) e
+`hindsight-mm-inject.sh` è **spento** con `mental_models_inject_on_start: false`. I due non vanno mai
+accesi insieme: il modello riceverebbe due blocchi. Per tornare indietro: prima `knowledge_page_mode: off`
+in `/config` e nel template chezmoi di `settings.json`, poi `mental_models_inject_on_start: true`. Dove la mod non è installata le sessioni non
+ricevono pagine. Il resto di questa sezione descrive l'hook spento.
+
+Oltre al recall real-time per prompt, Hindsight
 inietta all'avvio di una sessione nuova (`startup`) i **mental model** del bank del progetto via `hindsight-mm-inject.sh`:
 riassunti tematici generati interrogando il bank con query predefinite, che danno al modello
 un profilo costante dell'utente e del progetto senza aspettare che il recall lo ricostruisca
@@ -886,7 +893,7 @@ dal flusso dei prompt. Il plugin ne definisce tre in `hindsight.config.json` →
 | `project-conventions` | shell/path, gestione pacchetti, regole git, sicurezza, posizione file test |
 | `recurring-learnings` | bug ricorrenti, workaround, lezioni apprese sul campo, criticità toolchain |
 
-`mental_models_inject_on_start: true` e `mental_models_inject_ids` nel config del plugin
+`mental_models_inject_on_start` e `mental_models_inject_ids` nel config del plugin
 controllano quali vengono caricati: `recurring-learnings` resta nel bank ma non è nella lista.
 Il token budget è `mental_model_max_tokens` (plugin: 1024): vale solo alla creazione (`seed`),
 un mental model esistente tiene il valore impostato sul server.
