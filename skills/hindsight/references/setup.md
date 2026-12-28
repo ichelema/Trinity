@@ -13,11 +13,17 @@ sono client e lo raggiungono con un tunnel SSH.
 - Pacchetto Python: `hindsight-api-slim[embedded-db]` (installato via `mise run install-hindsight`;
   NON il meta-pacchetto `hindsight-api`, alias di `[all]` che tira giù i modelli locali/PyTorch)
 - Entry-point: `hindsight-local-mcp` (sulla VPS, lanciato dal servizio via `mise exec`)
-- Versione verificata: **1.0.0** (2026-10-14, PC Windows; la VPS va verificata a parte);
-  query-analyzer del recall ristretto a `it,en` (`HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES`)
-- LLM: **`gpt-5.6-luna`** via provider `openai-responses` per retain/reflect/consolidation;
-  **`gpt-4.1-mini`** è l'LLM globale per il query-analyzer del recall
-  (chiavi da `$OPENAI_API_KEY`; vedi commenti in `mise.toml`)
+- Versione verificata: **1.4.1** (2026-12-29, VPS). Le date nelle query di recall le legge
+  `text2date`, predefinito dalla 1.3.1: `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES` vale solo per
+  `dateparser`, quindi in `mise.toml` è ignorata (avviso nel log all'avvio)
+- LLM: **`gpt-5.6-luna`** via provider `openai-responses` per retain/reflect/consolidation (chiave
+  da `$OPENAI_API_KEY`; vedi commenti in `mise.toml`). Il recall non chiama nessun LLM: il globale
+  **`gpt-4.1-mini`** è solo il valore di riserva per le operazioni senza un modello proprio
+- Decision model: **TypeSafe `jev-latest`** (`$TYPESAFE_API_KEY`) per consolidation, reflect e
+  refresh `delta` delle pagine; se non risponde, decide l'LLM. Spento nei refresh `full`, dove non fa
+  risparmiare (`HINDSIGHT_API_MENTAL_MODEL_REFRESH_USE_DECISION_MODEL=false`). Il recall ne resta
+  fuori con `HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER=none`: senza quella riga, dalla 1.3.3 Jev
+  prenderebbe il posto di Voyage, su cui sono tarate le soglie `recall_min_*`
 - Retain automatico: attivo solo se `retain_enabled` è `true` in `hindsight.config.json`; con
   `false` si salva solo con `retain` MCP. Il gate: **`gpt-5.6-luna`** decide, **TypeSafe
   `jev-latest`** (`$TYPESAFE_API_KEY`) conferma come secondo filtro i soli `retain` (F1 ≥
@@ -133,13 +139,15 @@ UI web opzionale, servita sulla VPS da `hindsight-cp.service` e raggiunta via tu
 
 1. Il client (Claude Code) chiama `retain(content=...)`
 2. Il server accetta sincrono → `{status: "accepted", operation_id: "..."}` e mette in coda
-3. Worker async chiama `gpt-5.6-luna` (provider `openai-responses`) per estrarre:
-   - **observation facts** (fatti atomici, es. "Ichelema prefers Ruby for scripting")
-   - **world facts** (versione timestamped + entity-linked, es. "Ichelema prefers Ruby for scripting
-     | When: 2026-05-23 | Involving: Ichelema")
-4. Entrambi i tipi vengono indicizzati con embeddings nel bank che ha ricevuto il retain (vedi
-   «Multi-bank»)
-5. `recall` cerca semanticamente su observation + world, restituisce ranked
+3. Worker async chiama `gpt-5.6-luna` (provider `openai-responses`) per estrarre i fatti, con data ed
+   entità collegate (es. "Ichelema prefers Ruby for scripting | When: 2026-05-23 | Involving:
+   Ichelema"):
+   - **`world`**: conoscenza, preferenze e decisioni dell'utente
+   - **`experience`**: azioni dell'assistente
+4. I fatti vengono indicizzati con embeddings nel bank che ha ricevuto il retain (vedi «Multi-bank»)
+5. La consolidation, un'operazione separata che parte dopo il retain, fonde i fatti in
+   **`observation`**: Jev sistema da solo ripetizioni e rumore, `gpt-5.6-luna` scrive il testo
+6. `recall` cerca su `observation`, `world` ed `experience`, restituisce ranked
 
 ## Troubleshooting rapido
 

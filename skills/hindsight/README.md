@@ -88,8 +88,9 @@ nel log non significa ricevere 35 fatti.
 
 ## 5. Timeout (`recall_error: "timed out"`)
 
-- Il recall è **LLM-backed** (query-analyzer sul LLM globale, oggi `gpt-4.1-mini`): latenza variabile, ~3,9s per query brevi,
-  **~8,5s per query lunghe/dense** (misurato).
+- Il recall **non chiama nessun LLM**: calcola l'embedding della query, cerca nel DB e passa i candidati
+  al reranker remoto. La latenza varia: ~3,9s per query brevi, **~8,5s per query lunghe/dense**
+  (misure storiche, prima del reranker attuale).
 - Con `recall_timeout: 6` quelle query sforavano in modo riproducibile → `recall_error`,
   prompt gestito senza memoria (fail-soft).
 - **Fix applicato**: `recall_timeout` 6 → **10**. Trade-off: è attesa _sincrona_ prima dell'avvio

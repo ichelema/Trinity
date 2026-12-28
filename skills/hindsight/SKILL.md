@@ -13,7 +13,9 @@ Indice: Sicurezza · Quale file caricare · Tool MCP · Retain · Il campo `cont
 
 Usa direttamente i tool MCP `hindsight/*`: passano dallo shim che risolve il bank del progetto
 (vedi `references/setup.md`). Ogni risultato di `recall` ha solo `id`, `fact_type`, `date` e `text`:
-i metadati completi di un fatto si leggono con `get_memory`. Non usare comandi shell, `uvx hindsight-embed` o
+i metadati completi di un fatto si leggono con `get_memory`. Dalla 1.3.2 in fondo alla risposta c'è
+anche un blocco `contexts`: ignoralo, i risultati ridotti dallo shim non dicono a quale voce si
+riferiscono. Non usare comandi shell, `uvx hindsight-embed` o
 `hindsight-embed memory`: se non trova un server su `localhost:8888`, `hindsight-embed` avvia lì un
 daemon locale con un database proprio e occupa la porta del tunnel verso la VPS. Unica eccezione:
 la lettura completa di un periodo con `curl` in `GET`, descritta in
@@ -139,6 +141,12 @@ al gate) il prefisso non va messo: il content è la conversazione con i ruoli `[
 Su 12 retain reali del worker Hindsight 1.0 dà il 20% di `experience`, come la vecchia versione
 (21%); col prefisso si sale al 40%, ma anche vincoli d'ambiente e comportamenti del sistema
 finiscono in `experience`.
+
+Queste percentuali sono della 1.0 e non sono state rimisurate. Dalla 1.3.2 il prompt di estrazione
+chiede che ogni fatto dica chi parla (`_SOURCE_SECTION` in `fact_extraction.py`, #7421), quindi un
+fatto può iniziare con «Claude Code riferisce che…». Il prefisso resta valido: in un retain reale
+sulla 1.4.1 (2026-12-29) 3 azioni su 4 sono uscite come `experience` e l'approvazione dell'utente
+come `world`.
 
 ## Regole di Tagging
 
