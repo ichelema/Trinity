@@ -109,6 +109,20 @@ HINDSIGHT_API_REFLECT_LLM_PROVIDER = "openai-responses"
 HINDSIGHT_API_REFLECT_LLM_MODEL = "gpt-5.6-luna"
 HINDSIGHT_API_REFLECT_LLM_REASONING_EFFORT = "low"
 
+# --- Decision model: TypeSafe Jev (2026-12-29, hindsight-api 1.4.1) ----------
+# Risponde alle domande sì/no di consolidation, reflect e refresh delta delle pagine, e
+# lascia all'LLM solo la scrittura. Se Jev non risponde, quelle tre ripiegano sull'LLM.
+# Misurato con dry-run-refresh, 1.4.1 senza Jev → con Jev, una run (token di input di luna):
+#   delta (8 pagine di trinity-project): 245k → 41k, 34 → 5 chiamate
+#   full  (6 pagine di notcursesruby):   436k → 519k, più 662k token di Jev → spento sotto
+HINDSIGHT_API_DECISION_MODEL_PROVIDER = "typesafe"
+HINDSIGHT_API_DECISION_MODEL_API_KEY = "{{ env.TYPESAFE_API_KEY | default(value='') }}"
+# Solo il refresh completo; quello delta ha un'opzione sua (..._DELTA_USE_DECISION_MODEL).
+HINDSIGHT_API_MENTAL_MODEL_REFRESH_USE_DECISION_MODEL = "false"
+# Dalla 1.3.3 il recall segue il provider globale: "none" lo tiene su Voyage, su cui sono
+# tarate le soglie recall_min_*. Con Jev, inoltre, il recall non ha un ripiego se cade.
+HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER = "none"
+
 # Pagine nuove create fuori dal seed (Control Plane, MCP): refresh a cron, non dopo ogni
 # consolidation (il 74% dei token OpenAI di Hindsight il 2026-11-28). Va fuso col default
 # built-in, che ha refresh_after_consolidation true: il false esplicito serve perché i due
