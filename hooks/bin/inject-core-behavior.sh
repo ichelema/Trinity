@@ -61,6 +61,8 @@ case "${v,,}" in 1 | true | yes) RECALL_ON=true ;; 0 | false | no) RECALL_ON=fal
 # ignora, qui conta lo stesso. Non si vedono i flag passati con --settings né
 # una mod caricata con --plugin-dir.
 # TEXT contiene settings.json, che può avere chiavi segrete: non va mai stampato.
+
+# $OSTYPE e' una variabile di bash (zero fork), come in lib/hs-python.sh.
 WIN=0
 case "$OSTYPE" in msys* | cygwin*) WIN=1 ;; esac
 
@@ -110,7 +112,6 @@ find_project_root() {
     PROJECT_ROOT="$main"
 }
 
-MOD_OPTIONS=
 MOD_PROJECT=
 mod_live() {
     local key="\"$1\"[[:space:]]*:[[:space:]]*"
@@ -145,11 +146,8 @@ RECALL_DROP=0
 
 # Il file contiene blocchi per-OS delimitati da <!-- OS:windows --> e
 # <!-- OS:linux -->: tieni solo quelli dell'OS corrente e togli i marker.
-# $OSTYPE e' una variabile di bash (zero fork), come in lib/hs-python.sh.
-case "$OSTYPE" in
-msys* | cygwin*) OS_DROP=linux ;;
-*) OS_DROP=windows ;;
-esac
+OS_DROP=windows
+[ "$WIN" = 1 ] && OS_DROP=linux
 # Filtro in puro bash (niente sed: col sed nativo ucrt64 la path conversion
 # MSYS2 mangia le espressioni che contengono slash).
 # MAIN:only ha un flag suo perche' contiene blocchi RECALL/RETAIN: con un solo
