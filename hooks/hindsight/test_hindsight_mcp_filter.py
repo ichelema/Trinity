@@ -27,7 +27,7 @@ FULL = {
             "text": "fatto uno | When: 28 novembre 2026",
             "fact_type": "world",
             "entities": None,
-            "context": "Claude Code riferisce il proprio lavoro: notcursesruby",
+            "context_ref": "c1",
             "occurred_start": "2026-11-28T00:00:00.050000+00:00",
             "occurred_end": "2026-11-28T00:00:00.050000+00:00",
             "mentioned_at": "2026-11-28T18:09:27.726139+00:00",
@@ -50,6 +50,7 @@ FULL = {
     "trace": None,
     "entities": None,
     "chunks": {"c1": {"text": "chunk chiesto"}},
+    "contexts": {"c1": "Claude Code riferisce il proprio lavoro: notcursesruby"},
 }
 
 FAKE = textwrap.dedent("""

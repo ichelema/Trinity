@@ -23,7 +23,8 @@ export function compactRecall(obj) {
     }),
   };
   // Blocchi chiesti in modo esplicito (include_chunks, include_entities, ...): restano.
-  for (const [k, v] of Object.entries(obj)) if (k !== "results" && v != null) out[k] = v;
+  // `contexts` arriva sempre (server 1.3.2+) e senza `context_ref`, tolto sopra, non serve.
+  for (const [k, v] of Object.entries(obj)) if (k !== "results" && k !== "contexts" && v != null) out[k] = v;
   return out;
 }
 
