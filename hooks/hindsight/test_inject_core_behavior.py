@@ -81,7 +81,7 @@ class InjectCoreBehaviorCase(unittest.TestCase):
 
     def _env(self, extra: dict) -> dict:
         env = {k: v for k, v in os.environ.items() if k not in ENV_KEYS}
-        env["HOME"] = str(self.home)
+        env["HOME"] = env["USERPROFILE"] = str(self.home)
         env.update(extra)
         return env
 
@@ -431,6 +431,19 @@ class InjectCoreBehaviorMod(InjectCoreBehaviorCase):
         (self.project / "a").mkdir()
         self._write(self.project / "hindsight-mod.json", {"recall_mode": "off"})
         self.assertEqual(self._dropped(str(self.project / "a").replace("/", "\\"), **win), set())
+
+    def test_windows_home_is_userprofile(self):
+        # Come Claude Code: su Windows la home è USERPROFILE, altrove HOME.
+        self._settings({"recall_mode": "live"})
+        other = self.tmp / "altra-home"
+        other.mkdir()
+        profile = str(self.home).replace("/", "\\")
+        win = {"OSTYPE": "msys"}
+        self.assertEqual(self._dropped(HOME=str(other), USERPROFILE=profile, **win), {"recall"})
+        self.assertEqual(self._dropped(HOME=str(self.home), USERPROFILE=str(other), **win), set())
+        if sys.platform != "win32":
+            self.assertEqual(self._dropped(USERPROFILE=None, **win), {"recall"})
+            self.assertEqual(self._dropped(USERPROFILE=str(other)), {"recall"})
 
     def test_settings_content_is_never_printed(self):
         secret = "sk-finta-0123456789"

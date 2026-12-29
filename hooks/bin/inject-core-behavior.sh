@@ -65,6 +65,13 @@ case "${v,,}" in 1 | true | yes) RECALL_ON=true ;; 0 | false | no) RECALL_ON=fal
 # $OSTYPE e' una variabile di bash (zero fork), come in lib/hs-python.sh.
 WIN=0
 case "$OSTYPE" in msys* | cygwin*) WIN=1 ;; esac
+# Home come la vede Claude Code: su Windows è USERPROFILE, che può essere diversa
+# dalla HOME di bash.
+CLAUDE_HOME="${HOME:-}"
+if [ "$WIN" = 1 ]; then
+    CLAUDE_HOME="${USERPROFILE:-$CLAUDE_HOME}"
+    CLAUDE_HOME="${CLAUDE_HOME//\\//}"
+fi
 
 slurp() {
     TEXT=
@@ -79,7 +86,7 @@ mod_installed() {
     [ "$WIN" = 1 ] && sep=';' list="${list//\\//}"
     IFS="$sep" read -ra dirs <<< "$list"
     for dir in "${dirs[@]}"; do
-        [ "${dir:0:1}" = '~' ] && dir="${HOME:-}${dir:1}"
+        [ "${dir:0:1}" = '~' ] && dir="$CLAUDE_HOME${dir:1}"
         [[ $dir == /* || $dir == [A-Za-z]:* ]] || continue
         dir="${dir%/}"
         [ -f "$dir/hindsight-mod/.claude-plugin/plugin.json" ] && return 0
@@ -123,7 +130,7 @@ mod_live() {
 RE_MOD_OFF='"hindsight-mod@inline"[[:space:]]*:[[:space:]]*false'
 RE_MOD_OPTIONS='"hindsight-mod@inline"[[:space:]]*:[[:space:]]*[{][[:space:]]*"options"[[:space:]]*:[[:space:]]*[{]([^}]*)'
 if mod_installed; then
-    slurp "${CLAUDE_CONFIG_DIR:-${HOME:-}/.claude}/settings.json"
+    slurp "${CLAUDE_CONFIG_DIR:-$CLAUDE_HOME/.claude}/settings.json"
     if [[ ! $TEXT =~ $RE_MOD_OFF && $TEXT =~ $RE_MOD_OPTIONS ]]; then
         MOD_OPTIONS="${BASH_REMATCH[1]}"
         if [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
