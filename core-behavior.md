@@ -146,7 +146,7 @@ usarli.
   `diff -U3 <file> <copia>`, invece di scriverli a mano.
 
 <!-- MAIN:only --> <!-- Solo sessione principale: i subagenti non hanno i tool mcp__hindsight__*. -->
-<!-- RECALL:manual --> <!-- Blocco iniettato SOLO con recall_enabled:false in hindsight.config.json. Con true lo scarta hooks/bin/inject-core-behavior.sh (RECALL_DROP=1): le memorie le inietta già l'hook UserPromptSubmit. -->
+<!-- RECALL:manual --> <!-- Blocco iniettato SOLO con recall_enabled:false in hindsight.config.json e recall_mode della mod hindsight-mod non live. Altrimenti lo scarta hooks/bin/inject-core-behavior.sh (RECALL_DROP=1): le memorie le inietta già l'hook UserPromptSubmit o la mod. -->
 
 ## Recall a inizio task
 
@@ -162,7 +162,7 @@ recall non risponde, prosegui con gli strumenti locali e dillo in una riga.
 
 <!-- /RECALL:manual -->
 
-<!-- RETAIN:manual --> <!-- Blocco iniettato SOLO con retain_enabled:false in hindsight.config.json. Con true lo scarta hooks/bin/inject-core-behavior.sh (RETAIN_DROP=1): salva già il gate del retain automatico. -->
+<!-- RETAIN:manual --> <!-- Blocco iniettato SOLO con retain_enabled:false in hindsight.config.json e retain_mode della mod hindsight-mod non live. Altrimenti lo scarta hooks/bin/inject-core-behavior.sh (RETAIN_DROP=1): salva già il gate del retain automatico o la mod. -->
 
 ## Retain a fine task
 

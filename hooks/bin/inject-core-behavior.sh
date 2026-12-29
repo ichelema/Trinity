@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SessionStart: inietta core-behavior.md come contesto, tenendo solo i blocchi
 # dell'OS corrente e scartando i blocchi manuali RECALL/RETAIN dove l'hook
-# automatico li rende superflui. Il resto del file resta letterale.
+# automatico o la mod hindsight-mod li rende superflui. Il resto del file resta
+# letterale.
 #
 # Con l'argomento `subagent` (hook SubagentStart) scarta anche i blocchi
 # MAIN:only, le regole della sola sessione principale, e stampa il testo come
@@ -51,6 +52,86 @@ v="${HS_CFG_RETAIN_ENABLED:-}"
 case "${v,,}" in 1 | true | yes) RETAIN_ON=true ;; 0 | false | no) RETAIN_ON=false ;; esac
 v="${HS_CFG_RECALL_ENABLED:-}"
 case "${v,,}" in 1 | true | yes) RECALL_ON=true ;; 0 | false | no) RECALL_ON=false ;; esac
+
+# Un flag a live nella mod hindsight-mod vale come il flag del legacy a true
+# (ICH-504). Le regole sono quelle di resolveConfig nella mod: options in
+# settings.json, poi hindsight-mod.json del progetto, che può solo abbassare.
+# HS_CFG_* e HS_CONFIG_FILE non valgono per la mod.
+# Lettura testuale, non JSON: un hindsight-mod.json malformato, che la mod
+# ignora, qui conta lo stesso. Non si vedono i flag passati con --settings né
+# una mod caricata con --plugin-dir.
+# TEXT contiene settings.json, che può avere chiavi segrete: non va mai stampato.
+WIN=0
+case "$OSTYPE" in msys* | cygwin*) WIN=1 ;; esac
+
+slurp() {
+    TEXT=
+    [ -f "$1" ] && [ -r "$1" ] && IFS= read -r -d '' TEXT < "$1"
+}
+
+# La mod è installata se sta in una cartella di CLAUDE_CODE_PLUGIN_DIRS: la voce
+# è la cartella della mod oppure quella che la contiene. La tilde arriva
+# letterale; come Claude Code, salta i percorsi relativi.
+mod_installed() {
+    local sep=: rest dir
+    [ "$WIN" = 1 ] && sep=';'
+    rest="${CLAUDE_CODE_PLUGIN_DIRS:-}$sep"
+    while [ -n "$rest" ]; do
+        dir="${rest%%"$sep"*}"
+        rest="${rest#*"$sep"}"
+        [ "$WIN" = 1 ] && dir="${dir//\\//}"
+        [ "${dir:0:1}" = '~' ] && dir="${HOME:-}${dir:1}"
+        [[ $dir == /* || $dir == [A-Za-z]:* ]] || continue
+        dir="${dir%/}"
+        [ -f "$dir/hindsight-mod/.claude-plugin/plugin.json" ] && return 0
+        [ "${dir##*/}" = hindsight-mod ] && [ -f "$dir/.claude-plugin/plugin.json" ] && return 0
+    done
+    return 1
+}
+
+# Radice di hindsight-mod.json, come $.session.repo() nella mod: la radice git,
+# in un worktree quella del working tree principale, fuori da git la cartella
+# della sessione. Si ferma quando il percorso non ha più slash: "E:" non diventa
+# mai vuoto e il ciclo girerebbe fino al timeout.
+find_project_root() {
+    local dir="$1" main
+    [ "$WIN" = 1 ] && dir="${dir//\\//}"
+    PROJECT_ROOT="$dir"
+    until [ -e "$dir/.git" ]; do
+        [[ $dir == */* ]] || return 0
+        dir="${dir%/*}"
+    done
+    PROJECT_ROOT="$dir"
+    slurp "$dir/.git"
+    [[ $TEXT == 'gitdir: '*/.git/worktrees/* ]] || return 0
+    main="${TEXT#gitdir: }"
+    main="${main%/.git/worktrees/*}"
+    [[ $main == /* || $main == [A-Za-z]:* ]] || main="$dir/$main"
+    PROJECT_ROOT="$main"
+}
+
+MOD_OPTIONS=
+MOD_PROJECT=
+mod_live() {
+    local key="\"$1\"[[:space:]]*:[[:space:]]*"
+    local live="$key\"live\"" lowered="$key\"(off|shadow)\""
+    [[ $MOD_OPTIONS =~ $live && ! $MOD_PROJECT =~ $lowered ]]
+}
+RE_MOD_OFF='"hindsight-mod@inline"[[:space:]]*:[[:space:]]*false'
+RE_MOD_OPTIONS='"hindsight-mod@inline"[[:space:]]*:[[:space:]]*[{][[:space:]]*"options"[[:space:]]*:[[:space:]]*[{]([^}]*)'
+if mod_installed; then
+    slurp "${CLAUDE_CONFIG_DIR:-${HOME:-}/.claude}/settings.json"
+    if [[ ! $TEXT =~ $RE_MOD_OFF && $TEXT =~ $RE_MOD_OPTIONS ]]; then
+        MOD_OPTIONS="${BASH_REMATCH[1]}"
+        if [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
+            find_project_root "$CLAUDE_PROJECT_DIR"
+            slurp "$PROJECT_ROOT/hindsight-mod.json"
+            MOD_PROJECT="$TEXT"
+        fi
+        mod_live retain_mode && RETAIN_ON=true
+        mod_live recall_mode && RECALL_ON=true
+    fi
+fi
 
 # La sezione "Retain a fine task" (marker RETAIN:manual) vale solo nei progetti
 # SENZA retain automatico: dove retain_enabled e' true salva gia' il gate
