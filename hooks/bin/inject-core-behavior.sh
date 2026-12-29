@@ -92,6 +92,11 @@ mod_installed() {
 # in un worktree quella del working tree principale, fuori da git la cartella
 # della sessione. Si ferma quando il percorso non ha più slash: "E:" non diventa
 # mai vuoto e il ciclo girerebbe fino al timeout.
+# È un worktree solo se dopo worktrees/ c'è il nome e basta: un submodule dentro
+# un worktree ha worktrees/<nome>/modules/... e resta la radice di sé stesso.
+# Se la cartella git non si chiama .git (repo bare, --separate-git-dir, worktree
+# di un submodule) il file non dice dov'è il working tree principale: vale la
+# cartella del worktree.
 find_project_root() {
     local dir="$1" main
     [ "$WIN" = 1 ] && dir="${dir//\\//}"
@@ -102,7 +107,7 @@ find_project_root() {
     done
     PROJECT_ROOT="$dir"
     slurp "$dir/.git"
-    [[ $TEXT == 'gitdir: '*/.git/worktrees/* ]] || return 0
+    [[ $TEXT == 'gitdir: '*/.git/worktrees/* && ${TEXT##*/.git/worktrees/} != */* ]] || return 0
     main="${TEXT#gitdir: }"
     main="${main%/.git/worktrees/*}"
     [[ $main == /* || $main == [A-Za-z]:* ]] || main="$dir/$main"

@@ -323,11 +323,16 @@ class InjectCoreBehaviorMod(InjectCoreBehaviorCase):
         self._git(self.project, "init", "-q")
         sub = self.project / "sub"
         sub.mkdir()
-        self._write(sub / ".git", "gitdir: ../.git/modules/sub\n")
-        self._write(self.project / "hindsight-mod.json", {"recall_mode": "off"})
-        self.assertEqual(self._dropped(sub), {"recall"})
-        self._write(sub / "hindsight-mod.json", {"recall_mode": "off"})
-        self.assertEqual(self._dropped(sub), set())
+        # il secondo gitdir è quello di un submodule dentro un worktree collegato
+        for gitdir in ("../.git/modules/sub", "../.git/worktrees/wt/modules/sub"):
+            with self.subTest(gitdir=gitdir):
+                self._write(sub / ".git", f"gitdir: {gitdir}\n")
+                self._write(self.project / "hindsight-mod.json", {"recall_mode": "off"})
+                self._write(sub / "hindsight-mod.json", {})
+                self.assertEqual(self._dropped(sub), {"recall"})
+                self._write(self.project / "hindsight-mod.json", {})
+                self._write(sub / "hindsight-mod.json", {"recall_mode": "off"})
+                self.assertEqual(self._dropped(sub), set())
 
     def test_outside_git_only_the_session_folder_counts(self):
         self._settings({"recall_mode": "live"})
