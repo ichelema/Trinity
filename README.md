@@ -165,13 +165,20 @@ Non è un file di sistema speciale: viene iniettato come **contesto** a ogni ses
 
 L'hook non fa un semplice `cat`: passa per lo script `hooks/bin/inject-core-behavior.sh`, che tiene solo 
 i blocchi dell'OS corrente e scarta i blocchi manuali `RECALL`/`RETAIN` dove `recall_enabled` / 
-`retain_enabled` (in `hindsight.config.json`) sono `true`. Il resto del file resta letterale.
+`retain_enabled` (in `hindsight.config.json`) sono `true`, o dove la mod `hindsight-mod` ha `recall_mode` /
+`retain_mode` a `live`. Il resto del file resta letterale.
 
 Lo script legge i due flag in puro bash, senza Python, con la stessa precedenza di
 `hooks/hindsight/lib/hindsight_config.py`: plugin → progetto (`$CLAUDE_PROJECT_DIR`) → env `HS_CFG_*`.
 Su Windows/MSYS ogni processo costa centinaia di ms e il timeout è di 5 s: con due avvii di Python
 l'hook andava in timeout e la sessione partiva senza regole. Il test
 `hooks/hindsight/test_inject_core_behavior.py` controlla che bash e Python diano lo stesso risultato.
+
+I flag della mod li legge da `pluginConfigs["hindsight-mod@inline"].options` in `~/.claude/settings.json` (o in
+`$CLAUDE_CONFIG_DIR`; su Windows `~` è `USERPROFILE`, come per Claude Code), poi da `hindsight-mod.json` alla
+radice git del progetto, che può solo abbassarli. Contano solo se la mod è installata, cioè se la sua cartella si
+trova tramite `CLAUDE_CODE_PLUGIN_DIRS` e `enabledPlugins` non la spegne. Con `off` e `shadow` decide solo il flag
+di `hindsight.config.json`.
 
 ```json
 // hooks/hooks.json → SessionStart
