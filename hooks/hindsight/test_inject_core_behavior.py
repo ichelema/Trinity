@@ -195,6 +195,8 @@ class InjectCoreBehaviorMod(InjectCoreBehaviorCase):
         super().setUp()
         self._legacy(recall=False, retain=False)
         self.mod = self._install(self.home / ".claude" / "mods")
+        # Il progetto è la sua radice git anche se TMPDIR sta dentro un altro repo.
+        (self.project / ".git").mkdir()
 
     def _install(self, parent: Path) -> Path:
         mod = parent / "hindsight-mod"
@@ -335,6 +337,9 @@ class InjectCoreBehaviorMod(InjectCoreBehaviorCase):
                 self.assertEqual(self._dropped(sub), set())
 
     def test_outside_git_only_the_session_folder_counts(self):
+        if any((parent / ".git").exists() for parent in self.project.parents):
+            self.skipTest(f"{self.tmp} sta dentro un repo git: sposta TMPDIR")
+        (self.project / ".git").rmdir()
         self._settings({"recall_mode": "live"})
         sub = self.project / "a"
         sub.mkdir()
