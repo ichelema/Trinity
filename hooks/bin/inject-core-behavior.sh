@@ -75,13 +75,10 @@ slurp() {
 # è la cartella della mod oppure quella che la contiene. La tilde arriva
 # letterale; come Claude Code, salta i percorsi relativi.
 mod_installed() {
-    local sep=: rest dir
-    [ "$WIN" = 1 ] && sep=';'
-    rest="${CLAUDE_CODE_PLUGIN_DIRS:-}$sep"
-    while [ -n "$rest" ]; do
-        dir="${rest%%"$sep"*}"
-        rest="${rest#*"$sep"}"
-        [ "$WIN" = 1 ] && dir="${dir//\\//}"
+    local sep=: list="${CLAUDE_CODE_PLUGIN_DIRS:-}" dirs dir
+    [ "$WIN" = 1 ] && sep=';' list="${list//\\//}"
+    IFS="$sep" read -ra dirs <<< "$list"
+    for dir in "${dirs[@]}"; do
         [ "${dir:0:1}" = '~' ] && dir="${HOME:-}${dir:1}"
         [[ $dir == /* || $dir == [A-Za-z]:* ]] || continue
         dir="${dir%/}"
