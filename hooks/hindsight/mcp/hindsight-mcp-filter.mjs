@@ -6,9 +6,13 @@
 // risultato tiene `id`, `fact_type`, `date` e `text`. Il server ripete lo stesso oggetto in
 // `structuredContent` e nel testo, quindi il filtro riduce tutti e due. Un messaggio che non
 // riesce a ridurre passa com'è.
+// Un `recall` senza `max_tokens` parte con RECALL_MAX_TOKENS: il server non ha una variabile per
+// cambiare il default (4096) del tool MCP.
 import { spawn } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+
+const RECALL_MAX_TOKENS = 2500;
 
 export function compactRecall(obj) {
   if (!obj || typeof obj !== "object" || !Array.isArray(obj.results)) return obj;
@@ -72,11 +76,18 @@ function main(argv) {
   const recallIds = new Set();
 
   lines(process.stdin, (line) => {
+    let out = line;
     try {
       const m = JSON.parse(line);
-      if (m.method === "tools/call" && m.params?.name === "recall" && m.id != null) recallIds.add(m.id);
+      if (m.method === "tools/call" && m.params?.name === "recall" && m.id != null) {
+        recallIds.add(m.id);
+        if (m.params.arguments && m.params.arguments.max_tokens == null) {
+          m.params.arguments.max_tokens = RECALL_MAX_TOKENS;
+          out = JSON.stringify(m);
+        }
+      }
     } catch {}
-    child.stdin.write(line + "\n");
+    child.stdin.write(out + "\n");
   });
   process.stdin.on("end", () => child.stdin.end());
 

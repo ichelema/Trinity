@@ -69,6 +69,8 @@ FAKE = textwrap.dedent("""
         result = { content: [{ type: "text", text: "non JSON" }], isError: false };
       } else if (name === "recall" && q === "senza-results") {
         result = { content: [{ type: "text", text: '{ "error": "x" }' }], isError: false };
+      } else if (q === "argomenti") {
+        result = { content: [{ type: "text", text: JSON.stringify(m.params.arguments) }], isError: false };
       } else if (name === "recall") {
         result = { content: [{ type: "text", text: JSON.stringify(full) }], structuredContent: full, isError: false };
       } else {
@@ -88,8 +90,8 @@ COMPACT = {
 }
 
 
-def call(i, name, query="q"):
-    return {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": name, "arguments": {"query": query}}}
+def call(i, name, query="q", **args):
+    return {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": name, "arguments": {"query": query, **args}}}
 
 
 @unittest.skipUnless(NODE, "node non trovato nel PATH")
@@ -130,6 +132,15 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(out[2]["result"]["structuredContent"], FULL)
         self.assertEqual(out[3]["result"]["content"][0]["text"], "non JSON")
         self.assertEqual(out[4]["result"]["content"][0]["text"], '{ "error": "x" }')
+
+    def test_max_tokens_predefinito_solo_nel_recall_che_non_lo_indica(self):
+        _, out = self.run_filter(
+            [call(1, "recall", "argomenti"), call(2, "recall", "argomenti", max_tokens=6000), call(3, "reflect", "argomenti")]
+        )
+        args = {i: json.loads(m["result"]["content"][0]["text"]) for i, m in out.items()}
+        self.assertEqual(args[1], {"query": "argomenti", "max_tokens": 2500})
+        self.assertEqual(args[2], {"query": "argomenti", "max_tokens": 6000})
+        self.assertEqual(args[3], {"query": "argomenti"})
 
     @unittest.skipIf(os.name == "nt", "symlink di cartella non garantiti su Windows")
     def test_avvio_da_un_percorso_con_symlink(self):
