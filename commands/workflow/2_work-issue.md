@@ -231,6 +231,15 @@ Prima di modificare qualsiasi file mostra:
 Prima di mostrare il piano, lancia `trinity:deep-reasoner` con le issue, le parti della specifica
 che il piano cita e la bozza del piano, senza le tue conclusioni sui casi: il suo compito è trovare
 i casi che rompono gli invarianti, come nell'elenco sopra, non proporre un'implementazione.
+Nel prompt scrivi:
+
+- al massimo tre domande. La prima è sempre: che cosa rompe i passi nuovi del piano, cioè il codice
+  che oggi non c'è? Le altre vengono dall'elenco sopra, solo sui punti che il piano tocca;
+- i casi da non cercare: quelli già scritti nella bozza, quelli che un test del piano prova già e i
+  valori estremi fuori dall'uso normale, salvo che possano corrompere memoria o dati;
+- di provare presto: appena un sospetto si può eseguire, uno script breve viene prima della lettura
+  del resto del codice. Indica i file e i metodi da cui partire e gli script di prova che hai già.
+
 Passagli `effort` secondo l'effort che `1_create-worktree` ha stimato in questa sessione (riga
 «Effort» della tabella o riga `workflow-metrics`): `Low` → `medium`, `Medium` e `High` → `high`.
 Se la stima non c'è, falla tu dalla bozza del piano
