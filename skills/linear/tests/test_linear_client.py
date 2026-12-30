@@ -385,3 +385,113 @@ def test_soft_delete_runs_without_force(api_key: str) -> None:
     soft = "mutation($id: String!) { issueDelete(id: $id) { success } }"
     args = linear.build_parser().parse_args(["mutation", soft, "--variables", '{"id": "ICH-1"}'])
     assert args.func(args, api_key, linear.DEFAULT_URL) == 0
+
+
+def issue_payload(**overrides: object) -> dict[str, object]:
+    issue: dict[str, object] = {
+        "identifier": "ICH-2",
+        "title": "Titolo",
+        "priorityLabel": "Medium",
+        "estimate": None,
+        "updatedAt": "2026-12-30T02:49:14.334Z",
+        "description": "Riga 1\n\n- [ ] criterio «è»",
+        "state": {"name": "Backlog"},
+        "assignee": None,
+        "project": {"name": "progetto"},
+        "parent": None,
+        "labels": {"nodes": [{"name": "Bug"}, {"name": "Performance"}]},
+        "children": {"nodes": []},
+        "relations": {
+            "nodes": [
+                {
+                    "type": "related",
+                    "relatedIssue": {
+                        "identifier": "ICH-3",
+                        "title": "Tre",
+                        "state": {"name": "Done"},
+                    },
+                }
+            ]
+        },
+        "inverseRelations": {
+            "nodes": [
+                {
+                    "type": "blocks",
+                    "issue": {"identifier": "ICH-1", "title": "Uno", "state": {"name": "Todo"}},
+                }
+            ]
+        },
+        "comments": {
+            "nodes": [
+                {"createdAt": "2026-12-30T10:00:00.000Z", "body": "secondo"},
+                {"createdAt": "2026-12-29T10:00:00.000Z", "body": "primo"},
+            ],
+            "pageInfo": {"hasNextPage": False},
+        },
+    }
+    return {"data": {"issue": issue | overrides}}
+
+
+@respx.mock
+def test_issue_prints_description_relations_and_comments(
+    api_key: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    route = respx.post(linear.DEFAULT_URL).mock(
+        return_value=httpx.Response(200, json=issue_payload())
+    )
+    args = linear.build_parser().parse_args(["issue", "ICH-2"])
+    assert args.func(args, api_key, linear.DEFAULT_URL) == 0
+    assert json.loads(route.calls.last.request.content)["variables"] == {"id": "ICH-2"}
+
+    out = capsys.readouterr().out
+    assert out.startswith("# ICH-2 Titolo\n")
+    assert "State: Backlog | Priority: Medium | Labels: Bug, Performance" in out
+    assert "Relation: related ICH-3 (Done) Tre\n" in out
+    # il verso conta: ICH-1 blocca questa issue, non il contrario
+    assert "Inverse relation: ICH-1 (Todo) blocks this issue: Uno\n" in out
+    assert "\nRiga 1\n\n- [ ] criterio «è»\n" in out
+    assert out.index("primo") < out.index("secondo")
+    assert "Comments: 2" in out
+    assert "more comments" not in out
+
+
+@respx.mock
+def test_issue_without_description_or_comments_and_with_a_truncated_list(
+    api_key: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    no_comments = {"nodes": [], "pageInfo": {"hasNextPage": False}}
+    empty = issue_payload(description=None, comments=no_comments)
+    more = issue_payload(
+        comments={
+            "nodes": [{"createdAt": "2026-12-29T10:00:00.000Z", "body": "x"}],
+            "pageInfo": {"hasNextPage": True},
+        }
+    )
+    respx.post(linear.DEFAULT_URL).mock(
+        side_effect=[httpx.Response(200, json=empty), httpx.Response(200, json=more)]
+    )
+    args = linear.build_parser().parse_args(["issue", "ICH-2", "ICH-4"])
+    assert args.func(args, api_key, linear.DEFAULT_URL) == 0
+    out = capsys.readouterr().out
+    assert "(no description)" in out
+    assert "Comments: 0" in out
+    assert "more comments" in out
+    assert out.count("# ICH-2 Titolo") == 2
+
+
+@respx.mock
+def test_issue_not_found_is_an_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(linear, "load_dotenv", lambda **_: None)
+    monkeypatch.setenv("LINEAR_API_KEY", "lin_api_test_key")
+    respx.post(linear.DEFAULT_URL).mock(
+        return_value=httpx.Response(
+            200, json={"errors": [{"message": "Entity not found: Issue"}], "data": None}
+        )
+    )
+    assert linear.main(["issue", "ICH-999999"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "ICH-999999" in captured.err
+    assert "Entity not found" in captured.err

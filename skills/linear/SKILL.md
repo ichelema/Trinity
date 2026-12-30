@@ -94,6 +94,9 @@ python scripts/linear.py query     <doc-or-file> [--variables JSON|@file.json]
 python scripts/linear.py mutation  <doc-or-file> [--variables JSON|@file.json]
 python scripts/linear.py introspect <TypeName>
 
+# Read-only, as text: state, labels, relations both ways, description and comments.
+python scripts/linear.py issue ICH-707 [ICH-708 ...]
+
 # Prune + sqlite archive (asks "yes" before deleting; --dry-run shows what it would delete).
 python scripts/linear_prune.py --team ICH --dry-run [--limit N]
 ```

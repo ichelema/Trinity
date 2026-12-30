@@ -5,6 +5,7 @@ Subcommands:
     query <document> [--variables JSON|@file]
     mutation <document> [--variables JSON|@file]
     introspect <typeName>
+    issue <KEY> [<KEY> ...]     read-only: state, relations, description and comments as text
 
 `<document>` is either an inline GraphQL string or a path to a .graphql file.
 Reads LINEAR_API_KEY from the environment (loaded from .env if present).
@@ -150,6 +151,21 @@ query IntrospectType($name: String!) {
 """
 
 
+ISSUE_QUERY = """
+query ReadIssue($id: String!) {
+  issue(id: $id) {
+    identifier title priorityLabel estimate updatedAt description
+    state { name } assignee { name } project { name } parent { identifier }
+    labels { nodes { name } }
+    children { nodes { identifier title state { name } } }
+    relations { nodes { type relatedIssue { identifier title state { name } } } }
+    inverseRelations { nodes { type issue { identifier title state { name } } } }
+    comments(first: 100) { nodes { createdAt body } pageInfo { hasNextPage } }
+  }
+}
+"""
+
+
 # Operazioni senza ritorno (niente cestino né unarchive): servono la conferma dell'utente e --force.
 IRREVERSIBLE = re.compile(r"\b(permanentlyDelete|organizationDelete\w*|cycleArchive|commentDelete)\b")
 
@@ -186,6 +202,51 @@ def cmd_introspect(args: argparse.Namespace, api_key: str, url: str) -> int:
     return 0
 
 
+def format_issue(issue: dict[str, Any]) -> str:
+    """Plain text of an issue: every field that a reader of the issue needs, texts unchanged."""
+
+    def ref(other: dict[str, Any]) -> str:
+        return f"{other['identifier']} ({other['state']['name']})"
+
+    fields = {
+        "State": issue["state"]["name"],
+        "Priority": issue["priorityLabel"],
+        "Labels": ", ".join(n["name"] for n in issue["labels"]["nodes"]),
+        "Estimate": issue["estimate"],
+        "Assignee": (issue["assignee"] or {}).get("name"),
+        "Project": (issue["project"] or {}).get("name"),
+        "Parent": (issue["parent"] or {}).get("identifier"),
+        "Updated": issue["updatedAt"][:16],
+    }
+    lines = [f"# {issue['identifier']} {issue['title']}"]
+    lines.append(" | ".join(f"{k}: {v}" for k, v in fields.items() if v not in (None, "")))
+    lines += [f"Sub-issue: {ref(c)} {c['title']}" for c in issue["children"]["nodes"]]
+    for rel in issue["relations"]["nodes"]:
+        other = rel["relatedIssue"]
+        lines.append(f"Relation: {rel['type']} {ref(other)} {other['title']}")
+    for rel in issue["inverseRelations"]["nodes"]:
+        other = rel["issue"]
+        lines.append(f"Inverse relation: {ref(other)} {rel['type']} this issue: {other['title']}")
+    comments = issue["comments"]
+    lines += ["", issue["description"] or "(no description)"]
+    lines += ["", f"Comments: {len(comments['nodes'])}"]
+    for comment in sorted(comments["nodes"], key=lambda c: c["createdAt"]):
+        lines += ["", f"--- comment of {comment['createdAt'][:16]}", comment["body"]]
+    if comments["pageInfo"]["hasNextPage"]:
+        lines += ["", "(more comments: read them with `query`)"]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_issue(args: argparse.Namespace, api_key: str, url: str) -> int:
+    for n, key in enumerate(args.keys):
+        try:
+            body = post_graphql(ISSUE_QUERY, {"id": key}, api_key, url)
+        except LinearError as exc:
+            raise LinearError(f"{key}: {exc}") from exc
+        sys.stdout.write(("\n" if n else "") + format_issue(body["data"]["issue"]))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="linear",
@@ -213,6 +274,10 @@ def build_parser() -> argparse.ArgumentParser:
     i = sub.add_parser("introspect", help="Fetch schema info for a single type")
     i.add_argument("type_name", help="GraphQL type name, e.g. Issue, IssueCreateInput")
     i.set_defaults(func=cmd_introspect)
+
+    r = sub.add_parser("issue", help="Read issues as text (read-only)")
+    r.add_argument("keys", nargs="+", metavar="KEY", help="issue key, e.g. ICH-273")
+    r.set_defaults(func=cmd_issue)
 
     return parser
 
