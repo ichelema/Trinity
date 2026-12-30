@@ -289,6 +289,7 @@ Sei il lead.
 Le analisi lunghe che conviene tenere fuori dal tuo contesto vanno a trinity:deep-reasoner; le
 decisioni del piano restano tue. L'implementazione del piano che lascia aperte scelte locali va a
 trinity:implementer, lanciato senza il parametro `model`: deve ereditare il modello della sessione.
+Se il `CLAUDE.md` del progetto dice chi implementa o con quale modello, vale quella regola.
 Quella già decisa, senza scelte aperte, va a trinity:fast-worker, salvo le modifiche piccole e già
 note, che fai tu: scrivere l'handoff e controllarlo costa quanto farle. Se la sessione è già
 Sonnet, fallo tu: fast-worker è lo stesso modello, e implementer eredita il suo. Non delegare ciò
