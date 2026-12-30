@@ -94,8 +94,11 @@ nel repository, non le verifiche temporanee/eseguibili richieste dal task o da a
 
 ## Issue tracker
 
-Il tracker è Linear, team `ICH`: per issue, ticket e skill che chiedono il tracker carica la skill
-`trinity:linear`.
+Il tracker è Linear, team `ICH`. Per leggere issue di cui hai la chiave lancia
+`python ~/.claude/skills/trinity/skills/linear/scripts/linear.py issue ICH-123 [ICH-124 …]`:
+stampa stato, relazioni, descrizione e commenti. Per cercare, creare o cambiare issue, e per le
+skill che chiedono il tracker, carica la skill `trinity:linear`: avvia un agente separato, che per
+una sola lettura costa circa 46.000 token.
 
 <!-- OS:linux -->
 ## Debugger
