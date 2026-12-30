@@ -168,7 +168,9 @@ Suggerisci il passo dopo il merge solo quando valgono tre condizioni:
   alla fine se è ancora in corso; senza CI, i test e i linter della riga «Prove»;
 - nessun `FAIL` o `BLOCKED` aperto di `2_work-verify`, se il suo esito è nella sessione. Se un fix
   arrivato dopo il verify cambia quello che l'utente vede (schermo, messaggi, documentazione), il
-  passo successivo è rilanciare `2_work-verify` sull'ultimo commit.
+  passo successivo è rilanciare `2_work-verify` sull'ultimo commit. Con fix arrivati dopo il verify
+  scrivi sempre una riga: «**Verify: da rilanciare**», con cosa riprovare e il comando in un blocco
+  `text`, oppure «**Verify: non serve rilanciarlo**», con il motivo concreto.
 
 Queste condizioni cambiano solo il suggerimento all'utente. Lo status `trinity/review` resta l'esito
 della review: una CI o un verify ancora da completare non lo cambiano.
@@ -283,6 +285,10 @@ Per la colonna Commit segui solo la regola dei link del «Report finale» di
 pubblicati; senza URL della review o senza push, SHA breve in testo semplice.
 Elenca ogni finding aperto con numero originale e motivo, inclusi quelli non
 selezionati, e ogni finding scartato perché non reale, con la prova.
+
+Se nella sessione c'è un esito di `2_work-verify` e hai pushato almeno un fix, aggiungi la riga sul
+verify della terza delle «Condizioni di merge». Se va rilanciato, scrivi che va dopo l'eventuale
+review mirata: altri fix lo renderebbero vecchio.
 
 Solo dopo il push riuscito di almeno un fix, prima della riga finale, mostra in un
 blocco `text` il comando facoltativo per la review mirata, senza eseguirlo:

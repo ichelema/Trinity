@@ -181,11 +181,24 @@ comando in un blocco di codice `text` a sé, con gli argomenti effettivi e prece
 dice quando usarlo: solo un blocco di codice ha il pulsante per copiare, e un blocco con più
 comandi li copierebbe tutti insieme.
 
-Facoltativo, per provare l'app in esecuzione:
+Prima della review di' se serve provare l'app in esecuzione. Decidi sul diff completo della PR, dopo i
+tuoi commit, con il criterio della sezione «2. Superficie» di
+`${CLAUDE_PLUGIN_ROOT}/commands/workflow/2_work-verify.md` (leggi solo quella sezione):
+
+- **Serve** se almeno una modifica arriva a una superficie, anche con un refactor o
+  un'ottimizzazione che non dovrebbero cambiare il comportamento. Scrivi «**Verify: serve**», con la
+  superficie e cosa provare in una frase, poi il comando:
 
 ```text
 /trinity:workflow:2_work-verify <issue-id...>
 ```
+
+- **Non serve** se nessuna modifica arriva a una superficie (solo test, documentazione, commenti o
+  tipi), oppure se nella sessione `2_work-verify` ha già dato `PASS` sull'ultimo commit della PR.
+  Scrivi «**Verify: non serve**» e il motivo concreto in una frase (per esempio «la PR cambia solo
+  spec: `lib/` è uguale al branch base»), senza il comando.
+
+Un diff piccolo, i test verdi o un rischio basso non sono motivi per «non serve». Nel dubbio, serve.
 
 Poi la review, singola:
 
