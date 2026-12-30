@@ -303,7 +303,7 @@ Linux o con modelli senza file è un no-op.
 
 ## 5. Skill incluse
 
-In `skills/` (11 attive; `excalidraw-skill` è disattivata, file `SKILL.md.disabled`), attivate per
+In `skills/` (12 attive; `excalidraw-skill` è disattivata, file `SKILL.md.disabled`), attivate per
 rilevanza (dalla mod `jev-skill-suggestion`, che ha sostituito l'hook skill-eval) o a richiesta:
 
 | Skill | Uso |
@@ -318,6 +318,7 @@ rilevanza (dalla mod `jev-skill-suggestion`, che ha sostituito l'hook skill-eval
 | `readme` | scrive o riscrive il README di un progetto in stile essenziale (antirez): poche sezioni, comandi controllati sul codice |
 | `adhd` | ideazione divergente in parallelo: più rami isolati con cornici cognitive diverse, poi punteggio, raggruppamento e approfondimento dei migliori; parte solo su invocazione dell'utente |
 | `deep-research` | ricerca approfondita su più fonti con report finale citato (revisioni della letteratura, confronti tra tecnologie, analisi di mercato o di dati) |
+| `mcp-builder` | guida alla creazione di server MCP in TypeScript o Python: progettazione dei tool, implementazione, test e valutazione (§8) |
 | `mcp-debugger` | debug passo-passo (breakpoint, stack trace, variabili, espressioni) tramite il server MCP `debugger` (§7) |
 | `terminal-browser` | browser reale nel terminale: apre una pagina in uno split accanto alla conversazione e pilota la tab aperta (snapshot, click, fill, eval) |
 
@@ -511,6 +512,7 @@ viaggiano con `git push/pull` e ogni macchina è allineata senza install per-mac
 |---|---|---|---|
 | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) | 1.3.2 | `skills/mattpocock-skills/<skill>/` → `trinity:<skill>` (es. `trinity:tdd`) | 14 delle 27 skill di ingegneria (grilling, TDD, code review, domain modelling, spec/ticket flow): le sei che la skill `linear` cita, le sei che queste chiamano, `grill-me` e `setup-matt-pocock-skills`; 7 hanno `disable-model-invocation: true` e si usano solo come `/trinity:<nome>` |
 | [zenbu-labs/terminal-browser](https://github.com/zenbu-labs/terminal-browser) (MIT) | 0.16.7 | `skills/terminal-browser/` → `trinity:terminal-browser` | browser Electron nel terminale: apre pagine in uno split accanto alla conversazione e le pilota con `terminal-browser action`; richiede il binario `terminal-browser` sulla macchina. Copia della variante `default` di `app/skills/`, perché `terminal-browser setup` collegherebbe la skill con symlink fuori dal repo |
+| [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/mcp-builder) (Apache 2.0) | commit `719bc4d` | `skills/mcp-builder/` → `trinity:mcp-builder` | guida alla creazione di server MCP. La guida TypeScript copre l'SDK v2; la guida Python e `scripts/evaluation.py` usano l'API dell'SDK Python v1 (`mcp.server.fastmcp`, `streamablehttp_client`), rimossa nella v2: con quei file serve `mcp<2` |
 
 Regole della copia:
 
@@ -1342,7 +1344,7 @@ Trinity/
 ├── .mcp.json                server MCP (playwright, ticktick, obsidian; excalidraw disattivato — hindsight a scope user, §7)
 ├── mise.toml                env + task (servizio Hindsight della VPS, Control Plane, backup, benchmark, check)
 ├── commands/                slash command (/trinity:*)
-├── skills/                  11 skill attive, più le 14 di mattpocock-skills/
+├── skills/                  12 skill attive, più le 14 di mattpocock-skills/
 ├── hooks/
 │   ├── hooks.json           registrazione hook (sostituisce "hooks" di settings.json)
 │   ├── skill-eval/          suggerimento skill (skill-eval.pl + skill-rules.json/schema), non collegato a hooks.json
