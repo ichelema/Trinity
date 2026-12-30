@@ -122,9 +122,6 @@ HINDSIGHT_API_MENTAL_MODEL_REFRESH_USE_DECISION_MODEL = "false"
 # Dalla 1.3.3 il recall segue il provider globale: "none" lo tiene su Voyage, su cui sono
 # tarate le soglie recall_min_*. Con Jev, inoltre, il recall non ha un ripiego se cade.
 HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER = "none"
-# Toglie dal recall i fatti grezzi già riassunti in una observation presente nei risultati.
-# Da solo non accorcia la risposta (il server riempie il budget): va con max_tokens 2500.
-HINDSIGHT_API_RECALL_PREFER_OBSERVATIONS = "true"
 
 # Pagine nuove create fuori dal seed (Control Plane, MCP): refresh a cron, non dopo ogni
 # consolidation (il 74% dei token OpenAI di Hindsight il 2026-11-28). Va fuso col default
