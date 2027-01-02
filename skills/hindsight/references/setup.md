@@ -37,7 +37,10 @@ sono client e lo raggiungono con un tunnel SSH.
 - Altre feature attive: recency decay esponenziale (halflife 60 giorni), audit log server-side
   (retention 30 giorni), `HINDSIGHT_API_FAIL_ON_EXTRACTION_ERRORS=true` (estrazione fallita dopo i
   retry → operation `failed`, intercettata da `hindsight-failcheck.sh`)
-- Storage: embedded PostgreSQL in `~/.pg0/` sulla VPS
+- Storage: embedded PostgreSQL sulla VPS. Binari in `~/.pg0/installation/`, dati in
+  `/mnt/data/home-offload/.pg0/instances/hindsight-mcp/data` (dal 2027-01-02). Il percorso sta nel
+  drop-in `~/.config/systemd/user/hindsight.service.d/data-dir.conf`, non in `mise.toml`: su una
+  macchina senza quel percorso pg0 creerebbe un database vuoto
 - Endpoint MCP: `http://localhost:8888/mcp/trinity-project/` (bank statico per-progetto)
 - Registrato a **scope user** come shim stdio `hooks/hindsight/mcp/hindsight-mcp-shim.sh` (bank
   risolto per-progetto; vedi sotto)

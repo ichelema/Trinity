@@ -25,7 +25,9 @@ hs_db_require_pgbin
 # Postgres standalone (pg_ctl): il cluster pg0 e' figlio del servizio hindsight,
 # quindi a servizio fermo e' giu'. La trap di uscita lo riferma (PG_STANDALONE).
 PG_STANDALONE=0
-PGDATA_DIR="${HS_PGDATA:-$HOME/.pg0/instances/hindsight-mcp/data}"
+# La cartella dati puo' stare fuori da ~/.pg0 (data_dir nell'URL pg0://): quella in
+# uso la scrive pg0 in instance.json a ogni avvio.
+PGDATA_DIR="${HS_PGDATA:-$(grep -o '"data_dir": *"[^"]*"' "$HOME/.pg0/instances/hindsight-mcp/instance.json" | cut -d'"' -f4)}"
 # LD_LIBRARY_PATH: i binari portabili di pg0 cercano le proprie librerie
 # condivise (libicuuc & c.) che il loader di sistema non conosce.
 pg_ctl_standalone() {

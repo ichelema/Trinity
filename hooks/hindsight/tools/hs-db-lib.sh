@@ -1,7 +1,7 @@
 # Sourced da hs-db-dump.sh / hs-db-restore.sh: risolve i binari Postgres del
 # cluster pg0 e i parametri di connessione. Girano SOLO sulla VPS Linux (il server
 # Hindsight vive li'). Tutto sovrascrivibile via env (HS_PG*, HS_BACKUP_DIR).
-# Il cluster pg0 vive in $HOME/.pg0.
+# I binari di pg0 stanno in $HOME/.pg0, i dati possono stare altrove (vedi hs-db-restore.sh).
 
 PGBIN="${HS_PGBIN:-$(ls -d "$HOME"/.pg0/installation/*/bin 2>/dev/null | sort -V | tail -1)}"
 BACKUP_DIR="${HS_BACKUP_DIR:-$HOME/backups/hindsight}"
